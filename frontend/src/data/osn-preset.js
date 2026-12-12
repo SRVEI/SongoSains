@@ -18,7 +18,7 @@ export const presetOsn = {
       "makhluk-hidup": "sel",
       ekosistem: "jaring",
       "listrik-dan-magnet": "rangkaian",
-      "sistem-organ-manusia": "sel",
+      "sistem-organ-manusia": "otak",
     },
     ips: {
       geografi: "peta",
@@ -65,7 +65,7 @@ export const presetOsn = {
       "sel-dan-molekul": "sel",
       genetika: "molekul",
       "fisiologi-tumbuhan": "kalor",
-      "fisiologi-hewan": "sel",
+      "fisiologi-hewan": "jantung",
       ekologi: "jaring",
       evolusi: "fosil",
     },
