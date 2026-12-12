@@ -20,6 +20,7 @@ function bangunTataSurya(scene, anim) {
     new THREE.MeshBasicMaterial({ color: 0xffd23f })
   );
   scene.add(matahari);
+  const objek = { matahari: [matahari] };
   scene.add(new THREE.PointLight(0xffffff, 450, 0, 2));
   scene.add(new THREE.AmbientLight(0xffffff, 0.35));
 
@@ -38,6 +39,7 @@ function bangunTataSurya(scene, anim) {
     );
     bola.position.x = p.jarak;
     pivot.add(bola);
+    objek[p.nama.toLowerCase()] = [bola];
     if (p.cincin) {
       const c = new THREE.Mesh(
         new THREE.RingGeometry(p.r * 1.4, p.r * 2.2, 64),
@@ -55,7 +57,7 @@ function bangunTataSurya(scene, anim) {
     });
   });
   anim.push((dt) => (matahari.rotation.y += dt * 0.2));
-  return { jarak: 20, tinggi: 9 };
+  return { jarak: 20, tinggi: 9, objek };
 }
 
 function bangunAtom(scene, anim) {
@@ -65,6 +67,10 @@ function bangunAtom(scene, anim) {
   scene.add(lampu);
 
   const inti = new THREE.Group();
+  const proton = [];
+  const neutron = [];
+  const semuaE = [];
+  const kulitE = [[], []];
   const geo = new THREE.SphereGeometry(0.28, 20, 20);
   const mp = new THREE.MeshStandardMaterial({ color: 0xe5484d, roughness: 0.5 });
   const mn = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.5 });
@@ -73,6 +79,7 @@ function bangunAtom(scene, anim) {
     const b = new THREE.Mesh(geo, i % 2 ? mn : mp);
     b.position.set(...p);
     inti.add(b);
+    (i % 2 ? neutron : proton).push(b);
   });
   scene.add(inti);
 
@@ -93,6 +100,8 @@ function bangunAtom(scene, anim) {
         new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3 })
       );
       grup.add(e);
+      semuaE.push(e);
+      kulitE[ki].push(e);
       sudut.push({ e, a: (i / k.n) * Math.PI * 2 });
     }
     scene.add(grup);
@@ -103,7 +112,11 @@ function bangunAtom(scene, anim) {
       })
     );
   });
-  return { jarak: 10, tinggi: 2.5 };
+  return {
+    jarak: 10,
+    tinggi: 2.5,
+    objek: { inti: [...proton, ...neutron], proton, neutron, kulit1: kulitE[0], kulit2: kulitE[1], elektron: semuaE },
+  };
 }
 
 const PEMBANGUN = { "tata-surya": bangunTataSurya, atom: bangunAtom };
@@ -112,7 +125,8 @@ const KETERANGAN = {
   atom: "Inti (proton merah, neutron abu-abu) dikelilingi elektron biru pada kulit atom.",
 };
 
-export default function ProceduralModel({ kind, label }) {
+export default function ProceduralModel({ kind, label, sorot = null }) {
+  const objekRef = useRef({});
   const mountRef = useRef(null);
   const [error, setError] = useState(false);
   const [jalan, setJalan] = useState(true);
@@ -139,6 +153,7 @@ export default function ProceduralModel({ kind, label }) {
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
     const anim = [];
     const pos = bangun(scene, anim);
+    objekRef.current = pos.objek || {};
     camera.position.set(0, pos.tinggi, pos.jarak);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -181,6 +196,22 @@ export default function ProceduralModel({ kind, label }) {
       renderer.domElement.remove();
     };
   }, [kind, label]);
+
+  // Sorot bagian terpilih: perbesar dan beri cahaya sendiri pada objeknya.
+  useEffect(() => {
+    const semua = Object.values(objekRef.current).flat();
+    semua.forEach((o) => {
+      o.scale.setScalar(1);
+      if (o.material && o.material.emissive) o.material.emissiveIntensity = 0;
+    });
+    (objekRef.current[sorot] || []).forEach((o) => {
+      o.scale.setScalar(1.7);
+      if (o.material && o.material.emissive) {
+        o.material.emissive.setHex(0xffffff);
+        o.material.emissiveIntensity = 0.55;
+      }
+    });
+  }, [sorot, kind, label]);
 
   return (
     <div>
