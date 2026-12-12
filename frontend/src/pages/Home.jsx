@@ -104,7 +104,8 @@ export default function Home() {
             <p className="mt-3 max-w-2xl">
               Lihat seluruh bidang OSN untuk jenjang SMP dan SMA, dari Matematika, IPA, dan IPS
               hingga Fisika, Kimia, Biologi, Informatika, Astronomi, Kebumian, Geografi, dan
-              Ekonomi.
+              Ekonomi. Setiap bidang punya katalog bab lengkap dengan materi, rumus, AR/3D, video
+              animasi, tryout, dan mini games.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

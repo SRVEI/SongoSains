@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { apiFetch, getToken } from "./api.js";
 import { useAuth } from "./auth.jsx";
 
 const STORAGE_KEY = "songosains:progress";
@@ -30,6 +31,33 @@ export function ProgressProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(semua));
   }, [semua]);
 
+  // Ambil progres dari server saat pengguna masuk, lalu gabungkan dengan
+  // progres lokal (nilai lokal dipakai bila lebih tinggi / sudah selesai).
+  const sudahMuat = useRef("");
+  useEffect(() => {
+    if (!getToken() || sudahMuat.current === scope) return;
+    sudahMuat.current = scope;
+    apiFetch("/api/progres")
+      .then((res) => {
+        const dariServer = res?.progres ?? [];
+        if (dariServer.length === 0) return;
+        setSemua((prev) => {
+          const sekarang = prev[scope] ?? {};
+          const gabungan = { ...sekarang };
+          for (const baris of dariServer) {
+            const lokal = sekarang[baris.materi_key] ?? {};
+            gabungan[baris.materi_key] = {
+              ...lokal,
+              selesai: lokal.selesai || baris.selesai,
+              skor: Math.max(lokal.skor ?? 0, baris.skor ?? 0) || lokal.skor || baris.skor || undefined,
+            };
+          }
+          return { ...prev, [scope]: gabungan };
+        });
+      })
+      .catch(() => {}); // offline: tetap pakai localStorage
+  }, [scope]);
+
   // Ikuti perubahan dari tab lain.
   useEffect(() => {
     const onStorage = (event) => {
@@ -43,11 +71,26 @@ export function ProgressProvider({ children }) {
     setSemua((prev) => {
       const scopeData = prev[scope] ?? {};
       const sekarang = scopeData[key] ?? {};
+      const hasil = { ...sekarang, ...hitung(sekarang) };
+
+      // Simpan juga ke server jika pengguna sudah masuk (api sinkron).
+      if (getToken()) {
+        apiFetch("/api/progres", {
+          method: "PUT",
+          body: {
+            materi_key: key,
+            selesai: Boolean(hasil.selesai),
+            skor: typeof hasil.skor === "number" ? hasil.skor : null,
+            data: null,
+          },
+        }).catch(() => {});
+      }
+
       return {
         ...prev,
         [scope]: {
           ...scopeData,
-          [key]: { ...sekarang, ...hitung(sekarang) },
+          [key]: hasil,
         },
       };
     });

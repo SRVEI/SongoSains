@@ -26,11 +26,15 @@ function disposeObject(root) {
 export default function ModelViewer({ url, label }) {
   const mountRef = useRef(null);
   const apiRef = useRef({});
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
   const [wireframe, setWireframe] = useState(false);
+  const [modeAr, setModeAr] = useState(false);
+  const [pesanAr, setPesanAr] = useState("");
 
   useEffect(() => {
     const container = mountRef.current;
@@ -180,6 +184,8 @@ export default function ModelViewer({ url, label }) {
       renderer.dispose();
       renderer.domElement.remove();
       apiRef.current = {};
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
     };
   }, [url, label]);
 
@@ -191,10 +197,59 @@ export default function ModelViewer({ url, label }) {
     apiRef.current.setWireframe?.(wireframe);
   }, [wireframe, loading, url]);
 
+  // Keluar dari mode AR saat model berganti.
+  useEffect(() => {
+    setModeAr(false);
+    setPesanAr("");
+  }, [url]);
+
+  async function mulaiAr() {
+    setPesanAr("");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setPesanAr("Perangkat ini tidak mendukung akses kamera. Mode 3D tetap bisa dipakai.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      streamRef.current = stream;
+      if (!videoRef.current) return;
+      videoRef.current.srcObject = stream;
+      await videoRef.current.play();
+      setModeAr(true);
+    } catch {
+      setPesanAr("Kamera tidak tersedia atau izin ditolak. Mode 3D tetap bisa dipakai.");
+    }
+  }
+
+  function hentikanAr() {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setModeAr(false);
+  }
+
   return (
     <div>
-      <div className="relative h-[440px] md:h-[520px] rounded-2xl overflow-hidden bg-gradient-to-b from-white to-gray">
+      <div
+        className={`relative h-[440px] md:h-[520px] rounded-2xl overflow-hidden ${
+          modeAr ? "bg-black" : "bg-gradient-to-b from-white to-gray"
+        }`}
+      >
+        <video
+          ref={videoRef}
+          className={`absolute inset-0 h-full w-full object-cover ${modeAr ? "block" : "hidden"}`}
+          playsInline
+          muted
+          aria-hidden="true"
+        />
         <div ref={mountRef} className="absolute inset-0" />
+        {modeAr && (
+          <span className="absolute left-4 top-4 rounded-full border border-black bg-green px-3 py-1 text-sm font-medium">
+            Mode AR · kamera aktif
+          </span>
+        )}
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/70">
             <p>Memuat model 3D {Math.round(progress * 100)}%</p>
@@ -216,8 +271,20 @@ export default function ModelViewer({ url, label }) {
         <button className="btn-secondary" onClick={() => apiRef.current.reset?.()}>
           Atur ulang
         </button>
+        <button
+          type="button"
+          className={modeAr ? "btn-primary" : "btn-secondary"}
+          onClick={modeAr ? hentikanAr : mulaiAr}
+        >
+          {modeAr ? "Keluar dari AR" : "Mode AR (kamera)"}
+        </button>
         <span className="text-sm">Seret untuk memutar, scroll untuk zoom.</span>
       </div>
+      {pesanAr && (
+        <p role="status" className="mt-3 rounded-2xl border border-black bg-white p-3 text-sm">
+          {pesanAr}
+        </p>
+      )}
     </div>
   );
 }
