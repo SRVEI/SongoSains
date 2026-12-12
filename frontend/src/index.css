@@ -62,6 +62,13 @@
   }
 }
 
+/* Navigasi keyboard tetap terlihat jelas di atas semua latar. */
+:focus-visible {
+  outline: 3px solid var(--dark);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
 }

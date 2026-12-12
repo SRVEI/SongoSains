@@ -1,15 +1,17 @@
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../lib/api.js";
+import usePageTitle from "../lib/usePageTitle.js";
 import NotFound from "./NotFound.jsx";
 
 export default function MapelDetail() {
   const { jenjang, mapel } = useParams();
   const catalog = useCatalog();
+  const j = catalog?.find((x) => x.jenjang === jenjang);
+  const m = j?.mapel.find((x) => x.slug === mapel);
+
+  usePageTitle(m ? m.nama : null);
 
   if (!catalog) return <p className="container-page py-10">Memuat...</p>;
-
-  const j = catalog.find((x) => x.jenjang === jenjang);
-  const m = j && j.mapel.find((x) => x.slug === mapel);
   if (!m) return <NotFound />;
 
   return (

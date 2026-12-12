@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import hero from "../assets/hero.svg";
 import { useCatalog } from "../lib/api.js";
+import usePageTitle from "../lib/usePageTitle.js";
 
 const fitur = [
   { judul: "Video Animasi", isi: "Konsep sains dijelaskan lewat animasi singkat yang mudah diikuti." },
@@ -10,6 +11,7 @@ const fitur = [
 
 export default function Home() {
   const catalog = useCatalog();
+  usePageTitle("Beranda");
   const styles = ["bg-gray", "bg-green"];
 
   return (
@@ -39,6 +41,7 @@ export default function Home() {
           <p className="max-w-md">Pilih jenjang pendidikan untuk melihat katalog materi.</p>
         </div>
         <div className="grid md:grid-cols-2 gap-8">
+          {!catalog && <p className="py-4">Memuat jenjang...</p>}
           {(catalog || []).map((j, i) => (
             <Link
               key={j.jenjang}
