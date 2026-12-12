@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../lib/api.js";
+import usePageTitle from "../lib/usePageTitle.js";
 import NotFound from "./NotFound.jsx";
 
 // Three.js dimuat hanya saat tab 3D dibuka.
@@ -11,22 +12,14 @@ export default function MateriDetail() {
   const catalog = useCatalog();
   const [tab, setTab] = useState("video");
 
-  if (!catalog) return <p className="container-page py-10">Memuat...</p>;
+  const j = catalog?.find((x) => x.jenjang === jenjang);
+  const m = j?.mapel.find((x) => x.slug === mapel);
+  const materi = m?.kelas.flatMap((k) => k.materi).find((x) => x.slug === slug);
+  const kelasNama = m?.kelas.find((k) => k.materi.some((x) => x.slug === slug))?.nama ?? "";
 
-  const j = catalog.find((x) => x.jenjang === jenjang);
-  const m = j && j.mapel.find((x) => x.slug === mapel);
-  let materi = null;
-  let kelasNama = "";
-  if (m) {
-    for (const k of m.kelas) {
-      const found = k.materi.find((x) => x.slug === slug);
-      if (found) {
-        materi = found;
-        kelasNama = k.nama;
-        break;
-      }
-    }
-  }
+  usePageTitle(materi ? materi.judul : null);
+
+  if (!catalog) return <p className="container-page py-10">Memuat...</p>;
   if (!materi) return <NotFound />;
 
   return (
@@ -55,6 +48,9 @@ export default function MateriDetail() {
                 className="w-full h-full rounded-2xl"
                 src={materi.video}
                 title={materi.judul}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
             </div>

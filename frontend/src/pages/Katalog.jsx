@@ -1,14 +1,16 @@
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../lib/api.js";
+import usePageTitle from "../lib/usePageTitle.js";
 import NotFound from "./NotFound.jsx";
 
 export default function Katalog() {
   const { jenjang } = useParams();
   const catalog = useCatalog();
+  const data = catalog?.find((j) => j.jenjang === jenjang);
+
+  usePageTitle(data ? `Katalog ${data.nama}` : null);
 
   if (!catalog) return <p className="container-page py-10">Memuat...</p>;
-
-  const data = catalog.find((j) => j.jenjang === jenjang);
   if (!data) return <NotFound />;
 
   const warna = ["bg-gray", "bg-green", "bg-dark text-gray"];
