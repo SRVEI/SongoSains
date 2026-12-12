@@ -21,7 +21,7 @@ export default function Model3DView({ url, label }) {
       {url.startsWith("procedural:") ? (
         <ProceduralModel kind={url.slice(11)} label={label} sorot={aktif} />
       ) : (
-        <ModelViewer url={url} label={label} />
+        <ModelViewer url={import.meta.env.BASE_URL + url.replace(/^\//, "")} label={label} />
       )}
     </Suspense>
   );

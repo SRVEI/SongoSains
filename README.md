@@ -2,7 +2,7 @@
 
 Platform belajar sains untuk siswa SMP dan SMA. Materi disusun per jenjang, mata pelajaran, kelas, lalu materi. Setiap materi bisa dilengkapi simulasi interaktif, video animasi, dan model 3D yang dibuka langsung di browser, tanpa instalasi tambahan.
 
-Dokumentasi web: https://srvei.github.io/SongoSains/ (sumbernya ada di folder `docs/`, disajikan GitHub Pages dari branch `main`).
+Web: https://srvei.github.io/SongoSains/ (otomatis di-deploy GitHub Actions setiap ada perubahan di `frontend/` pada branch `main`).
 
 ## Fitur
 
