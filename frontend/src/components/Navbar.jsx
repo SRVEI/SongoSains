@@ -91,12 +91,19 @@ export default function Navbar() {
             {katalogOpen && (
               <ul id="menu-jenjang" className="pl-4 lg:pl-0 lg:absolute lg:top-full lg:left-0 lg:w-44 lg:bg-white lg:border lg:border-black lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#191a23]">
                 <li><Link to="/katalog/smp" onClick={close} className={linkClass}>SMP</Link></li>
+                <li>
+                  <Link to="/osn/smp" onClick={close} className={`${linkClass} pl-4 text-base`}>
+                    OSN SMP
+                  </Link>
+                </li>
                 <li><Link to="/katalog/sma" onClick={close} className={linkClass}>SMA</Link></li>
+                <li>
+                  <Link to="/osn/sma" onClick={close} className={`${linkClass} pl-4 text-base`}>
+                    OSN SMA
+                  </Link>
+                </li>
               </ul>
             )}
-          </li>
-          <li>
-            <NavLink to="/osn" onClick={close} className={linkClass}>OSN</NavLink>
           </li>
           <li>
             <Link to="/#fitur" onClick={close} className={linkClass}>Fitur</Link>
