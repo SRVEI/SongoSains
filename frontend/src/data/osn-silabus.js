@@ -3,26 +3,31 @@ import { silabusSmp } from "./osn-smp.js";
 import { silabusSmaIpa } from "./osn-sma-ipa.js";
 import { silabusSmaIps } from "./osn-sma-ips.js";
 import { narasiOsn } from "./osn-narasi.js";
+import { presetUntuk } from "./osn-preset.js";
 
 // Narasi, subtitle, dialog "Kok Bisa", dan hotspot AR/3D per modul.
 // Modul tanpa isi tambahan tetap mendapat penjelasan hotspot default
 // bawaan Concept3D sesuai preset visualnya.
-// Sisipkan narasi, dialog, dan hotspost dari osn-narasi.js ke setiap modul.
-function tambahNarasi(silabus, jenjang) {
+// Sisipkan narasi, dialog, dan hotspot dari osn-narasi.js, lalu timpa preset
+// AR/3D dengan visual unik per bab (osn-preset.js) agar tidak semua modul
+// memakai grafik/peta generik yang sama. Modul dengan model .glb tetap
+// memakai modelnya, preset hanya mengganti visual prosedural.
+function lengkapiModul(silabus, jenjang, bidang) {
   return silabus.map((modul) => {
     const ekstra = narasiOsn[jenjang]?.[modul.slug] ?? {};
-    return { ...modul, ...ekstra };
+    const preset = presetUntuk(jenjang, bidang, modul.slug);
+    return { ...modul, ...ekstra, ...(preset && !modul.model3d ? { ar: preset } : {}) };
   });
 }
 
 export const osnSilabus = {
   smp: Object.fromEntries(
-    Object.entries(silabusSmp).map(([bidang, daftar]) => [bidang, tambahNarasi(daftar, "smp")])
+    Object.entries(silabusSmp).map(([bidang, daftar]) => [bidang, lengkapiModul(daftar, "smp", bidang)])
   ),
   sma: Object.fromEntries(
     Object.entries({ ...silabusSmaIpa, ...silabusSmaIps }).map(([bidang, daftar]) => [
       bidang,
-      tambahNarasi(daftar, "sma"),
+      lengkapiModul(daftar, "sma", bidang),
     ])
   ),
 };

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../lib/api.js";
-import { useProgress, materiKey } from "../lib/progress.jsx";
 import usePageTitle from "../lib/usePageTitle.js";
 import Quiz from "../components/Quiz.jsx";
 import VideoNarasi from "../components/VideoNarasi.jsx";
@@ -14,7 +13,6 @@ const ModelViewer = lazy(() => import("../components/ModelViewer.jsx"));
 export default function MateriDetail() {
   const { jenjang, mapel, slug } = useParams();
   const catalog = useCatalog();
-  const { isSelesai, toggleSelesai } = useProgress();
   const [tab, setTab] = useState("video");
   const [suaraVideo, setSuaraVideo] = useState(true);
   const [subtitelVideo, setSubtitelVideo] = useState(true);
@@ -23,14 +21,13 @@ export default function MateriDetail() {
   const m = j?.mapel.find((x) => x.slug === mapel);
   const materi = m?.kelas.flatMap((k) => k.materi).find((x) => x.slug === slug);
   const kelasNama = m?.kelas.find((k) => k.materi.some((x) => x.slug === slug))?.nama ?? "";
-  const kunci = materiKey(jenjang, mapel, slug);
+  const kunci = `${jenjang}/${mapel}/${slug}`;
 
   usePageTitle(materi ? materi.judul : null);
 
   if (!catalog) return <p className="container-page py-10">Memuat...</p>;
   if (!materi) return <NotFound />;
 
-  const selesai = isSelesai(kunci);
   const jumlahKuis = materi.kuis?.length ?? 0;
 
   return (
@@ -45,14 +42,6 @@ export default function MateriDetail() {
           <h1 className="greenhead inline-block text-3xl md:text-4xl font-medium">{materi.judul}</h1>
           <p className="mt-4 text-lg">{materi.ringkasan}</p>
         </div>
-        <button
-          type="button"
-          className={selesai ? "btn-secondary" : "btn-primary"}
-          aria-pressed={selesai}
-          onClick={() => toggleSelesai(kunci)}
-        >
-          {selesai ? "✓ Sudah selesai" : "Tandai selesai"}
-        </button>
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3 mb-6">

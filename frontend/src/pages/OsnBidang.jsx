@@ -2,10 +2,8 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getOsn } from "../data/osn.js";
 import { getSilabus, statistikSilabus, useOsnSilabus } from "../data/osn-silabus.js";
-import { useProgress, materiKey } from "../lib/progress.jsx";
 import { cocok } from "../lib/search.js";
 import usePageTitle from "../lib/usePageTitle.js";
-import ProgressBar from "../components/ProgressBar.jsx";
 import SearchInput from "../components/SearchInput.jsx";
 import NotFound from "./NotFound.jsx";
 
@@ -28,14 +26,11 @@ export default function OsnBidang() {
   useOsnSilabus(); // ikut pembaruan konten dari /api/osn
   const silabus = getSilabus(jenjang, bidang);
   const [query, setQuery] = useState("");
-  const { ringkasan, isSelesai, baca } = useProgress();
 
   usePageTitle(meta ? `${meta.nama} — OSN ${dataJenjang.nama}` : null);
 
   if (!dataJenjang || !meta || !silabus) return <NotFound />;
 
-  const kunciModul = (modul) => materiKey(jenjang, `osn-${bidang}`, modul.slug);
-  const progres = ringkasan(silabus.map(kunciModul));
   const stat = statistikSilabus(silabus);
   const tampil = silabus.filter((modul) =>
     cocok(
@@ -81,13 +76,6 @@ export default function OsnBidang() {
             Semua bidang OSN {dataJenjang.nama}
           </Link>
         </div>
-
-        <div className="mt-8 max-w-xl">
-          <ProgressBar
-            value={progres.persen}
-            label={`${progres.selesai}/${progres.total} bab selesai`}
-          />
-        </div>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -129,9 +117,6 @@ export default function OsnBidang() {
       ) : (
         <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {tampil.map((modul) => {
-            const kunci = kunciModul(modul);
-            const selesai = isSelesai(kunci);
-            const skorTryout = baca(`${kunci}#tryout`).skor;
             const asli = silabus.findIndex((m) => m.slug === modul.slug) + 1;
             return (
               <li key={modul.slug}>
@@ -143,11 +128,6 @@ export default function OsnBidang() {
                     <p className="text-sm font-medium uppercase tracking-wide">
                       Bab {String(asli).padStart(2, "0")}
                     </p>
-                    {selesai && (
-                      <span className="rounded-full border border-black bg-green px-2 py-0.5 text-xs font-medium">
-                        Selesai
-                      </span>
-                    )}
                   </div>
                   <h3 className="mt-2 text-2xl font-medium">{modul.judul}</h3>
                   <p className="mt-2 text-sm">{modul.ringkas}</p>
@@ -165,7 +145,6 @@ export default function OsnBidang() {
 
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 text-sm">
                     <span className="font-medium underline underline-offset-4">Buka bab →</span>
-                    {skorTryout != null && <span>Tryout terbaik: {skorTryout}%</span>}
                   </div>
                 </Link>
               </li>

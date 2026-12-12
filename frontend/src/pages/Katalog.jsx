@@ -1,10 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
 import { useCatalog } from "../lib/api.js";
-import { useProgress, materiKey } from "../lib/progress.jsx";
 import { cocok } from "../lib/search.js";
 import usePageTitle from "../lib/usePageTitle.js";
-import ProgressBar from "../components/ProgressBar.jsx";
 import SearchInput from "../components/SearchInput.jsx";
 import NotFound from "./NotFound.jsx";
 
@@ -12,7 +10,6 @@ export default function Katalog() {
   const { jenjang } = useParams();
   const catalog = useCatalog();
   const [query, setQuery] = useState("");
-  const { ringkasan, isSelesai } = useProgress();
 
   const data = catalog?.find((j) => j.jenjang === jenjang);
   usePageTitle(data ? `Katalog ${data.nama}` : null);
@@ -30,8 +27,8 @@ export default function Katalog() {
       const hasil = semua.filter(
         (mt) => cocok(`${mt.judul} ${mt.ringkasan}`, query) || cocok(m.nama, query)
       );
-      const kunci = semua.map((mt) => materiKey(data.jenjang, m.slug, mt.slug));
-      return { ...m, semua, hasil, progres: ringkasan(kunci) };
+      const kunci = semua.map((mt) => `${data.jenjang}/${m.slug}/${mt.slug}`);
+      return { ...m, semua, hasil, kunci };
     })
     .filter((m) => m.hasil.length > 0);
 
@@ -73,11 +70,6 @@ export default function Katalog() {
                 <p className="mt-6">
                   {m.kelas.length} kelas, {m.semua.length} materi
                 </p>
-                <ProgressBar
-                  value={m.progres.persen}
-                  label={`${m.progres.selesai}/${m.progres.total} selesai`}
-                  className="mt-6"
-                />
               </Link>
             ))}
           </div>
@@ -90,7 +82,7 @@ export default function Katalog() {
               <ul className="grid md:grid-cols-2 gap-4">
                 {mapelTampil.flatMap((m) =>
                   m.hasil.map((mt) => {
-                    const kunci = materiKey(data.jenjang, m.slug, mt.slug);
+                    const kunci = `${data.jenjang}/${m.slug}/${mt.slug}`;
                     return (
                       <li key={kunci}>
                         <Link
@@ -104,9 +96,6 @@ export default function Katalog() {
                             <h3 className="text-xl font-medium mt-1">{mt.judul}</h3>
                             <p className="mt-2 text-sm">{mt.ringkasan}</p>
                           </div>
-                          {isSelesai(kunci) && (
-                            <p className="mt-3 text-sm font-medium">✓ Sudah selesai</p>
-                          )}
                         </Link>
                       </li>
                     );

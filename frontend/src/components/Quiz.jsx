@@ -1,8 +1,25 @@
 import { useState } from "react";
-import { useProgress } from "../lib/progress.jsx";
+
+function bacaSkor(kunci) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
+    return raw[kunci] ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function simpanSkor(kunci, skor) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
+    raw[kunci] = { ...raw[kunci], skor: Math.max(raw[kunci]?.skor ?? 0, skor) };
+    localStorage.setItem("songosains:skor", JSON.stringify(raw));
+  } catch {
+    /* abaikan */
+  }
+}
 
 export default function Quiz({ kuis = [], materiKey }) {
-  const { baca, setSkor } = useProgress();
   const [jawaban, setJawaban] = useState(() => Array(kuis.length).fill(null));
   const [diperiksa, setDiperiksa] = useState(false);
 
@@ -13,7 +30,7 @@ export default function Quiz({ kuis = [], materiKey }) {
   const lengkap = jawaban.every((j) => j !== null);
   const benar = kuis.reduce((n, soal, i) => n + (jawaban[i] === soal.jawaban ? 1 : 0), 0);
   const persen = Math.round((benar / kuis.length) * 100);
-  const skorTerbaik = baca(materiKey).skor;
+  const skorTerbaik = bacaSkor(materiKey).skor;
 
   function pilih(soal, opsi) {
     setJawaban((prev) => prev.map((v, i) => (i === soal ? opsi : v)));
@@ -21,7 +38,7 @@ export default function Quiz({ kuis = [], materiKey }) {
 
   function periksa() {
     setDiperiksa(true);
-    setSkor(materiKey, persen);
+    simpanSkor(materiKey, persen);
   }
 
   function ulangi() {

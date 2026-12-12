@@ -17,9 +17,8 @@ Konten OSN di frontend (`src/data/osn-smp.js`, `osn-sma-ipa.js`, `osn-sma-ips.js
 
     cd frontend && node scripts/export-osn.mjs
     cd ../backend && php artisan db:seed --class=OsnSeeder --force
-- Tandai materi selesai, progres per mapel/kelas, dan skor kuis terbaik.
-- Kuis pilihan ganda di setiap materi.
-- Akun pengguna (Laravel Sanctum). Progres dan skor disimpan per akun di browser lewat `localStorage`, dan juga disinkronkan ke server lewat `/api/progres` saat pengguna masuk.
+- Kuis pilihan ganda di setiap materi; skor terbaik kuis/tryout/mini games tersimpan di browser.
+- Akun pengguna (Laravel Sanctum).
 
 ## Menjalankan frontend
 
@@ -54,8 +53,6 @@ Endpoint API:
 - `POST /api/login` — masuk, mengembalikan token. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
 - `GET /api/me` — profil pemilik token (`Authorization: Bearer <token>`).
 - `POST /api/logout` — mencabut token yang sedang dipakai.
-- `GET /api/progres` — daftar progres belajar pengguna yang sedang masuk.
-- `PUT /api/progres` — simpan progres satu materi (body: `materi_key`, `selesai`, `skor`, `data`).
 
 Menjalankan test backend:
 
