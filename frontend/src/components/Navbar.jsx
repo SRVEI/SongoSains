@@ -62,9 +62,6 @@ export default function Navbar() {
             <NavLink to="/cari" onClick={close} className={linkClass}>Cari</NavLink>
           </li>
           <li>
-            <NavLink to="/dokumentasi" onClick={close} className={linkClass}>Dokumentasi</NavLink>
-          </li>
-          <li>
             <NavLink to="/tentang" onClick={close} className={linkClass}>Tentang Kami</NavLink>
           </li>
         </ul>
