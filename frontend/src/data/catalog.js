@@ -1,9 +1,18 @@
 // Data contoh. Saat backend Laravel siap, data ini diganti dari endpoint /api/katalog.
 // Struktur: jenjang > mapel > kelas > materi
-// model3d: path file .glb (dari folder public/models) atau null.
-// kuis: daftar soal pilihan ganda; jawaban adalah indeks pilihan yang benar.
-export const catalog = [
-  {
+// narasi: teks yang dibacakan dengan suara + ditampilkan sebagai subtitle.
+// dialog: percakapan bergaya "Kok Bisa" untuk konten studi kasus nyata.
+// hotspots: penjelasan saat bagian tertentu pada model 3D diklik.
+import { narasiCatalog } from "./catalog-narasi.js";
+
+function isiEkstra(judul) {
+  return narasiCatalog[judul] ?? {};
+}
+
+export const catalog = buildCatalog();
+
+function buildCatalog() {
+  const data = [{
     jenjang: "smp",
     nama: "SMP",
     deskripsi: "Materi sains untuk kelas 7, 8, dan 9.",
@@ -308,5 +317,16 @@ export const catalog = [
         ],
       },
     ],
-  },
-];
+  }];
+  return data
+  .map((j) => ({
+    ...j,
+    mapel: j.mapel.map((m) => ({
+      ...m,
+      kelas: m.kelas.map((k) => ({
+        ...k,
+        materi: k.materi.map((mt) => ({ ...mt, ...isiEkstra(mt.judul) })),
+      })),
+    })),
+  }));
+}

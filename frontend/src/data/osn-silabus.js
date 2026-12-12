@@ -2,12 +2,29 @@ import { useEffect, useState } from "react";
 import { silabusSmp } from "./osn-smp.js";
 import { silabusSmaIpa } from "./osn-sma-ipa.js";
 import { silabusSmaIps } from "./osn-sma-ips.js";
+import { narasiOsn } from "./osn-narasi.js";
 
-// Silabus OSN per jenjang dan bidang. Setiap modul berisi materi inti,
-// rumus, tryout, rekomendasi video animasi, dan preset AR/3D.
+// Narasi, subtitle, dialog "Kok Bisa", dan hotspot AR/3D per modul.
+// Modul tanpa isi tambahan tetap mendapat penjelasan hotspot default
+// bawaan Concept3D sesuai preset visualnya.
+// Sisipkan narasi, dialog, dan hotspost dari osn-narasi.js ke setiap modul.
+function tambahNarasi(silabus, jenjang) {
+  return silabus.map((modul) => {
+    const ekstra = narasiOsn[jenjang]?.[modul.slug] ?? {};
+    return { ...modul, ...ekstra };
+  });
+}
+
 export const osnSilabus = {
-  smp: silabusSmp,
-  sma: { ...silabusSmaIpa, ...silabusSmaIps },
+  smp: Object.fromEntries(
+    Object.entries(silabusSmp).map(([bidang, daftar]) => [bidang, tambahNarasi(daftar, "smp")])
+  ),
+  sma: Object.fromEntries(
+    Object.entries({ ...silabusSmaIpa, ...silabusSmaIps }).map(([bidang, daftar]) => [
+      bidang,
+      tambahNarasi(daftar, "sma"),
+    ])
+  ),
 };
 
 // Versi aktif: diganti dengan data dari /api/osn bila backend aktif.

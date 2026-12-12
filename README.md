@@ -64,4 +64,5 @@ Menjalankan test backend:
 ## Video dan model 3D
 
 - Video: isi `video_url` dengan URL embed (mis. YouTube `https://www.youtube.com/embed/ID`).
+- Narasi & subtitle: tambahkan `narasi` (teks yang dibacakan suara + tampil sebagai subtitle), `dialog` (percakapan "Kok Bisa" untuk studi kasus nyata), dan `hotspots` (penjelasan saat bagian model 3D diklik, boleh berisi `rumus`) pada data materi/modul — contohnya di `frontend/src/data/catalog-narasi.js` dan `osn-narasi.js`.
 - Model 3D: taruh file `.glb` di `frontend/public/models/` lalu isi `model_url` dengan path-nya (mis. `/models/heart.glb`). Viewer mendukung model terkompresi meshopt, seperti model anatomy. Model contoh (jantung, otak, mata, ginjal, usus) disalin dari `anatomy/public/models`.

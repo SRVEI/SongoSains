@@ -5,6 +5,8 @@ import { getModulSilabus, getSilabus, useOsnSilabus } from "../data/osn-silabus.
 import { useProgress, materiKey } from "../lib/progress.jsx";
 import usePageTitle from "../lib/usePageTitle.js";
 import ConceptAnimation from "../components/ConceptAnimation.jsx";
+import VideoNarasi from "../components/VideoNarasi.jsx";
+import KokBisaDialog from "../components/KokBisaDialog.jsx";
 import MiniGames from "../components/MiniGames.jsx";
 import TryoutQuiz from "../components/TryoutQuiz.jsx";
 import NotFound from "./NotFound.jsx";
@@ -29,6 +31,8 @@ export default function OsnModul() {
   const silabus = getSilabus(jenjang, bidang);
   const modul = getModulSilabus(jenjang, bidang, slug);
   const [tab, setTab] = useState("materi");
+  const [suaraVideo, setSuaraVideo] = useState(true);
+  const [subtitelVideo, setSubtitelVideo] = useState(true);
   const { isSelesai, toggleSelesai, baca } = useProgress();
 
   usePageTitle(modul ? `${modul.judul} — OSN ${dataJenjang?.nama}` : null);
@@ -183,10 +187,28 @@ export default function OsnModul() {
           <div>
             <h2 className="text-2xl font-medium">Video dan animasi konsep</h2>
             <p className="mt-1 mb-5 text-sm">
-              Animasi ringkas di bawah membantu melihat struktur bab. Untuk penjelasan bergerak
-              yang lebih panjang, buka rekomendasi video animasi.
+              Animasi ringkas di bawah membantu melihat struktur bab, dengan suara narasi dan
+              subtitle yang bisa dinyalakan. Untuk penjelasan bergerak yang lebih panjang, buka
+              rekomendasi video animasi.
             </p>
             <ConceptAnimation preset={modul.ar ?? "bangun"} label={modul.judul} />
+            {modul.narasi && (
+              <div className="mt-5">
+                <VideoNarasi
+                  naskah={modul.narasi}
+                  judul={`Narasi: ${modul.judul}`}
+                  suaraAktif={suaraVideo}
+                  onToggleSuara={() => setSuaraVideo((v) => !v)}
+                  subtitelAktif={subtitelVideo}
+                  onToggleSubtitel={() => setSubtitelVideo((v) => !v)}
+                />
+              </div>
+            )}
+            {modul.dialog?.length > 0 && (
+              <div className="mt-5">
+                <KokBisaDialog dialog={modul.dialog} judul={modul.dialogJudul ?? "Kok bisa? — studi kasus nyata"} />
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-4">
               {waktuVideo ? (
                 <a
@@ -210,14 +232,15 @@ export default function OsnModul() {
           <div>
             <h2 className="text-2xl font-medium">AR / 3D interaktif</h2>
             <p className="mt-1 mb-5 text-sm">
-              Seret untuk memutar, scroll untuk zoom, dan gunakan tombol untuk mengatur ulang.
-              Visual ini bisa dipakai sebagai pengganti alat peraga saat belajar mandiri.
+              Seret untuk memutar, scroll untuk zoom, dan klik pada bagian objek untuk membuka
+              penjelasan lengkap (termasuk rumus bila ada). Visual ini bisa dipakai sebagai
+              pengganti alat peraga saat belajar mandiri.
             </p>
             <Suspense fallback={<p className="p-10 text-center">Memuat viewer 3D...</p>}>
               {modul.model3d ? (
-                <ModelViewer url={modul.model3d} label={modul.judul} />
+                <ModelViewer url={modul.model3d} label={modul.judul} hotspots={modul.hotspots} />
               ) : (
-                <Concept3D preset={modul.ar ?? "bangun"} label={modul.judul} />
+                <Concept3D preset={modul.ar ?? "bangun"} label={modul.judul} hotspots={modul.hotspots} />
               )}
             </Suspense>
           </div>
