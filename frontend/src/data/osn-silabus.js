@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { silabusSmp } from "./osn-smp.js";
 import { silabusSmaIpa } from "./osn-sma-ipa.js";
 import { silabusSmaIps } from "./osn-sma-ips.js";
+import { silabusSmaAstronomi } from "./osn-sma-astronomi.js";
+import { silabusSmaBiologi } from "./osn-sma-biologi.js";
 import { narasiOsn } from "./osn-narasi.js";
 import { presetUntuk } from "./osn-preset.js";
 
@@ -14,10 +16,44 @@ import { presetUntuk } from "./osn-preset.js";
 // memakai modelnya, preset hanya mengganti visual prosedural.
 function lengkapiModul(silabus, jenjang, bidang) {
   return silabus.map((modul) => {
-    const ekstra = narasiOsn[jenjang]?.[modul.slug] ?? {};
+    const ekstra = narasiOsn[jenjang]?.[bidang]?.[modul.slug] ?? {};
     const preset = presetUntuk(jenjang, bidang, modul.slug);
     return { ...modul, ...ekstra, ...(preset && !modul.model3d ? { ar: preset } : {}) };
   });
+}
+
+function adaKonten(nilai) {
+  if (Array.isArray(nilai)) return nilai.length > 0;
+  if (typeof nilai === "string") return nilai.trim().length > 0;
+  return nilai != null;
+}
+
+function gabungkanModul(modul, lokal) {
+  const hasil = { ...lokal, ...modul };
+  const bidangKonten = [
+    "judul",
+    "ringkas",
+    "poin",
+    "rumus",
+    "tryout",
+    "video",
+    "ar",
+    "model3d",
+    "asset3d",
+    "assetLabel",
+    "hotspots",
+    "narasi",
+    "dialog",
+    "dialogJudul",
+  ];
+
+  bidangKonten.forEach((bidang) => {
+    if (!adaKonten(modul[bidang]) && adaKonten(lokal?.[bidang])) {
+      hasil[bidang] = lokal[bidang];
+    }
+  });
+
+  return hasil;
 }
 
 export const osnSilabus = {
@@ -25,10 +61,12 @@ export const osnSilabus = {
     Object.entries(silabusSmp).map(([bidang, daftar]) => [bidang, lengkapiModul(daftar, "smp", bidang)])
   ),
   sma: Object.fromEntries(
-    Object.entries({ ...silabusSmaIpa, ...silabusSmaIps }).map(([bidang, daftar]) => [
-      bidang,
-      lengkapiModul(daftar, "sma", bidang),
-    ])
+    Object.entries({
+      ...silabusSmaIpa,
+      ...silabusSmaIps,
+      ...silabusSmaBiologi,
+      ...silabusSmaAstronomi,
+    }).map(([bidang, daftar]) => [bidang, lengkapiModul(daftar, "sma", bidang)])
   ),
 };
 
@@ -51,15 +89,18 @@ function muatOsn() {
           Object.entries(bidangList).forEach(([bidang, daftar]) => {
             if (!Array.isArray(daftar)) return;
             const modulLokal = osnSilabus[jenjang]?.[bidang] ?? [];
-            konten[jenjang][bidang] = daftar.map((modul) => {
-              const lokal = modulLokal.find((item) => item.slug === modul.slug);
-              return {
-                ...modul,
-                ...(lokal?.asset3d && !modul.asset3d ? { asset3d: lokal.asset3d } : {}),
-                ...(lokal?.assetLabel && !modul.assetLabel ? { assetLabel: lokal.assetLabel } : {}),
-                ...(lokal?.ar && !modul.model3d ? { ar: lokal.ar } : {}),
-              };
-            });
+            const modulApi = new Map(daftar.map((modul) => [modul.slug, modul]));
+            const slugLokal = new Set(modulLokal.map((modul) => modul.slug));
+            const lokalLengkap = modulLokal.map((lokal) =>
+              modulApi.has(lokal.slug)
+                ? gabungkanModul(modulApi.get(lokal.slug), lokal)
+                : lokal
+            );
+            const modulTambahan = daftar
+              .filter((modul) => !slugLokal.has(modul.slug))
+              .map((modul) => gabungkanModul(modul, null));
+
+            konten[jenjang][bidang] = [...lokalLengkap, ...modulTambahan];
           });
         });
         silabusAktif = konten;

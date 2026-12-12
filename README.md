@@ -13,7 +13,7 @@ Fitur yang sudah ada:
 
 ## Memperbarui konten OSN di backend
 
-Konten OSN di frontend (`frontend/src/data/osn-smp.js`, `osn-sma-ipa.js`, `osn-sma-ips.js`) adalah sumber kebenaran. Setelah mengubahnya, ekspor ke backend lalu seed ulang:
+Konten OSN di `frontend/src/data/osn-*.js` adalah sumber kebenaran, termasuk silabus Biologi dan Astronomi SMA. Setelah mengubah konten, ekspor ke backend lalu seed ulang:
 
     cd frontend && node scripts/export-osn.mjs
     cd ../backend && php artisan db:seed --class=OsnSeeder --force
