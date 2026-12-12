@@ -96,6 +96,9 @@ export default function Navbar() {
             )}
           </li>
           <li>
+            <NavLink to="/osn" onClick={close} className={linkClass}>OSN</NavLink>
+          </li>
+          <li>
             <Link to="/#fitur" onClick={close} className={linkClass}>Fitur</Link>
           </li>
           <li>
