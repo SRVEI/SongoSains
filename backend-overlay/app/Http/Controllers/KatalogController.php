@@ -43,6 +43,7 @@ class KatalogController extends Controller
                         'ringkasan' => $mt->ringkasan,
                         'video' => $mt->video_url,
                         'model3d' => $mt->model_url,
+                        'kuis' => $mt->kuis ?? [],
                     ])->values(),
                 ])->values(),
             ])->values(),
