@@ -3,16 +3,23 @@
 Web belajar sains SMP/SMA dengan video animasi, model 3D interaktif, kuis, dan progres belajar. Struktur: jenjang (SMP/SMA) > mapel > kelas > materi.
 
 - `frontend/` — React (Vite) + Tailwind, desain diporting dari template Positivus (anatomy/Positivus). Viewer 3D memakai Three.js seperti proyek anatomy.
-- `backend-overlay/` — file Laravel (migrasi, model, controller, route, seeder, test) untuk MySQL/SQLite.
+- `backend-overlay/` — file Laravel (migrasi, model, controller, route, seeder, test) untuk MySQL/SQLite. Termasuk tabel `progres` untuk sinkronisasi progres belajar per akun.
 - `setup-backend.ps1` / `setup-backend.sh` — membuat proyek Laravel di `backend/` lalu memasang overlay.
 
 Fitur yang sudah ada:
 
 - Katalog berjenjang dengan pencarian materi.
-- Halaman OSN SMP (Matematika, IPA, IPS) dan OSN SMA (9 bidang), lengkap dengan cakupan materi.
+- Katalog OSN SMP (Matematika, IPA, IPS) dan OSN SMA (9 bidang). Setiap bidang berisi bab silabus lengkap, konsep inti, rumus, animasi konsep, rekomendasi video animasi, visual AR/3D, tryout dengan pembahasan, dan tiga mini games (Kuis Kilat, Cocokkan Konsep, Kartu Konsep). Konten tersaji dari data lokal di `src/data/osn-*.js` dan juga dari API `/api/osn`.
+
+## Memperbarui konten OSN di backend
+
+Konten OSN di frontend (`src/data/osn-smp.js`, `osn-sma-ipa.js`, `osn-sma-ips.js`) adalah sumber kebenaran. Setelah mengubahnya, ekspor ke backend lalu seed ulang:
+
+    cd frontend && node scripts/export-osn.mjs
+    cd ../backend && php artisan db:seed --class=OsnSeeder --force
 - Tandai materi selesai, progres per mapel/kelas, dan skor kuis terbaik.
 - Kuis pilihan ganda di setiap materi.
-- Akun pengguna (Laravel Sanctum). Progres dan skor disimpan per akun di browser lewat `localStorage`.
+- Akun pengguna (Laravel Sanctum). Progres dan skor disimpan per akun di browser lewat `localStorage`, dan juga disinkronkan ke server lewat `/api/progres` saat pengguna masuk.
 
 ## Menjalankan frontend
 
@@ -41,10 +48,14 @@ Endpoint API:
 
 - `GET /api/katalog` — semua jenjang.
 - `GET /api/katalog/{smp|sma}` — satu jenjang.
+- `GET /api/osn` — seluruh konten silabus OSN (SMP 3 bidang, SMA 9 bidang, 59 modul).
+- `GET /api/osn/{smp|sma}` — silabus OSN satu jenjang.
 - `POST /api/register` — daftar akun, mengembalikan token.
-- `POST /api/login` — masuk, mengembalikan token.
+- `POST /api/login` — masuk, mengembalikan token. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
 - `GET /api/me` — profil pemilik token (`Authorization: Bearer <token>`).
 - `POST /api/logout` — mencabut token yang sedang dipakai.
+- `GET /api/progres` — daftar progres belajar pengguna yang sedang masuk.
+- `PUT /api/progres` — simpan progres satu materi (body: `materi_key`, `selesai`, `skor`, `data`).
 
 Menjalankan test backend:
 

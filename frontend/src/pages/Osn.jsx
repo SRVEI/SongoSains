@@ -1,14 +1,24 @@
 import { Link, useParams } from "react-router-dom";
 import { daftarOsn, getOsn } from "../data/osn.js";
+import { getSilabus, statistikSilabus, useOsnSilabus } from "../data/osn-silabus.js";
 import usePageTitle from "../lib/usePageTitle.js";
 import NotFound from "./NotFound.jsx";
 
 const warnaKartu = ["bg-gray", "bg-green"];
 
-function KartuBidang({ bidang, index }) {
+function KartuBidang({ bidang, index, jenjang }) {
+  // Konten bisa datang dari backend setelah komponen terpasang, jadi ikuti pembaruan.
+  useOsnSilabus();
+  const silabus = getSilabus(jenjang, bidang.slug) ?? [];
+  const stat = statistikSilabus(silabus);
+  // Ciri "AR/3D" hanya muncul jika modul bidang ini benar-benar punya preset visual.
+  const adaVisual = silabus.some((m) => m.ar || m.model3d);
+
   return (
-    <article
-      className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-black p-8 shadow-[0_5px_0_0_#191a23]`}
+    <Link
+      to={`/osn/${jenjang}/${bidang.slug}`}
+      className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-black p-8 shadow-[0_5px_0_0_#191a23] transition-transform hover:-translate-y-1`}
+      aria-label={`Buka katalog OSN ${bidang.nama}`}
     >
       <div className="flex items-start justify-between gap-4">
         <p className="text-sm font-medium uppercase tracking-wide">Bidang OSN</p>
@@ -28,7 +38,14 @@ function KartuBidang({ bidang, index }) {
           </li>
         ))}
       </ul>
-    </article>
+      <p className="mt-4 text-sm font-medium">
+        {stat.modul} bab · {stat.rumus} rumus · {stat.tryout} tryout · video · mini games
+        {adaVisual ? " · AR/3D" : ""}
+      </p>
+      <span className="mt-auto pt-4 font-medium underline underline-offset-4">
+        Buka katalog lengkap →
+      </span>
+    </Link>
   );
 }
 
@@ -61,7 +78,7 @@ function DaftarBidang({ data }) {
 
       <div className="mt-10 grid gap-8 md:grid-cols-2">
         {data.bidang.map((bidang, index) => (
-          <KartuBidang key={bidang.slug} bidang={bidang} index={index} />
+          <KartuBidang key={bidang.slug} bidang={bidang} index={index} jenjang={data.jenjang} />
         ))}
       </div>
 

@@ -1,0 +1,85 @@
+import { useEffect, useState } from "react";
+import { silabusSmp } from "./osn-smp.js";
+import { silabusSmaIpa } from "./osn-sma-ipa.js";
+import { silabusSmaIps } from "./osn-sma-ips.js";
+
+// Silabus OSN per jenjang dan bidang. Setiap modul berisi materi inti,
+// rumus, tryout, rekomendasi video animasi, dan preset AR/3D.
+export const osnSilabus = {
+  smp: silabusSmp,
+  sma: { ...silabusSmaIpa, ...silabusSmaIps },
+};
+
+// Versi aktif: diganti dengan data dari /api/osn bila backend aktif.
+let silabusAktif = osnSilabus;
+
+// Coba ambil konten OSN dari backend sekali saat aplikasi menyala.
+// Bila backend belum berjalan, data lokal tetap dipakai.
+let osnRequest = null;
+
+function muatOsn() {
+  return fetch("/api/osn", { headers: { Accept: "application/json" } })
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
+    .then((data) => {
+      if (data && typeof data === "object" && Object.keys(data).length > 0) {
+        silabusAktif = { ...osnSilabus, ...data };
+      }
+      return silabusAktif;
+    })
+    .catch(() => silabusAktif);
+}
+
+export function fetchOsnSilabus() {
+  if (!osnRequest) osnRequest = muatOsn();
+  return osnRequest;
+}
+
+// Hook agar komponen otomatis memakai konten terbaru dari server.
+export function useOsnSilabus() {
+  const [silabus, setSilabus] = useState(silabusAktif);
+
+  useEffect(() => {
+    let aktif = true;
+    fetchOsnSilabus().then((data) => aktif && setSilabus(data));
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  return silabus;
+}
+
+export function getSilabus(jenjang, bidang) {
+  return silabusAktif[jenjang]?.[bidang] ?? null;
+}
+
+export function getModulSilabus(jenjang, bidang, slug) {
+  return getSilabus(jenjang, bidang)?.find((modul) => modul.slug === slug) ?? null;
+}
+
+export function statistikModul(modul) {
+  return {
+    poin: modul?.poin?.length ?? 0,
+    rumus: modul?.rumus?.length ?? 0,
+    tryout: modul?.tryout?.length ?? 0,
+    video: Boolean(modul?.video),
+    ar: Boolean(modul?.ar || modul?.model3d),
+  };
+}
+
+export function statistikSilabus(daftar = []) {
+  return daftar.reduce(
+    (total, modul) => {
+      const stat = statistikModul(modul);
+      return {
+        modul: total.modul + 1,
+        poin: total.poin + stat.poin,
+        rumus: total.rumus + stat.rumus,
+        tryout: total.tryout + stat.tryout,
+        video: total.video + (stat.video ? 1 : 0),
+        ar: total.ar + (stat.ar ? 1 : 0),
+      };
+    },
+    { modul: 0, poin: 0, rumus: 0, tryout: 0, video: 0, ar: 0 }
+  );
+}
