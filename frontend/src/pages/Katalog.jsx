@@ -27,8 +27,7 @@ export default function Katalog() {
       const hasil = semua.filter(
         (mt) => cocok(`${mt.judul} ${mt.ringkasan}`, query) || cocok(m.nama, query)
       );
-      const kunci = semua.map((mt) => `${data.jenjang}/${m.slug}/${mt.slug}`);
-      return { ...m, semua, hasil, kunci };
+      return { ...m, semua, hasil };
     })
     .filter((m) => m.hasil.length > 0);
 

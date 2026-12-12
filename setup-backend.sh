@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Membuat proyek Laravel di songosains/backend lalu memasang file dari backend-overlay.
-# Prasyarat: php >= 8.2 (ext: mbstring, xml, pdo_mysql), composer, MariaDB/MySQL berjalan.
+# Prasyarat: php >= 8.2, composer, node, dan MariaDB/MySQL berjalan.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -33,5 +33,7 @@ mysql -u "$DB_USER" ${DB_PASS:+-p"$DB_PASS"} -e "CREATE DATABASE IF NOT EXISTS \
 
 php artisan migrate --force
 php artisan db:seed --class=KatalogSeeder --force
+node ../frontend/scripts/export-osn.mjs
+php artisan db:seed --class=OsnSeeder --force
 
 echo "Selesai. Jalankan: php artisan serve  (API di http://localhost:8000/api/katalog)"

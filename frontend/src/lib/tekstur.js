@@ -12,11 +12,11 @@ function kanvas(ukuran = 512) {
   return { c, ctx: c.getContext("2d") };
 }
 
-function tekstur(canvas, ulang = 1) {
+function tekstur(canvas, ulang = 1, warna = true) {
   const t = new THREE.CanvasTexture(canvas);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(ulang, ulang);
-  t.colorSpace = THREE.SRGBColorSpace;
+  if (warna) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }
@@ -194,6 +194,60 @@ function otak(dasar = "#d8a4a0", gelap = "#9c5f5c") {
   return c;
 }
 
+function daun(dasar = "#3e8b47", gelap = "#236b36") {
+  const { c, ctx } = kanvas(1024);
+  const g = ctx.createLinearGradient(0, 0, 1024, 1024);
+  g.addColorStop(0, "#75aa52");
+  g.addColorStop(0.5, dasar);
+  g.addColorStop(1, gelap);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1024, 1024);
+  ctx.strokeStyle = "#b5d17b";
+  ctx.globalAlpha = 0.54;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(40, 510);
+  ctx.quadraticCurveTo(510, 480, 984, 512);
+  ctx.stroke();
+  ctx.globalAlpha = 0.28;
+  ctx.lineWidth = 2;
+  for (let i = 1; i <= 14; i += 1) {
+    const t = i / 15;
+    const x = 40 + t * 944;
+    const y = 510 + Math.sin(t * Math.PI) * 28;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 24, y - 110, x + 120, y - 170);
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 24, y + 110, x + 120, y + 170);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  return c;
+}
+
+function rumput() {
+  const { c, ctx } = kanvas(1024);
+  const g = ctx.createLinearGradient(0, 0, 0, 1024);
+  g.addColorStop(0, "#71994a");
+  g.addColorStop(1, "#294d2c");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 2600; i += 1) {
+    const x = Math.random() * 1024;
+    const y = Math.random() * 1024;
+    ctx.strokeStyle = Math.random() > 0.5 ? "#a3bd62" : "#1d4228";
+    ctx.globalAlpha = 0.12 + Math.random() * 0.24;
+    ctx.lineWidth = 1 + Math.random() * 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (Math.random() - 0.5) * 9, y - 3 - Math.random() * 12);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  return c;
+}
+
 // Air laut: riak permukaan biru bergradasi.
 function air(dasar = "#1d6fb8", terang = "#7fc4ef") {
   const { c, ctx } = kanvas(1024);
@@ -280,6 +334,73 @@ function kertas(dasar = "#e8e2d4") {
 
 // ===== Cache supaya tekstur hanya dibuat sekali per sesi =====
 const cache = new Map();
+const permukaanCache = new Map();
+
+function teksturPermukaan(warna) {
+  const dasar = new THREE.Color(warna);
+  const kunci = dasar.getHexString();
+  if (permukaanCache.has(kunci)) return permukaanCache.get(kunci);
+
+  const srgb = dasar.clone().convertLinearToSRGB();
+  const seed = dasar.getHex();
+  const ukuran = 256;
+  const kanvasWarna = document.createElement("canvas");
+  const kanvasBump = document.createElement("canvas");
+  kanvasWarna.width = kanvasWarna.height = ukuran;
+  kanvasBump.width = kanvasBump.height = ukuran;
+  const ctxWarna = kanvasWarna.getContext("2d");
+  const ctxBump = kanvasBump.getContext("2d");
+  const warnaData = ctxWarna.createImageData(ukuran, ukuran);
+  const bumpData = ctxBump.createImageData(ukuran, ukuran);
+
+  for (let y = 0; y < ukuran; y += 1) {
+    for (let x = 0; x < ukuran; x += 1) {
+      const fase = seed * 0.0001;
+      const lebar = Math.sin((x / ukuran) * Math.PI * 12 + fase) *
+        Math.cos((y / ukuran) * Math.PI * 8 - fase);
+      const halus = Math.sin((x * 0.19 + y * 0.13) + fase) *
+        Math.cos((x * 0.07 - y * 0.23) - fase);
+      const butir = Math.sin((x * 1.7 + y * 2.3) + fase) *
+        Math.cos((x * 2.1 - y * 1.3) - fase);
+      const tekstur = lebar * 0.025 + halus * 0.012 + butir * 0.004;
+      const indeks = (y * ukuran + x) * 4;
+
+      warnaData.data[indeks] = Math.max(0, Math.min(255, Math.round(srgb.r * 255 * (1 + tekstur))));
+      warnaData.data[indeks + 1] = Math.max(0, Math.min(255, Math.round(srgb.g * 255 * (1 + tekstur))));
+      warnaData.data[indeks + 2] = Math.max(0, Math.min(255, Math.round(srgb.b * 255 * (1 + tekstur))));
+      warnaData.data[indeks + 3] = 255;
+
+      const tinggi = Math.round(128 + tekstur * 700);
+      bumpData.data[indeks] = tinggi;
+      bumpData.data[indeks + 1] = tinggi;
+      bumpData.data[indeks + 2] = tinggi;
+      bumpData.data[indeks + 3] = 255;
+    }
+  }
+
+  ctxWarna.putImageData(warnaData, 0, 0);
+  ctxBump.putImageData(bumpData, 0, 0);
+  const map = tekstur(kanvasWarna, 1);
+  const bumpMap = tekstur(kanvasBump, 1, false);
+  const permukaan = { map, bumpMap };
+  permukaanCache.set(kunci, permukaan);
+  return permukaan;
+}
+
+export function materialBerwarna(warna, opsi = {}) {
+  const { map, bumpMap } = teksturPermukaan(warna);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map,
+    bumpMap,
+    bumpScale: 0.018,
+    roughness: 0.68,
+    metalness: 0.025,
+    ...opsi,
+  });
+  material.userData.teksturBersama = true;
+  return material;
+}
 
 function buat(nama) {
   if (cache.has(nama)) return cache.get(nama);
@@ -310,6 +431,12 @@ function buat(nama) {
     case "otak":
       warna = otak();
       break;
+    case "daun":
+      warna = daun();
+      break;
+    case "rumput":
+      warna = rumput();
+      break;
     case "kayuGelap":
       warna = kayu("#4a3020", "#2a1a0e");
       break;
@@ -335,7 +462,7 @@ function buat(nama) {
 
   const paket = {
     map: tekstur(warna, 1),
-    bump: tekstur(abu, 1),
+    bump: tekstur(abu, 1, false),
   };
   cache.set(nama, paket);
   return paket;

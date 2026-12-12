@@ -2,7 +2,7 @@
 // dibaca oleh seeder backend (OsnSeeder). Jalankan dari folder frontend:
 //   node scripts/export-osn.mjs
 // Hasil: ../backend/database/seeders/osn-content.json
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { silabusSmp } from "../src/data/osn-smp.js";
@@ -32,6 +32,7 @@ function terapkanPreset(bidangs, jenjang) {
   );
 }
 
+mkdirSync(dirname(target), { recursive: true });
 writeFileSync(target, JSON.stringify(isi, null, 2));
 
 const bidang = Object.values(isi)

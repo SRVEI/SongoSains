@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { mulaiPenempatanWebXR } from "../lib/webxr-ar.js";
 import HotspotPanel from "./HotspotPanel.jsx";
 
 // Viewer 3D bergaya proyek anatomy: model dinormalkan ke kubus FIT_SIZE,
@@ -25,10 +26,14 @@ function disposeObject(root) {
 }
 
 export default function ModelViewer({ url, label, hotspots = [] }) {
+  const overlayRef = useRef(null);
   const mountRef = useRef(null);
   const apiRef = useRef({});
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const penempatanRef = useRef(null);
+  const arConfigRef = useRef(null);
+  const fallbackVisRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(false);
@@ -52,6 +57,7 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.02;
+    renderer.setClearColor(0x000000, 0);
     renderer.domElement.setAttribute("aria-label", "Model 3D interaktif: " + label);
     renderer.domElement.style.display = "block";
     container.appendChild(renderer.domElement);
@@ -95,10 +101,28 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
     let meshes = [];
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let turun = 0; // pembatas klik vs seret (drag)
+    let pointerDown = null;
+    function saatTekan(event) {
+      if (penempatanRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+        penempatanRef.current.place();
+        pointerDown = null;
+        return;
+      }
+      if (event.button !== 0) return;
+      pointerDown = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
 
     function saatKlik(event) {
-      if (!pivot || turun > 6) return; // dianggap seret, bukan klik
+      if (!pivot || !pointerDown || pointerDown.id !== event.pointerId) return;
+      const berpindah = Math.hypot(
+        event.clientX - pointerDown.x,
+        event.clientY - pointerDown.y
+      );
+      pointerDown = null;
+      if (berpindah > 6) return;
+
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -116,12 +140,13 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
       if (cari) setHotspotAktif(cari);
     }
 
-    function saatTurun(event) {
-      turun = event.clientY;
+    function saatBatal() {
+      pointerDown = null;
     }
 
-    renderer.domElement.addEventListener("pointerdown", saatTurun);
+    renderer.domElement.addEventListener("pointerdown", saatTekan);
     renderer.domElement.addEventListener("pointerup", saatKlik);
+    renderer.domElement.addEventListener("pointercancel", saatBatal);
 
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load(
@@ -157,6 +182,7 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
         });
         pivot.scale.setScalar(0.6);
         scene.add(pivot);
+        if (arConfigRef.current) arConfigRef.current.model = pivot;
         apiRef.current.intro = 0;
         setLoading(false);
       },
@@ -182,18 +208,23 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
     ro.observe(container);
     resize();
 
-    let frame = 0;
-    function animate() {
-      frame = requestAnimationFrame(animate);
+    renderer.setAnimationLoop((_, xrFrame) => {
       // Animasi masuk sederhana: model membesar ke skala 1
-      if (pivot && pivot.scale.x < 1) {
+      if (!penempatanRef.current && pivot && pivot.scale.x < 1) {
         const s = Math.min(1, pivot.scale.x + (1 - pivot.scale.x) * 0.12 + 0.002);
         pivot.scale.setScalar(s);
       }
-      controls.update();
+      penempatanRef.current?.update(xrFrame);
+      if (!penempatanRef.current) controls.update();
       renderer.render(scene, camera);
-    }
-    animate();
+    });
+    arConfigRef.current = {
+      renderer,
+      scene,
+      model: pivot,
+      controls,
+      hideWhileAR: [plinth],
+    };
 
     apiRef.current = {
       controls,
@@ -211,10 +242,20 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(frame);
+      renderer.setAnimationLoop(null);
+      const penempatanAktif = penempatanRef.current;
+      penempatanRef.current = null;
+      if (penempatanAktif) {
+        penempatanAktif.end().catch((endError) => {
+          console.error("Gagal mengakhiri sesi AR saat viewer ditutup.", endError);
+        });
+      }
+      arConfigRef.current = null;
+      fallbackVisRef.current = null;
       ro.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", saatTurun);
+      renderer.domElement.removeEventListener("pointerdown", saatTekan);
       renderer.domElement.removeEventListener("pointerup", saatKlik);
+      renderer.domElement.removeEventListener("pointercancel", saatBatal);
       controls.dispose();
       if (pivot) disposeObject(pivot);
       plinth.geometry.dispose();
@@ -248,33 +289,101 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
 
   async function mulaiAr() {
     setPesanAr("");
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setPesanAr("Perangkat ini tidak mendukung akses kamera. Mode 3D tetap bisa dipakai.");
+    let errorWebXR = null;
+    const konfigurasi = arConfigRef.current;
+    if (!konfigurasi?.model) {
+      setPesanAr("Model 3D belum siap untuk AR.");
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const penempatan = await mulaiPenempatanWebXR({
+        ...konfigurasi,
+        overlayRoot: overlayRef.current,
+        scale: 0.18,
+        onEnded: () => {
+          penempatanRef.current = null;
+          konfigurasi.controls.enabled = true;
+          konfigurasi.controls.autoRotate = autoRotate;
+          setArPermukaan(false);
+          setModeAr(false);
+          setPesanAr("");
+        },
+      });
+      if (penempatan) {
+        penempatanRef.current = penempatan;
+        konfigurasi.controls.enabled = false;
+        konfigurasi.controls.autoRotate = false;
+        setArPermukaan(true);
+        setModeAr(true);
+        setPesanAr("Arahkan kamera ke permukaan datar; ketuk layar untuk meletakkan atau memindahkan objek.");
+        return;
+      }
+    } catch (error) {
+      errorWebXR = error;
+    }
+
+    let stream;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("akses kamera tidak didukung");
+      }
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
+      if (!videoRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        if (streamRef.current === stream) streamRef.current = null;
+        return;
+      }
       streamRef.current = stream;
-      if (!videoRef.current) return;
       videoRef.current.srcObject = stream;
       await videoRef.current.play();
+      fallbackVisRef.current = konfigurasi.hideWhileAR.map((object) => object.visible);
+      konfigurasi.hideWhileAR.forEach((object) => {
+        object.visible = false;
+      });
+      setArPermukaan(false);
       setModeAr(true);
-    } catch {
-      setPesanAr("Kamera tidak tersedia atau izin ditolak. Mode 3D tetap bisa dipakai.");
+      setPesanAr(
+        "AR permukaan tidak tersedia pada browser ini. Kamera hanya menjadi latar; objek tidak terlacak atau terikat pada permukaan."
+      );
+    } catch (error) {
+      stream?.getTracks().forEach((track) => track.stop());
+      if (streamRef.current === stream) streamRef.current = null;
+      if (videoRef.current) {
+        if (videoRef.current.srcObject === stream) videoRef.current.srcObject = null;
+        const detail = errorWebXR ? ` AR permukaan: ${errorWebXR.message}.` : "";
+        setPesanAr(
+          `${detail} Kamera tidak tersedia atau izinnya ditolak. Gunakan mode 3D atau browser/perangkat dengan WebXR AR.`
+        );
+      }
     }
   }
 
   function hentikanAr() {
+    const penempatan = penempatanRef.current;
+    if (penempatan) {
+      penempatan.end().catch((error) => {
+        setPesanAr(`Gagal mengakhiri sesi AR: ${error.message}`);
+      });
+      return;
+    }
+    if (fallbackVisRef.current) {
+      arConfigRef.current?.hideWhileAR.forEach((object, index) => {
+        object.visible = fallbackVisRef.current[index];
+      });
+      fallbackVisRef.current = null;
+    }
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
+    setArPermukaan(false);
     setModeAr(false);
+    setPesanAr("");
   }
 
   return (
-    <div>
+    <div ref={overlayRef}>
       <div
         className={`relative h-[440px] md:h-[520px] rounded-2xl overflow-hidden ${
           modeAr ? "bg-black" : "bg-gradient-to-b from-white to-gray"
@@ -282,7 +391,7 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
       >
         <video
           ref={videoRef}
-          className={`absolute inset-0 h-full w-full object-cover ${modeAr ? "block" : "hidden"}`}
+          className={`absolute inset-0 h-full w-full object-cover ${modeAr && !arPermukaan ? "block" : "hidden"}`}
           playsInline
           muted
           aria-hidden="true"
@@ -290,7 +399,12 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
         <div ref={mountRef} className="absolute inset-0" />
         {modeAr && (
           <span className="absolute left-4 top-4 rounded-full border border-black bg-green px-3 py-1 text-sm font-medium">
-            Mode AR · kamera aktif
+            {arPermukaan ? "AR permukaan · WebXR" : "Overlay kamera · tanpa pelacakan"}
+          </span>
+        )}
+        {modeAr && arPermukaan && (
+          <span className="absolute bottom-4 left-4 rounded-lg bg-black/70 px-3 py-2 text-sm text-white">
+            Arahkan ke permukaan datar, lalu ketuk untuk meletakkan objek.
           </span>
         )}
         {loading && (
@@ -305,23 +419,28 @@ export default function ModelViewer({ url, label, hotspots = [] }) {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-3 mt-4">
-        <button className={autoRotate ? "btn-primary" : "btn-secondary"} onClick={() => setAutoRotate(!autoRotate)}>
+        <button className={autoRotate ? "btn-primary" : "btn-secondary"} disabled={modeAr} onClick={() => setAutoRotate(!autoRotate)}>
           Putar otomatis
         </button>
-        <button className={wireframe ? "btn-primary" : "btn-secondary"} onClick={() => setWireframe(!wireframe)}>
+        <button className={wireframe ? "btn-primary" : "btn-secondary"} disabled={modeAr} onClick={() => setWireframe(!wireframe)}>
           Wireframe
         </button>
-        <button className="btn-secondary" onClick={() => apiRef.current.reset?.()}>
+        <button className="btn-secondary" disabled={modeAr} onClick={() => apiRef.current.reset?.()}>
           Atur ulang
         </button>
         <button
           type="button"
           className={modeAr ? "btn-primary" : "btn-secondary"}
+          disabled={loading || error}
           onClick={modeAr ? hentikanAr : mulaiAr}
         >
-          {modeAr ? "Keluar dari AR" : "Mode AR (kamera)"}
+          {modeAr ? "Keluar dari AR" : "Coba AR"}
         </button>
-        <span className="text-sm">Seret untuk memutar, scroll untuk zoom, klik bagian objek untuk penjelasan.</span>
+        <span className="text-sm">
+          {modeAr
+            ? "Ketuk permukaan yang terdeteksi untuk meletakkan atau memindahkan model."
+            : "Seret untuk memutar, scroll untuk zoom, klik bagian objek untuk penjelasan."}
+        </span>
       </div>
       {pesanAr && (
         <p role="status" className="mt-3 rounded-2xl border border-black bg-white p-3 text-sm">

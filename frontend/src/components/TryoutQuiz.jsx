@@ -1,26 +1,7 @@
 import { useState } from "react";
+import { bacaSkor, simpanSkor } from "../lib/scores.js";
 
-// Skor terbaik tryout disimpan di localStorage per kunci (tanpa akun),
-// dipisah dari skor kuis biasa lewat akhiran "#tryout".
-function bacaSkor(kunci) {
-  try {
-    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
-    return raw[kunci] ?? {};
-  } catch {
-    return {};
-  }
-}
-
-function simpanSkor(kunci, skor) {
-  try {
-    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
-    raw[kunci] = { ...raw[kunci], skor: Math.max(raw[kunci]?.skor ?? 0, skor) };
-    localStorage.setItem("songosains:skor", JSON.stringify(raw));
-  } catch {
-    /* abaikan */
-  }
-}
-
+// Skor tryout disimpan terpisah dari kuis biasa lewat akhiran "#tryout".
 // Tryout pilihan ganda dengan pembahasan. Skor terbaik disimpan terpisah
 // dari skor kuis biasa lewat akhiran "#tryout".
 export default function TryoutQuiz({ tryout = [], modulKey }) {

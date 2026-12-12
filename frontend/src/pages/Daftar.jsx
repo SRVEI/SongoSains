@@ -56,7 +56,7 @@ export default function Daftar() {
     <section className="container-page py-10">
       <div className="max-w-lg mx-auto rounded-[45px] border border-black bg-gray p-8 sm:p-10 shadow-[0_5px_0_0_#191a23]">
         <h1 className="greenhead inline-block text-3xl font-medium">Daftar</h1>
-        <p className="mt-4 mb-8">Buat akun untuk menyimpan progres belajar dan skor kuis.</p>
+        <p className="mt-4 mb-8">Buat akun untuk menyinkronkan skor kuis dan tryout lintas perangkat.</p>
 
         <form onSubmit={onSubmit} className="space-y-5">
           <div>
