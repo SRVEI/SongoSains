@@ -4,6 +4,8 @@ import { useCatalog } from "../lib/api.js";
 import { useProgress, materiKey } from "../lib/progress.jsx";
 import usePageTitle from "../lib/usePageTitle.js";
 import Quiz from "../components/Quiz.jsx";
+import VideoNarasi from "../components/VideoNarasi.jsx";
+import KokBisaDialog from "../components/KokBisaDialog.jsx";
 import NotFound from "./NotFound.jsx";
 
 // Three.js dimuat hanya saat tab 3D dibuka.
@@ -14,6 +16,8 @@ export default function MateriDetail() {
   const catalog = useCatalog();
   const { isSelesai, toggleSelesai } = useProgress();
   const [tab, setTab] = useState("video");
+  const [suaraVideo, setSuaraVideo] = useState(true);
+  const [subtitelVideo, setSubtitelVideo] = useState(true);
 
   const j = catalog?.find((x) => x.jenjang === jenjang);
   const m = j?.mapel.find((x) => x.slug === mapel);
@@ -78,13 +82,30 @@ export default function MateriDetail() {
               />
             </div>
           ) : (
-            <p className="p-10 text-center">Video animasi untuk materi ini belum diunggah.</p>
+            <p className="p-10 text-center">Video animasi untuk materi ini belum diunggah. Gunakan narasi di bawah sebagai penggantinya.</p>
           ))}
+          {materi.narasi && (
+            <div className="mt-5">
+              <VideoNarasi
+                naskah={materi.narasi}
+                judul={`Narasi: ${materi.judul}`}
+                suaraAktif={suaraVideo}
+                onToggleSuara={() => setSuaraVideo((v) => !v)}
+                subtitelAktif={subtitelVideo}
+                onToggleSubtitel={() => setSubtitelVideo((v) => !v)}
+              />
+            </div>
+          )}
+          {materi.dialog?.length > 0 && (
+            <div className="mt-5">
+              <KokBisaDialog dialog={materi.dialog} judul={materi.dialogJudul ?? "Kok bisa? — studi kasus nyata"} />
+            </div>
+          )}
 
         {tab === "3d" &&
           (materi.model3d ? (
             <Suspense fallback={<p className="p-10 text-center">Memuat viewer 3D...</p>}>
-              <ModelViewer url={materi.model3d} label={materi.judul} />
+              <ModelViewer url={materi.model3d} label={materi.judul} hotspots={materi.hotspots} />
             </Suspense>
           ) : (
             <p className="p-10 text-center">Model 3D untuk materi ini belum tersedia.</p>

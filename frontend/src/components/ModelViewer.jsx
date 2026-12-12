@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import HotspotPanel from "./HotspotPanel.jsx";
 
 // Viewer 3D bergaya proyek anatomy: model dinormalkan ke kubus FIT_SIZE,
 // diletakkan di atas plinth, dengan rig cahaya hangat dan OrbitControls.
@@ -23,7 +24,7 @@ function disposeObject(root) {
   });
 }
 
-export default function ModelViewer({ url, label }) {
+export default function ModelViewer({ url, label, hotspots = [] }) {
   const mountRef = useRef(null);
   const apiRef = useRef({});
   const videoRef = useRef(null);
@@ -35,6 +36,7 @@ export default function ModelViewer({ url, label }) {
   const [wireframe, setWireframe] = useState(false);
   const [modeAr, setModeAr] = useState(false);
   const [pesanAr, setPesanAr] = useState("");
+  const [hotspotAktif, setHotspotAktif] = useState(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -91,6 +93,36 @@ export default function ModelViewer({ url, label }) {
 
     let pivot = null;
     let meshes = [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let turun = 0; // pembatas klik vs seret (drag)
+
+    function saatKlik(event) {
+      if (!pivot || turun > 6) return; // dianggap seret, bukan klik
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const kena = raycaster.intersectObjects(meshes, false)[0];
+      if (!kena) return;
+
+      // Cocokkan nama mesh dengan daftar hotspot dari data modul.
+      const nama = (kena.object?.name ?? "").toLowerCase();
+      const cari = hotspots.find((h) =>
+        (h.mesh ?? "").toLowerCase() === nama ||
+        nama.includes((h.mesh ?? "#").toLowerCase()) ||
+        (h.mesh ?? "#").toLowerCase().includes(nama && nama.split(/[^a-z]+/)[0])
+      );
+      if (cari) setHotspotAktif(cari);
+    }
+
+    function saatTurun(event) {
+      turun = event.clientY;
+    }
+
+    renderer.domElement.addEventListener("pointerdown", saatTurun);
+    renderer.domElement.addEventListener("pointerup", saatKlik);
+
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load(
       url,
@@ -107,10 +139,14 @@ export default function ModelViewer({ url, label }) {
         pivot = new THREE.Group();
         pivot.add(model);
         pivot.rotation.set(0.05, -0.28, 0);
+        let nomor = 0;
         model.traverse((child) => {
           if (!child.isMesh) return;
           meshes.push(child);
           child.frustumCulled = false;
+          // Mesh tanpa nama diberi nama generik agar bisa dicocokkan ke hotspot.
+          if (!child.name) child.name = `bagian-${nomor}`;
+          nomor += 1;
           const mats = Array.isArray(child.material) ? child.material : [child.material];
           mats.forEach((m) => {
             if (m.isMeshStandardMaterial) {
@@ -177,6 +213,8 @@ export default function ModelViewer({ url, label }) {
       disposed = true;
       cancelAnimationFrame(frame);
       ro.disconnect();
+      renderer.domElement.removeEventListener("pointerdown", saatTurun);
+      renderer.domElement.removeEventListener("pointerup", saatKlik);
       controls.dispose();
       if (pivot) disposeObject(pivot);
       plinth.geometry.dispose();
@@ -188,6 +226,11 @@ export default function ModelViewer({ url, label }) {
       streamRef.current = null;
     };
   }, [url, label]);
+
+  // Reset hotspot saat model berganti.
+  useEffect(() => {
+    setHotspotAktif(null);
+  }, [url]);
 
   useEffect(() => {
     if (apiRef.current.controls) apiRef.current.controls.autoRotate = autoRotate;
@@ -278,12 +321,15 @@ export default function ModelViewer({ url, label }) {
         >
           {modeAr ? "Keluar dari AR" : "Mode AR (kamera)"}
         </button>
-        <span className="text-sm">Seret untuk memutar, scroll untuk zoom.</span>
+        <span className="text-sm">Seret untuk memutar, scroll untuk zoom, klik bagian objek untuk penjelasan.</span>
       </div>
       {pesanAr && (
         <p role="status" className="mt-3 rounded-2xl border border-black bg-white p-3 text-sm">
           {pesanAr}
         </p>
+      )}
+      {hotspotAktif && (
+        <HotspotPanel hotspot={hotspotAktif} onClose={() => setHotspotAktif(null)} />
       )}
     </div>
   );

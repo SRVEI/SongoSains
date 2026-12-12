@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import HotspotPanel from "./HotspotPanel.jsx";
 
 // Visualisasi AR/3D prosedural untuk topik OSN yang tidak punya model .glb.
 // Setiap preset dibangun dari geometri Three.js sehingga tetap ringan dan
@@ -317,6 +318,52 @@ const PRESETS = {
   ekonomi: economyScene,
 };
 
+// Daftar penjelasan default per preset (klik pada bagian objek memunculkan
+// penjelasan lengkap + rumus bila relevan). Data modul bisa menimpanya
+// lewat prop hotspots.
+const PENJELASAN_PRESET = {
+  atom: [
+    { mesh: "intinya", judul: "Nukleus (inti atom)", penjelasan: "Inti atom berisi proton bermuatan positif dan neutron netral. Hampir seluruh massa atom terkonsentrasi di sini, sedangkan elektron berputar di sekitarnya pada tingkat energi tertentu.", rumus: { rumus: "Z = jumlah proton; A = Z + N", ket: "Z = nomor atom, A = nomor massa, N = jumlah neutron." } },
+    { mesh: "elektron", judul: "Elektron pada orbit", penjelasan: "Elektron menempati kulit/tingkat energi dengan kapasitas maksimum 2n² elektron (n = nomor kulit). Perpindahan elektron antar tingkat energi menyerap atau memancarkan energi.", rumus: { rumus: "E = −13,6 eV / n² (model hidrogen)", ket: "Energi tingkat ke-n elektron hidrogen." } },
+  ],
+  orbit: [
+    { mesh: "matahari", judul: "Matahari (pusat tata surya)", penjelasan: "Matahari memegang 99,8% massa tata surya dan gravitasinya mengikat seluruh planet. Periode revolusi planet membesar seiring jaraknya dari Matahari (Hukum Kepler III).", rumus: { rumus: "T² ∝ a³", ket: "T = periode revolusi (tahun), a = jarak rata-rata (AU)." } },
+    { mesh: "planet", judul: "Planet", penjelasan: "Planet mengitari Matahari pada orbit elips (Hukum Kepler I) dengan kecepatan yang berubah: dekat Matahari lebih cepat, jauh lebih lambat (Hukum Kepler II).", rumus: { rumus: "F = G·m₁·m₂ / r²", ket: "Gaya gravitasi antara dua benda bermassa." } },
+  ],
+  molekul: [
+    { mesh: "ikatan", judul: "Ikatan kimia", penjelasan: "Atom-atom terikat karena berbagi pasangan elektron (ikatan kovalen) atau karena tarikan ion bermuatan berlawanan (ikatan ionik). Panjang dan kekuatan ikatan menentukan sifat molekul.", rumus: { rumus: "E_ikatan = Σ energi putus ikatan (reaktan) − Σ (produk)", ket: "Perkiraan energi reaksi dari energi ikatan." } },
+  ],
+  sel: [
+    { mesh: "nukleus", judul: "Nukleus sel", penjelasan: "Nukleus menyimpan DNA dan mengatur seluruh aktivitas sel: pembelahan, ekspresi gen, dan sintesis protein melalui transkripsi.", rumus: { rumus: "DNA → (transkripsi) → mRNA → (translasi) → protein", ket: "Aliran informasi genetik (dogma sentral)." } },
+    { mesh: "mito", judul: "Mitokondria", penjelasan: "Mitokondria menghasilkan ATP lewat respirasi sel: glukosa dioksidasi dengan oksigen menjadi CO₂ dan air. Sel otot dan jantung memiliki mitokondria paling banyak.", rumus: { rumus: "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + 36–38 ATP", ket: "Persamaan respirasi aerob." } },
+  ],
+  gelombang: [
+    { mesh: "gelombang", judul: "Gelombang", penjelasan: "Gelombang merambat membawa energi tanpa memindahkan medium secara permanen. Panjang gelombang adalah jarak satu puncak ke puncak berikutnya; frekuensi adalah banyak gelombang per detik.", rumus: { rumus: "v = λ × f", ket: "Kecepatan rambat = panjang gelombang × frekuensi." } },
+  ],
+  rangkaian: [
+    { mesh: "sumber", judul: "Sumber tegangan", penjelasan: "Sumber tegangan (baterai/generator) mendorong muatan mengalir pada rangkaian tertutup. Arah arus konvensional dari kutub positif ke negatif melalui rangkaian luar.", rumus: { rumus: "V = I × R", ket: "Hukum Ohm: tegangan = arus × hambatan." } },
+    { mesh: "lampu", judul: "Komponen rangkaian", penjelasan: "Pada rangkaian seri arus sama di semua komponen dan tegangan terbagi; pada paralel tegangan sama dan arus terbagi. Hambatan total: seri dijumlahkan, paralel dijumlahkan kebalikannya.", rumus: { rumus: "Seri: R = R₁ + R₂ … · Paralel: 1/R = 1/R₁ + 1/R₂ …", ket: "Penggabungan hambatan." } },
+  ],
+  grafik: [
+    { mesh: "batang", judul: "Batang data", penjelasan: "Tinggi batang mewakili nilai frekuensi. Statistika deskriptif merangkum data melalui ukuran pemusatan (mean, median, modus) dan ukuran penyebaran (jangkauan, simpangan baku).", rumus: { rumus: "x̄ = Σx / n", ket: "Rata-rata (mean) aritmetika sederhana." } },
+  ],
+  peta: [
+    { mesh: "pin", judul: "Penanda lokasi", penjelasan: "Lokasi pada peta dinyatakan dengan koordinat lintang dan bujur. Skala peta menghubungkan jarak di peta dengan jarak sebenarnya; proyeksi peta memengaruhi bentuk dan luas.", rumus: { rumus: "skala = jarak di peta / jarak sebenarnya", ket: "Contoh skala 1:1.000.000 berarti 1 cm = 10 km." } },
+  ],
+  bangun: [
+    { mesh: "kubus", judul: "Bangun ruang", penjelasan: "Bangun ruang memiliki volume dan luas permukaan. Mengetahui rumusnya memudahkan menyelesaikan soal geometri ruang pada OSN.", rumus: { rumus: "Kubus: V = s³, L = 6s² · Bola: V = (4/3)πr³, L = 4πr²", ket: "Volume dan luas permukaan bangun dasar." } },
+  ],
+  bintang: [
+    { mesh: "bintang", judul: "Bintang", penjelasan: "Bintang bersinar karena fusi hidrogen menjadi helium di intinya. Magnitudo menentukan kecerahan semu; warna menunjukkan suhu permukaan (merah lebih dingin, biru lebih panas).", rumus: { rumus: "L = 4πR²σT⁴", ket: "Luminositas bintang dari radius dan suhu (Stefan–Boltzmann)." } },
+  ],
+  bumi: [
+    { mesh: "orbit", judul: "Bumi dan satelitnya", penjelasan: "Bumi berotasi pada porosnya (23 jam 56 menit) dan berevolusi mengelilingi Matahari (365,25 hari). Kemiringan poros 23,5° menyebabkan pergantian musim.", rumus: { rumus: "g = G·M / r²", ket: "Percepatan gravitasi di permukaan bumi ≈ 9,8 m/s²." } },
+  ],
+  ekonomi: [
+    { mesh: "batang", judul: "Indikator ekonomi", penjelasan: "Grafik seperti ini menampilkan pertumbuhan PDB, inflasi, atau pengangguran. Analisis membandingkan arah tren, magnitudo perubahan, dan keterkaitan antar indikator.", rumus: { rumus: "Pertumbuhan = (PDB_t − PDB_t−1) / PDB_t−1 × 100%", ket: "Persentase pertumbuhan ekonomi periode ke periode." } },
+  ],
+};
+
 function disposeObject(root) {
   root.traverse((child) => {
     if (!child.isMesh && !child.isLine && !child.isPoints) return;
@@ -326,7 +373,7 @@ function disposeObject(root) {
   });
 }
 
-export default function Concept3D({ preset = "bangun", label = "Konsep 3D" }) {
+export default function Concept3D({ preset = "bangun", label = "Konsep 3D", hotspots }) {
   const mountRef = useRef(null);
   const controlsRef = useRef(null);
   const videoRef = useRef(null);
@@ -334,6 +381,7 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D" }) {
   const [autoRotate, setAutoRotate] = useState(true);
   const [modeAr, setModeAr] = useState(false);
   const [pesanAr, setPesanAr] = useState("");
+  const [hotspotAktif, setHotspotAktif] = useState(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -385,7 +433,45 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D" }) {
     const build = PRESETS[preset] ?? geometryScene;
     const group = build();
     group.position.y = 0.15;
+
+    // Setiap mesh diberi nama bagian-<i> dan dapat diklik untuk penjelasan.
+    const daftarMesh = [];
+    let nomor = 0;
+    group.traverse((child) => {
+      if (child.isMesh || child.isLine || child.isPoints) {
+        child.name = child.name || `bagian-${nomor}`;
+        nomor += 1;
+        daftarMesh.push(child);
+      }
+    });
     scene.add(group);
+
+    const daftarPenjelasan = hotspots ?? PENJELASAN_PRESET[preset] ?? [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let yTurun = 0;
+
+    function saatKlik(event) {
+      if (daftarPenjelasan.length === 0 || yTurun > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const kena = raycaster.intersectObjects(daftarMesh, false)[0];
+      if (!kena) return;
+      // Klik pada bagian mana pun membuka penjelasan berikutnya secara bergilir,
+      // sehingga setiap bagian tetap bisa dijelaskan tanpa menandai mesh satu-satu.
+      const idx = Number(kena.object.name.split("-").pop() ?? 0);
+      const terpilih = daftarPenjelasan[idx % daftarPenjelasan.length];
+      setHotspotAktif(terpilih);
+    }
+
+    function saatTurun(event) {
+      yTurun = event.clientY;
+    }
+
+    renderer.domElement.addEventListener("pointerdown", saatTurun);
+    renderer.domElement.addEventListener("pointerup", saatKlik);
 
     function resize() {
       const w = container.clientWidth || 1;
@@ -413,6 +499,8 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D" }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      renderer.domElement.removeEventListener("pointerdown", saatTurun);
+      renderer.domElement.removeEventListener("pointerup", saatKlik);
       controls.dispose();
       disposeObject(group);
       plinth.geometry.dispose();
@@ -501,12 +589,15 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D" }) {
         >
           {modeAr ? "Keluar dari AR" : "Mode AR (kamera)"}
         </button>
-        <span className="text-sm">Seret untuk memutar, scroll untuk zoom.</span>
+        <span className="text-sm">Seret untuk memutar, scroll untuk zoom, klik objek untuk penjelasan.</span>
       </div>
       {pesanAr && (
         <p role="status" className="mt-3 rounded-2xl border border-black bg-white p-3 text-sm">
           {pesanAr}
         </p>
+      )}
+      {hotspotAktif && (
+        <HotspotPanel hotspot={hotspotAktif} onClose={() => setHotspotAktif(null)} />
       )}
     </div>
   );
