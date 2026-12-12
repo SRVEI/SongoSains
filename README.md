@@ -37,6 +37,16 @@ songosains/
   setup-backend.sh       Membuat proyek Laravel di backend/ lalu memasang overlay
 ```
 
+## Jalan cepat (satu perintah)
+
+```bash
+./jalankan.sh              # frontend saja, memakai data contoh
+./jalankan.sh --backend    # frontend + backend Laravel (butuh MariaDB/MySQL aktif)
+./jalankan.sh --build      # build produksi lalu preview
+```
+
+Skrip memasang dependensi bila belum ada, lalu menjalankan semuanya. Tekan Ctrl+C untuk menghentikan, dan backend ikut berhenti. Opsi `--backend` butuh `setup-backend.sh` sudah pernah dijalankan; jika database tidak bisa diakses, backend dilewati dan frontend tetap jalan.
+
 ## Menjalankan frontend
 
 Butuh Node.js 18 atau lebih baru.
