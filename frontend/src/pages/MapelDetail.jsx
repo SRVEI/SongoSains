@@ -1,0 +1,47 @@
+import { Link, useParams } from "react-router-dom";
+import { useCatalog } from "../lib/api.js";
+import NotFound from "./NotFound.jsx";
+
+export default function MapelDetail() {
+  const { jenjang, mapel } = useParams();
+  const catalog = useCatalog();
+
+  if (!catalog) return <p className="container-page py-10">Memuat...</p>;
+
+  const j = catalog.find((x) => x.jenjang === jenjang);
+  const m = j && j.mapel.find((x) => x.slug === mapel);
+  if (!m) return <NotFound />;
+
+  return (
+    <section className="container-page py-8">
+      <p className="mb-4">
+        <Link className="underline" to={`/katalog/${j.jenjang}`}>{j.nama}</Link> / {m.nama}
+      </p>
+      <h1 className="greenhead inline-block text-4xl font-medium mb-10">{m.nama}</h1>
+
+      <div className="space-y-10">
+        {m.kelas.map((k) => (
+          <div key={k.nama} className="bg-gray rounded-[45px] p-8 sm:p-10 border border-black shadow-[0_5px_0_0_#191a23]">
+            <h2 className="text-2xl font-medium mb-6">{k.nama}</h2>
+            <ul className="grid md:grid-cols-2 gap-4">
+              {k.materi.map((mt) => (
+                <li key={mt.slug}>
+                  <Link
+                    to={`/materi/${j.jenjang}/${m.slug}/${mt.slug}`}
+                    className="block bg-white rounded-2xl p-5 border border-black hover:bg-green transition-colors"
+                  >
+                    <h3 className="text-xl font-medium">{mt.judul}</h3>
+                    <p className="mt-2 text-sm">{mt.ringkasan}</p>
+                    <p className="mt-3 text-sm">
+                      {mt.video ? "Video" : "Video segera"} | {mt.model3d ? "3D" : "3D segera"}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
