@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokumentasi SongoSains</title>
+<meta name="description" content="Dokumentasi SongoSains Project: platform belajar sains SMP dan SMA dengan simulasi, video animasi, dan model 3D.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#"><img src="favicon.svg" alt="">SongoSains</a>
+    <div class="top-links">
+      <a class="btn" href="#mulai">Mulai</a>
+      <a class="btn dark" href="https://github.com/SRVEI/SongoSains" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Dokumentasi <span class="mark">SongoSains</span></h1>
+  <p class="lead">Platform belajar sains untuk siswa SMP dan SMA, dilengkapi simulasi interaktif, video animasi, dan model 3D yang dibuka langsung di browser. Halaman ini menjelaskan cara menjalankan, memakai, dan mengembangkannya.</p>
+  <div class="actions">
+    <a class="btn dark" href="#mulai">Jalan cepat</a>
+    <a class="btn" href="#konten">Menambah konten</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Daftar isi">
+    <p>Daftar isi</p>
+    <ul>
+      <li><a href="#fitur">Fitur</a></li>
+      <li><a href="#mulai">Jalan cepat</a></li>
+      <li><a href="#halaman">Halaman</a></li>
+      <li><a href="#struktur">Struktur proyek</a></li>
+      <li><a href="#konten">Menambah konten</a></li>
+      <li><a href="#model3d">Model 3D</a></li>
+      <li><a href="#backend">Backend</a></li>
+      <li><a href="#api">API</a></li>
+      <li><a href="#deploy">Deploy</a></li>
+      <li><a href="#kredit">Kredit dan lisensi</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="fitur">
+      <h2>Fitur</h2>
+      <ul>
+        <li><strong>Katalog bertingkat</strong>: jenjang (SMP/SMA), mapel, kelas, lalu materi.</li>
+        <li><strong>Simulasi algoritma</strong>: Bubble, Selection, Insertion, Merge, dan Quick Sort, dengan mode langkah demi langkah dan pengatur kecepatan.</li>
+        <li><strong>Model 3D interaktif</strong> (Three.js): putar, zoom, wireframe, dan atur ulang tampilan.</li>
+        <li><strong>Model 3D buatan kode</strong>: Tata Surya dan model atom.</li>
+        <li><strong>Penjelasan per bagian</strong>: panel di samping viewer. Pada model buatan kode, bagian yang dipilih ikut disorot.</li>
+        <li><strong>Pencarian materi</strong> dan <strong>progres belajar</strong> yang tersimpan di browser.</li>
+        <li><strong>Tanpa backend</strong>: memakai data contoh, lalu beralih ke API bila tersedia.</li>
+      </ul>
+    </section>
+
+    <section id="mulai">
+      <h2>Jalan cepat</h2>
+      <p>Butuh Node.js 18 atau lebih baru.</p>
+      <pre><code>git clone https://github.com/SRVEI/SongoSains.git
+cd SongoSains
+npm start</code></pre>
+      <p>Situs berjalan di <code>http://localhost:5173</code>. Alternatifnya adalah skrip <code>./jalankan.sh</code>.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Perintah</th><th>Fungsi</th></tr>
+        <tr><td><code>npm start</code></td><td>Pasang dependensi frontend, lalu jalankan server dev</td></tr>
+        <tr><td><code>npm run build</code></td><td>Build produksi ke <code>frontend/dist</code></td></tr>
+        <tr><td><code>npm run preview</code></td><td>Preview hasil build di port 4173</td></tr>
+        <tr><td><code>./jalankan.sh --backend</code></td><td>Frontend dan backend Laravel (butuh database aktif)</td></tr>
+      </table></div>
+    </section>
+
+    <section id="halaman">
+      <h2>Halaman</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Rute</th><th>Isi</th></tr>
+        <tr><td><code>/</code></td><td>Beranda: pencarian, daftar jenjang, fitur, statistik</td></tr>
+        <tr><td><code>/katalog/:jenjang</code></td><td>Daftar mapel satu jenjang</td></tr>
+        <tr><td><code>/katalog/:jenjang/:mapel</code></td><td>Daftar kelas dan materi, dengan penanda progres</td></tr>
+        <tr><td><code>/materi/:jenjang/:mapel/:slug</code></td><td>Simulasi, video, dan model 3D satu materi</td></tr>
+        <tr><td><code>/cari</code></td><td>Pencarian materi</td></tr>
+        <tr><td><code>/tentang</code></td><td>Tentang Kami</td></tr>
+        <tr><td><code>/dokumentasi</code></td><td>Panduan di dalam aplikasi</td></tr>
+      </table></div>
+    </section>
+
+    <section id="struktur">
+      <h2>Struktur proyek</h2>
+      <pre><code>songosains/
+  jalankan.sh              Menjalankan semuanya dengan satu perintah
+  setup-backend.sh         Membuat proyek Laravel di backend/
+  backend-overlay/         Migrasi, model, controller, route, seeder
+  docs/                    Situs dokumentasi ini (GitHub Pages)
+  frontend/                Aplikasi React (Vite)
+    public/models/         File model 3D (.glb)
+    src/components/        Navbar, Footer, Model3DView, ModelViewer,
+                           ProceduralModel, SortVisualizer
+    src/pages/             Home, Katalog, MapelDetail, MateriDetail, Cari,
+                           Tentang, Dokumentasi
+    src/data/catalog.js    Data contoh
+    src/data/bagian.js     Penjelasan per bagian model 3D
+    src/lib/               api, sorting, stats, progress</code></pre>
+    </section>
+
+    <section id="konten">
+      <h2>Menambah konten</h2>
+      <p>Semua materi contoh ada di <code>frontend/src/data/catalog.js</code>. Setiap materi punya field berikut.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Isi</th></tr>
+        <tr><td><code>slug</code>, <code>judul</code>, <code>ringkasan</code></td><td>Identitas materi</td></tr>
+        <tr><td><code>video</code></td><td>URL embed, mis. <code>https://www.youtube.com/embed/ID</code></td></tr>
+        <tr><td><code>model3d</code></td><td>Path <code>.glb</code> (mis. <code>/models/heart.glb</code>) atau <code>procedural:tata-surya</code> / <code>procedural:atom</code></td></tr>
+        <tr><td><code>simulasi</code></td><td>Opsional. Saat ini hanya <code>sorting</code></td></tr>
+      </table></div>
+      <p>Materi baru cukup ditambahkan sebagai satu baris di kelas yang sesuai:</p>
+      <pre><code>{ slug: "sel", judul: "Struktur Sel", ringkasan: "Bagian-bagian sel.", video: null, model3d: null }</code></pre>
+    </section>
+
+    <section id="model3d">
+      <h2>Model 3D</h2>
+      <h3>File .glb</h3>
+      <p>Taruh file di <code>frontend/public/models/</code>, lalu isi <code>model3d</code> dengan path-nya. Dekoder Meshopt aktif, kompresi Draco belum didukung.</p>
+      <h3>Penjelasan per bagian</h3>
+      <p>Tambahkan satu blok di <code>frontend/src/data/bagian.js</code> dengan nilai <code>model3d</code> sebagai kuncinya.</p>
+      <div class="note">Model organ bawaan berupa satu mesh utuh, jadi bagiannya hanya dijelaskan lewat teks dan tidak disorot di model. Penyorotan bekerja pada model buatan kode.</div>
+      <h3>Model buatan kode baru</h3>
+      <p>Tambahkan pembangun modelnya di <code>ProceduralModel.jsx</code>, lalu daftarkan di tabel <code>PEMBANGUN</code>.</p>
+    </section>
+
+    <section id="backend">
+      <h2>Backend (opsional)</h2>
+      <p>Butuh PHP 8.2+, Composer, dan MySQL/MariaDB yang berjalan.</p>
+      <pre><code>DB_USER=root DB_PASS=isi_password ./setup-backend.sh
+./jalankan.sh --backend</code></pre>
+      <div class="note">Backend belum diuji di lingkungan nyata. Field <code>simulasi</code> juga belum ada di skema database, jadi materi yang bergantung pada simulasi belum muncul bila data diambil dari API.</div>
+    </section>
+
+    <section id="api">
+      <h2>API</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Method</th><th>Endpoint</th><th>Keterangan</th></tr>
+        <tr><td>GET</td><td><code>/api/katalog</code></td><td>Semua jenjang beserta mapel, kelas, dan materi</td></tr>
+        <tr><td>GET</td><td><code>/api/katalog/{kode}</code></td><td>Satu jenjang (<code>smp</code> atau <code>sma</code>)</td></tr>
+      </table></div>
+      <p>Jika API tidak aktif atau mengembalikan data yang tidak valid, frontend memakai data lokal.</p>
+    </section>
+
+    <section id="deploy">
+      <h2>Deploy</h2>
+      <p>Frontend adalah situs statis. Pada layanan seperti Netlify, Vercel, atau Cloudflare Pages, isi build command dengan <code>npm run build</code> dan output directory dengan <code>frontend/dist</code>.</p>
+      <p>Aplikasi memakai <code>BrowserRouter</code>, jadi semua rute harus diarahkan ke <code>index.html</code> agar refresh halaman tidak menghasilkan 404.</p>
+      <pre><code># Netlify: frontend/public/_redirects
+/*  /index.html  200</code></pre>
+    </section>
+
+    <section id="kredit">
+      <h2>Kredit dan lisensi</h2>
+      <ul>
+        <li>Gaya visual berangkat dari template <a href="https://github.com/manulthanura/Positivus" target="_blank" rel="noreferrer">Positivus</a> (Olga, Esteban, Manul Thanura), lisensi <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, yang mewajibkan atribusi.</li>
+        <li>Pola viewer 3D dan model organ contoh berasal dari proyek <code>anatomy</code>. Pastikan hak pakai model sebelum dipublikasikan atau dipakai komersial.</li>
+        <li>Lisensi repo ini ada di file <code>LICENSE</code>.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<footer><div>SongoSains Project. Kode sumber di <a href="https://github.com/SRVEI/SongoSains" target="_blank" rel="noreferrer">GitHub</a>.</div></footer>
+</body>
+</html>
