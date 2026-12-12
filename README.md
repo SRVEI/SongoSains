@@ -1,23 +1,53 @@
 # SongoSains Project
 
-Web belajar sains SMP/SMA dengan video animasi dan model 3D interaktif. Struktur: jenjang (SMP/SMA) > mapel > kelas > materi.
+Web belajar sains SMP/SMA dengan video animasi, model 3D interaktif, kuis, dan progres belajar. Struktur: jenjang (SMP/SMA) > mapel > kelas > materi.
 
-- `frontend/`  React (Vite) + Tailwind, desain diporting dari template Positivus (anatomy/Positivus). Viewer 3D memakai Three.js seperti proyek anatomy.
-- `backend-overlay/`  file Laravel (migrasi, model, controller, route, seeder) untuk MySQL.
-- `setup-backend.sh`  membuat proyek Laravel di `backend/` lalu memasang overlay.
+- `frontend/` — React (Vite) + Tailwind, desain diporting dari template Positivus (anatomy/Positivus). Viewer 3D memakai Three.js seperti proyek anatomy.
+- `backend-overlay/` — file Laravel (migrasi, model, controller, route, seeder, test) untuk MySQL/SQLite.
+- `setup-backend.ps1` / `setup-backend.sh` — membuat proyek Laravel di `backend/` lalu memasang overlay.
+
+Fitur yang sudah ada:
+
+- Katalog berjenjang dengan pencarian materi.
+- Tandai materi selesai, progres per mapel/kelas, dan skor kuis terbaik.
+- Kuis pilihan ganda di setiap materi.
+- Akun pengguna (Laravel Sanctum). Progres dan skor disimpan per akun di browser lewat `localStorage`.
 
 ## Menjalankan frontend
 
     cd frontend && npm install && npm run dev
 
-Tanpa backend, frontend memakai data contoh di `src/data/catalog.js`. Jika `/api/katalog` aktif, data diambil dari sana (Vite mem-proxy `/api` ke http://localhost:8000).
+Tanpa backend, frontend memakai data contoh di `src/data/catalog.js`. Jika `/api/katalog` aktif, data diambil dari sana (Vite mem-proxy `/api` ke `http://127.0.0.1:8000`).
 
 ## Menjalankan backend
 
-Pasang dulu PHP 8.2+ dan Composer (Fedora: `sudo dnf install php php-mbstring php-xml php-mysqlnd composer`), pastikan MariaDB berjalan, lalu:
+Pasang PHP 8.2+ dan Composer. Di Fedora: `sudo dnf install php php-mbstring php-xml php-mysqlnd composer`. Pastikan database berjalan, lalu jalankan salah satu:
 
+    # Linux/macOS (MySQL/MariaDB)
     DB_USER=root DB_PASS=isi_password ./setup-backend.sh
+
+    # Windows PowerShell, SQLite (paling cepat untuk pengembangan)
+    .\setup-backend.ps1 -DbConnection sqlite
+
+    # Windows PowerShell, MySQL/MariaDB
+    .\setup-backend.ps1 -DbUser root -DbPass isi_password
+
+Setelah selesai:
+
     cd backend && php artisan serve
+
+Endpoint API:
+
+- `GET /api/katalog` — semua jenjang.
+- `GET /api/katalog/{smp|sma}` — satu jenjang.
+- `POST /api/register` — daftar akun, mengembalikan token.
+- `POST /api/login` — masuk, mengembalikan token.
+- `GET /api/me` — profil pemilik token (`Authorization: Bearer <token>`).
+- `POST /api/logout` — mencabut token yang sedang dipakai.
+
+Menjalankan test backend:
+
+    cd backend && php artisan test
 
 ## Video dan model 3D
 

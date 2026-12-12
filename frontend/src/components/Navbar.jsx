@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../lib/auth.jsx";
 import Logo from "./Logo.jsx";
 
 const linkClass = "block py-2 hover:underline underline-offset-4";
@@ -9,11 +10,17 @@ export default function Navbar() {
   const [katalogOpen, setKatalogOpen] = useState(false);
   const navRef = useRef(null);
   const { pathname, hash } = useLocation();
+  const { user, keluar } = useAuth();
 
   const close = () => {
     setOpen(false);
     setKatalogOpen(false);
   };
+
+  async function handleKeluar() {
+    await keluar();
+    close();
+  }
 
   // Tutup menu setelah pindah halaman atau pindah anchor.
   useEffect(() => {
@@ -94,11 +101,42 @@ export default function Navbar() {
           <li>
             <Link to="/#tentang" onClick={close} className={linkClass}>Tentang Kami</Link>
           </li>
+
+          <li className="lg:hidden border-t border-black/20 mt-2 pt-4">
+            {user ? (
+              <div className="flex items-center justify-between gap-4">
+                <span>Hai, <span className="font-medium">{user.name}</span></span>
+                <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
+                  Keluar
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-5">
+                <Link to="/masuk" onClick={close} className="underline underline-offset-4">Masuk</Link>
+                <Link to="/daftar" onClick={close} className="underline underline-offset-4">Daftar</Link>
+              </div>
+            )}
+            <Link to="/katalog/smp" onClick={close} className="btn-primary w-full mt-4">
+              Mulai Belajar
+            </Link>
+          </li>
         </ul>
 
-        <Link to="/katalog/smp" onClick={close} className="hidden lg:inline-flex btn-secondary">
-          Mulai Belajar
-        </Link>
+        <div className="hidden lg:flex items-center gap-5">
+          {user ? (
+            <>
+              <span>Hai, <span className="font-medium">{user.name}</span></span>
+              <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
+                Keluar
+              </button>
+            </>
+          ) : (
+            <Link to="/masuk" className="underline underline-offset-4">Masuk</Link>
+          )}
+          <Link to="/katalog/smp" onClick={close} className="btn-primary px-5 py-2 text-base">
+            Mulai Belajar
+          </Link>
+        </div>
       </div>
     </nav>
   );

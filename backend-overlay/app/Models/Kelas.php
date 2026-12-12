@@ -19,6 +19,7 @@ class Kelas extends Model
 
     public function materis(): HasMany
     {
-        return $this->hasMany(Materi::class);
+        // Urutan id = urutan pada seeder, sama dengan src/data/catalog.js.
+        return $this->hasMany(Materi::class)->orderBy('id');
     }
 }
