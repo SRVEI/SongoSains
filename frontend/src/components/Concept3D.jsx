@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { materialNyata } from "../lib/tekstur.js";
 import HotspotPanel from "./HotspotPanel.jsx";
 
 // Visualisasi AR/3D prosedural untuk topik OSN yang tidak punya model .glb.
@@ -15,6 +17,29 @@ const LILAC = 0xd7b3ff;
 
 function material(color, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.05, ...extra });
+}
+
+// Primitif bertekstur nyata: terima nama tekstur (marmer/organ/logam/...)
+// dan buat material PBR dari pustaka tekstur.js.
+function sphereNyata(group, radius, position, tekstur, opsi = {}) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), materialNyata(tekstur, opsi));
+  mesh.position.set(...position);
+  group.add(mesh);
+  return mesh;
+}
+
+function boxNyata(group, size, position, tekstur, opsi = {}) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), materialNyata(tekstur, opsi));
+  mesh.position.set(...position);
+  group.add(mesh);
+  return mesh;
+}
+
+function cylinderNyata(group, radius, height, position, tekstur, opsi = {}) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 40), materialNyata(tekstur, opsi));
+  mesh.position.set(...position);
+  group.add(mesh);
+  return mesh;
 }
 
 function sphere(group, radius, position, color, extra) {
@@ -75,18 +100,29 @@ function atomScene() {
 
 function orbitScene() {
   const group = new THREE.Group();
-  const sun = sphere(group, 0.62, [0, 0, 0], GOLD, { emissive: GOLD, emissiveIntensity: 0.8 });
-  sun.add(new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 16), material(GOLD, { transparent: true, opacity: 0.18 })));
+  // Matahari bertekstur permukaan matahari nyata (bintik & nyala).
+  const sun = sphereNyata(group, 0.62, [0, 0, 0], "matahari", { ulang: 1.2, roughness: 0.6, bump: 0.5 });
+  sun.userData.tanpaBayangan = true;
+  sun.material.emissive = new THREE.Color(0xff9a2e);
+  sun.material.emissiveIntensity = 0.35;
+  sun.add(new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 16), material(GOLD, { transparent: true, opacity: 0.16 })));
+  // Planet bertekstur kerak batuan/air sesuai karakternya.
   const planets = [
-    { r: 1.3, size: 0.15, color: SKY, tilt: 0.1 },
-    { r: 1.9, size: 0.22, color: CORAL, tilt: -0.18 },
-    { r: 2.55, size: 0.18, color: GREEN, tilt: 0.25 },
-    { r: 3.15, size: 0.28, color: LILAC, tilt: -0.05 },
+    { r: 1.3, size: 0.15, tex: "mars", tilt: 0.1 },
+    { r: 1.9, size: 0.22, tex: "bumi", tilt: -0.18 },
+    { r: 2.55, size: 0.18, tex: "mars", tilt: 0.25 },
+    { r: 3.15, size: 0.28, tex: "batu", tilt: -0.05 },
   ];
   planets.forEach((planet, i) => {
     ring(group, planet.r, 0.012, DARK, [Math.PI / 2 + planet.tilt, 0, 0], { transparent: true, opacity: 0.3 });
     const angle = (i * Math.PI) / 2 + 0.4;
-    sphere(group, planet.size, [Math.cos(angle) * planet.r, Math.sin(planet.tilt) * planet.r, Math.sin(angle) * planet.r], planet.color);
+    sphereNyata(
+      group,
+      planet.size,
+      [Math.cos(angle) * planet.r, Math.sin(planet.tilt) * planet.r, Math.sin(angle) * planet.r],
+      planet.tex,
+      { ulang: 0.6, roughness: 0.7, bump: 0.45 }
+    );
   });
   return group;
 }
@@ -108,29 +144,39 @@ function moleculeScene() {
   return group;
 }
 
+// Anatomi: organ bertekstur daging nyata + kerangka kaca + meja marmer.
 function cellScene() {
   const group = new THREE.Group();
-  sphere(group, 2.05, [0, 0, 0], SKY, { transparent: true, opacity: 0.18 });
+  // Sel besar bertekstur organ (protoplasma)
+  sphereNyata(group, 2.05, [0, 0, 0], "organ", { ulang: 1.4, roughness: 0.55, bump: 0.5 });
   const membrane = new THREE.Mesh(
-    new THREE.SphereGeometry(2.05, 24, 18),
-    new THREE.MeshBasicMaterial({ color: DARK, wireframe: true, transparent: true, opacity: 0.22 })
+    new THREE.SphereGeometry(2.12, 40, 28),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffdede,
+      transparent: true,
+      opacity: 0.25,
+      roughness: 0.1,
+      transmission: 0.6,
+      thickness: 0.3,
+    })
   );
   group.add(membrane);
-  sphere(group, 0.72, [-0.25, 0.2, 0], DARK);
-  sphere(group, 0.26, [-0.05, 0.35, 0.35], GREEN);
+  // Nukleus
+  sphereNyata(group, 0.72, [-0.25, 0.25, 0], "organGelap", { ulang: 0.7, roughness: 0.4 });
+  // Mitokondria kapsul memanjang
   const mito = [
     [1.1, 0.9, 0.2, 0.55],
     [-1.0, -1.0, 0.4, -0.7],
     [0.6, -1.2, -0.5, 0.3],
   ];
   mito.forEach(([x, y, z, rot]) => {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), material(CORAL));
+    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.55, 12, 20), materialNyata("organ", { ulang: 0.5, roughness: 0.45 }));
     mesh.position.set(x, y, z);
     mesh.scale.set(1.8, 0.7, 0.7);
     mesh.rotation.z = rot;
     group.add(mesh);
   });
-  sphere(group, 0.45, [1.0, -0.6, 0.9], LILAC, { transparent: true, opacity: 0.6 });
+  sphereNyata(group, 0.42, [1.0, -0.55, 0.9], "otak", { ulang: 0.4, roughness: 0.5 });
   return group;
 }
 
@@ -236,45 +282,98 @@ function geometryScene() {
   return group;
 }
 
-function starScene() {
+// Anatomi otak: gulungan belia (gyri) bertekstur nyata ala anatomyatelier.
+function otakScene() {
   const group = new THREE.Group();
-  const star = sphere(group, 0.85, [0, 0, 0], GOLD, { emissive: GOLD, emissiveIntensity: 1.1 });
-  star.add(new THREE.Mesh(new THREE.SphereGeometry(1.25, 24, 16), material(GOLD, { transparent: true, opacity: 0.12 })));
-  ring(group, 1.7, 0.02, SKY, [Math.PI / 2.2, 0.3, 0], { transparent: true, opacity: 0.5 });
-  const positions = [];
-  for (let i = 0; i < 320; i += 1) {
-    const radius = 4 + Math.random() * 4;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    positions.push(
-      radius * Math.sin(phi) * Math.cos(theta),
-      radius * Math.cos(phi),
-      radius * Math.sin(phi) * Math.sin(theta)
-    );
-  }
-  const stars = new THREE.BufferGeometry();
-  stars.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  group.add(new THREE.Points(stars, new THREE.PointsMaterial({ color: 0xffffff, size: 0.045 })));
+  // Dua belahan otak bertekstur gyri
+  [-0.62, 0.62].forEach((x) => {
+    const belahan = sphereNyata(group, 0.95, [x, 0.15, 0], "otak", { ulang: 1.1, roughness: 0.55, bump: 0.85 });
+    belahan.scale.set(1, 0.78, 1.25);
+    // Celah belia (sulci) sebagai tonjolan gelap
+    for (let i = 0; i < 7; i += 1) {
+      const gulung = new THREE.Mesh(
+        new THREE.TorusGeometry(0.55 - i * 0.04, 0.09, 10, 40, Math.PI),
+        materialNyata("organGelap", { ulang: 0.4, roughness: 0.5 })
+      );
+      gulung.position.set(x, 0.15, -0.4 + i * 0.14);
+      gulung.rotation.set(Math.PI / 2, 0, 0);
+      gulung.scale.set(1, 1, 1.6);
+      group.add(gulung);
+    }
+  });
+  // Batang otak
+  cylinderNyata(group, 0.22, 0.9, [0, -0.55, -0.75], "organ", { ulang: 0.4, roughness: 0.5 }).rotation.x = 0.5;
+  // Serebelum bertekstur halus
+  const serebelum = sphereNyata(group, 0.42, [0, -0.35, -0.95], "organGelap", { ulang: 0.4, roughness: 0.5 });
+  serebelum.scale.set(1.4, 0.6, 0.8);
+  serebelum.name = "serebelum";
+  return group;
+}
+
+// Anatomi jantung: bentuk organ + pembuluh besar bertekstur otot.
+function jantungScene() {
+  const group = new THREE.Group();
+  const badan = sphereNyata(group, 1.05, [0, 0, 0], "organ", { ulang: 1.2, roughness: 0.5, bump: 0.7 });
+  badan.scale.set(1, 1.25, 0.85);
+  badan.rotation.z = 0.35;
+  // Aorta melengkung ke atas
+  const aorta = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.17, 14, 40, Math.PI * 1.1), materialNyata("organGelap", { ulang: 0.5, roughness: 0.45 }));
+  aorta.position.set(0.15, 0.95, 0);
+  aorta.rotation.set(Math.PI / 2, 0, 0.4);
+  aorta.name = "aorta";
+  group.add(aorta);
+  // Vena & arteri besar
+  cylinderNyata(group, 0.16, 1.1, [-0.75, 0.85, -0.15], "organGelap", { ulang: 0.5, roughness: 0.5 }).rotation.z = 0.25;
+  cylinderNyata(group, 0.13, 0.9, [0.8, 0.7, 0.15], "organGelap", { ulang: 0.5, roughness: 0.5 }).rotation.z = -0.4;
+  // Pembuluh koroner di permukaan
+  const koroner = [
+    [-0.1, -0.2, 0], [0.25, -0.5, 0.15], [-0.4, -0.65, 0.1],
+  ];
+  koroner.forEach(([x, y], i) => {
+    cylinderBetween(group, [x, y, 0.85], [x + 0.3, y - 0.35, 0.8], 0.045, 0x6e2222);
+  });
   return group;
 }
 
 function earthScene() {
   const group = new THREE.Group();
-  sphere(group, 1.5, [0, 0, 0], 0x6fa8ff);
-  const grid = new THREE.Mesh(
-    new THREE.SphereGeometry(1.51, 24, 16),
-    new THREE.MeshBasicMaterial({ color: DARK, wireframe: true, transparent: true, opacity: 0.18 })
-  );
-  group.add(grid);
+  // Bumi bertekstur benua/laut nyata
+  sphereNyata(group, 1.5, [0, 0, 0], "bumi", { ulang: 1, roughness: 0.55, bump: 0.5 });
   ring(group, 2.2, 0.025, GREEN, [Math.PI / 2.15, 0.3, 0], { transparent: true, opacity: 0.7 });
-  sphere(group, 0.32, [2.7, 0.6, 0.4], PAPER_COLOR());
-  sphere(group, 0.12, [2.7, 0.6, 0.4], CORAL);
+  // Bulan bertekstur batuan
+  sphereNyata(group, 0.32, [2.7, 0.6, 0.4], "batu", { ulang: 0.5, roughness: 0.9, bump: 0.6 });
   ring(group, 2.05, 0.012, DARK, [Math.PI / 2, 0, 0], { transparent: true, opacity: 0.2 });
   return group;
 }
 
 function PAPER_COLOR() {
   return 0xf3f3f3;
+}
+
+// Bintang: rasi dengan bintang bersinar dan garis penghubung.
+function starScene() {
+  const group = new THREE.Group();
+  const posisi = [
+    [-1.6, 1.0, -0.4], [-0.5, 1.5, 0.2], [0.4, 0.8, -0.3],
+    [1.4, 1.3, 0.4], [0.9, 0.1, -0.5], [-0.2, -0.3, 0.3],
+  ];
+  posisi.forEach(([x, y, z]) => {
+    const bintang = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 20), material(GOLD, { emissive: GOLD, emissiveIntensity: 0.8 }));
+    bintang.position.set(x, y, z);
+    group.add(bintang);
+  });
+  for (let i = 0; i < posisi.length - 1; i += 1) {
+    cylinderBetween(group, posisi[i], posisi[i + 1], 0.02, SKY);
+  }
+  for (let i = 0; i < 80; i += 1) {
+    const debu = new THREE.Mesh(
+      new THREE.SphereGeometry(0.03, 8, 8),
+      material(0xffffff, { transparent: true, opacity: 0.7 }),
+    );
+    debu.position.set((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 4 - 1);
+    group.add(debu);
+  }
+  return group;
 }
 
 function economyScene() {
@@ -316,6 +415,11 @@ const PRESETS = {
   bintang: starScene,
   bumi: earthScene,
   ekonomi: economyScene,
+  // Visual anatomi nyata ala anatomyatelier (organ bertekstur).
+  otak: otakScene,
+  jantung: jantungScene,
+  ginjal: ginjalScene,
+  mata: mataScene,
   // Preset tambahan agar tiap bab punya visual yang khas.
   faktor: primeScene,
   fungsi: functionScene,
@@ -337,6 +441,31 @@ const PRESETS = {
   kota: cityScene,
   satelit: satelliteScene,
 };
+
+// Satelit: badan satelit dengan panel surya mengorbit di atas bumi.
+function satelliteScene() {
+  const group = new THREE.Group();
+  const badan = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.5), material(SKY));
+  badan.position.set(1.6, 0.9, 0.4);
+  group.add(badan);
+  [-1, 1].forEach((sisi) => {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.05, 0.7), material(0x1e3a8a, { metalness: 0.6, roughness: 0.3 }));
+    panel.position.set(1.6 + sisi * 1.05, 0.9, 0.4);
+    group.add(panel);
+    cylinderBetween(group, [1.6, 0.9, 0.4], [1.6 + sisi * 0.35, 0.9, 0.4], 0.04, DARK);
+  });
+  // Antena parabola ke bumi.
+  const antena = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), material(0xffffff, { side: THREE.DoubleSide }));
+  antena.position.set(1.6, 0.5, 0.4);
+  antena.rotation.x = Math.PI;
+  group.add(antena);
+  // Orbit di atas bumi.
+  ring(group, 3.4, 0.015, DARK, [Math.PI / 2.1, 0.2, 0], { transparent: true, opacity: 0.25 });
+  const bumi = new THREE.Mesh(new THREE.SphereGeometry(1.3, 32, 32), material(0x2563eb, { roughness: 0.6 }));
+  bumi.position.set(0, -0.6, 0);
+  group.add(bumi);
+  return group;
+}
 
 // Daftar penjelasan default per preset (klik pada bagian objek memunculkan
 // penjelasan lengkap + rumus bila relevan). Data modul bisa menimpanya
@@ -377,7 +506,24 @@ const PENJELASAN_PRESET = {
     { mesh: "bintang", judul: "Bintang", penjelasan: "Bintang bersinar karena fusi hidrogen menjadi helium di intinya. Magnitudo menentukan kecerahan semu; warna menunjukkan suhu permukaan (merah lebih dingin, biru lebih panas).", rumus: { rumus: "L = 4πR²σT⁴", ket: "Luminositas bintang dari radius dan suhu (Stefan–Boltzmann)." } },
   ],
   bumi: [
-    { mesh: "orbit", judul: "Bumi dan satelitnya", penjelasan: "Bumi berotasi pada porosnya (23 jam 56 menit) dan berevolusi mengelilingi Matahari (365,25 hari). Kemiringan poros 23,5° menyebabkan pergantian musim.", rumus: { rumus: "g = G·M / r²", ket: "Percepatan gravitasi di permukaan bumi ≈ 9,8 m/s²." } },
+    { mesh: "orbit", judul: "Bumi dan satelitnya", penjelasan: "Bumi bertekstur benua dan lautan nyata: 71% permukaannya tertutup air. Rotasi 23 jam 56 menit dan kemiringan poros 23,5° menyebabkan pergantian musim.", rumus: { rumus: "g = G·M / r²", ket: "Percepatan gravitasi di permukaan bumi ≈ 9,8 m/s²." } },
+  ],
+  proyektil: [
+    { mesh: "lintasan", judul: "Lintasan parabola", penjelasan: "Proyektil yang diluncurkan dengan sudut tertentu menempuh lintasan parabola: gerak horizontal konstan (tanpa percepatan) dan gerak vertikal dipercepat gravitasi.", rumus: { rumus: "y = x·tan θ − g·x² / (2·v₀²·cos² θ)", ket: "Persamaan lintasan gerak parabola." } },
+    { mesh: "puncak", judul: "Titik puncak", penjelasan: "Di puncak lintasan, kecepatan vertikal sesaat menjadi nol sementara kecepatan horizontal tetap. Waktu mencapai puncak sama dengan setengah waktu tempuh total (lemparan di dataran sama tinggi).", rumus: { rumus: "t_puncak = v₀·sin θ / g", ket: "Waktu menuju titik tertinggi." } },
+    { mesh: "vektor", judul: "Vektor kecepatan", penjelasan: "Kecepatan proyektil diuraikan menjadi komponen horizontal (vx = v₀·cos θ, tetap sepanjang gerak) dan vertikal (vy berubah karena gravitasi). Jarak terjauh tercapai pada sudut elevasi 45°.", rumus: { rumus: "x_maks = v₀²·sin 2θ / g", ket: "Jarak horizontal maksimum." } },
+  ],
+  otak: [
+    { mesh: "serebelum", judul: "Serebelum", penjelasan: "Serebelum mengoordinasikan keseimbangan dan ketepatan gerak. Gulungan belia (gyri) memperluas permukaan korteks hingga sekitar 2.500 cm².", rumus: { rumus: "±86 miliar neuron", ket: "Korteks serebrum menyumbang ±16 miliar di antaranya." } },
+  ],
+  jantung: [
+    { mesh: "aorta", judul: "Aorta", penjelasan: "Aorta adalah arteri terbesar, membawa darah beroksigen dari bilik kiri ke seluruh tubuh. Dindingnya elastis untuk meredam denyutan.", rumus: { rumus: "CO = HR × SV", ket: "Debit jantung = denyut per menit × volume sekuncup." } },
+  ],
+  ginjal: [
+    { mesh: "ureter", judul: "Ureter", penjelasan: "Ureter membawa urine dari ginjal ke kandung kemih. Setiap ginjal berisi sekitar satu juta nefron penyaring.", rumus: { rumus: "Laju filtrasi glomerulus ≈ 125 mL/menit", ket: "Seluruh darah tubuh tersaring ±60 kali sehari." } },
+  ],
+  mata: [
+    { mesh: "kornea", judul: "Kornea dan lensa", penjelasan: "Kornea memfokuskan cahaya bersama lensa ke retina. Rabun jauh berarti fokus jatuh di depan retina; rabun dekat di belakangnya.", rumus: { rumus: "1/f = 1/s + 1/s'", ket: "Persamaan lensa tipis." } },
   ],
   ekonomi: [
     { mesh: "batang", judul: "Indikator ekonomi", penjelasan: "Grafik seperti ini menampilkan pertumbuhan PDB, inflasi, atau pengangguran. Analisis membandingkan arah tren, magnitudo perubahan, dan keterkaitan antar indikator.", rumus: { rumus: "Pertumbuhan = (PDB_t − PDB_t−1) / PDB_t−1 × 100%", ket: "Persentase pertumbuhan ekonomi periode ke periode." } },
@@ -408,11 +554,18 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D", hots
     if (!container) return undefined;
 
     const lowPower = window.matchMedia("(max-width: 780px)").matches;
-    const renderer = new THREE.WebGLRenderer({ antialias: !lowPower, alpha: true });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !lowPower,
+      alpha: true,
+      // Bayangan lembut membuat objek tampak "berdiri" seperti foto.
+      preserveDrawingBuffer: false,
+    });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPower ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.0;
     renderer.domElement.setAttribute("aria-label", `Visualisasi 3D interaktif: ${label}`);
     renderer.domElement.style.display = "block";
     container.appendChild(renderer.domElement);
@@ -431,28 +584,62 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D", hots
     controls.autoRotateSpeed = 0.7;
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x33252d, 0.8));
-    const key = new THREE.DirectionalLight(0xfff3e7, 2.8);
-    key.position.set(4, 6, 6);
+    // Environment lighting dari ruang studio (PMREM): refleksi realistis
+    // pada material PBR seperti objek difoto dalam lightbox.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    pmrem.dispose();
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x33252d, 0.5));
+    const key = new THREE.DirectionalLight(0xfff3e7, 2.4);
+    key.position.set(4, 7, 5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -6;
+    key.shadow.camera.right = 6;
+    key.shadow.camera.top = 6;
+    key.shadow.camera.bottom = -6;
+    key.shadow.radius = 4;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xe6ecff, 1.0);
+    const fill = new THREE.DirectionalLight(0xe6ecff, 0.8);
     fill.position.set(-4, 1, 5);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffb7a5, 1.4);
+    const rim = new THREE.DirectionalLight(0xffb7a5, 1.1);
     rim.position.set(-3, 3, -5);
     scene.add(rim);
 
+    // Meja marmer sebagai panggung: bayangan objek jatuh di atasnya,
+    // memberi kesan foto sungguhan ala anatomyatelier.
     const plinth = new THREE.Mesh(
       new THREE.CylinderGeometry(2.55, 2.72, 0.3, 56),
-      material(0xead7c1, { roughness: 0.8 })
+      materialNyata("marmer", { ulang: 2, roughness: 0.35, bump: 0.25 })
     );
     plinth.position.y = -2.3;
+    plinth.receiveShadow = true;
     scene.add(plinth);
+
+    const lantai = new THREE.Mesh(
+      new THREE.CircleGeometry(9, 48),
+      materialNyata("batu", { ulang: 4, roughness: 0.9, bump: 0.2 })
+    );
+    lantai.rotation.x = -Math.PI / 2;
+    lantai.position.y = -2.46;
+    lantai.receiveShadow = true;
+    scene.add(lantai);
 
     const build = PRESETS[preset] ?? geometryScene;
     const group = build();
     group.position.y = 0.15;
+
+    // Objek utama melempar bayangan ke meja marmer.
+    group.traverse((child) => {
+      if (child.isMesh && !child.userData.tanpaBayangan) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
 
     // Setiap mesh diberi nama bagian-<i> dan dapat diklik untuk penjelasan.
     const daftarMesh = [];
@@ -466,13 +653,23 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D", hots
     });
     scene.add(group);
 
-    const daftarPenjelasan = hotspots ?? PENJELASAN_PRESET[preset] ?? [];
+    const daftarPenjelasan =
+      hotspots ??
+      PENJELASAN_PRESET[preset] ?? [
+        {
+          judul: label ?? "Bagian objek",
+          penjelasan:
+            "Bagian dari visualisasi AR/3D ini. Klik bagian lain untuk penjelasan berbeda bila tersedia.",
+        },
+      ];
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let yTurun = 0;
+    let yTurun = null;
 
     function saatKlik(event) {
-      if (daftarPenjelasan.length === 0 || yTurun > 6) return;
+      if (daftarPenjelasan.length === 0 || yTurun === null) return;
+      // Abaikan bila ini hasil seret (jarak tekan-lepas terlalu jauh).
+      if (Math.abs(event.clientY - yTurun) > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -525,6 +722,9 @@ export default function Concept3D({ preset = "bangun", label = "Konsep 3D", hots
       disposeObject(group);
       plinth.geometry.dispose();
       plinth.material.dispose();
+      lantai.geometry.dispose();
+      lantai.material.dispose();
+      env.dispose();
       renderer.dispose();
       renderer.domElement.remove();
       controlsRef.current = null;
@@ -1011,24 +1211,55 @@ function cityScene() {
 }
 
 // Satelit: badan + panel surya mengorbit bumi kecil.
-function satelliteScene() {
+// Anatomi ginjal: bentuk kacang bertekstur organ + ureter.
+function ginjalScene() {
   const group = new THREE.Group();
-  const bumi = sphere(group, 1.15, [0, 0, 0], 0x6fa8ff);
-  const grid = new THREE.Mesh(
-    new THREE.SphereGeometry(1.16, 20, 14),
-    new THREE.MeshBasicMaterial({ color: DARK, wireframe: true, transparent: true, opacity: 0.15 })
+  [-0.75, 0.75].forEach((x) => {
+    const ginjal = sphereNyata(group, 0.72, [x, 0.1, 0], "organGelap", { ulang: 0.8, roughness: 0.45, bump: 0.6 });
+    ginjal.scale.set(0.75, 1.25, 0.62);
+    ginjal.rotation.z = x > 0 ? -0.12 : 0.12;
+  });
+  // Meja bedah kayu gelap sebagai panggung
+  const meja = boxNyata(group, [4.4, 0.22, 2.8], [0, -1.55, 0], "kayuGelap", { ulang: 2, roughness: 0.6 });
+  meja.userData.tanpaBayangan = false;
+  // Ureter menuju kandung kemih
+  cylinderNyata(group, 0.1, 1.5, [0, -0.85, 0], "organ", { ulang: 0.5, roughness: 0.5 });
+  sphereNyata(group, 0.32, [0, -1.6, 0], "organ", { ulang: 0.4, roughness: 0.45 });
+  return group;
+}
+
+// Anatomi mata: bola mata bertekstur + iris + optik nerve.
+function mataScene() {
+  const group = new THREE.Group();
+  // Sklera putih bertekstur kertas/serat
+  const bola = sphereNyata(group, 1.0, [0, 0, 0], "bulatPutih", { ulang: 1.6, roughness: 0.35, bump: 0.15 });
+  bola.scale.set(1, 1, 1.15);
+  // Iris biru bertekstur air
+  const iris = new THREE.Mesh(
+    new THREE.CircleGeometry(0.42, 40),
+    materialNyata("air", { ulang: 0.5, roughness: 0.25 })
   );
-  group.add(grid);
-  const sat = new THREE.Group();
-  const badan = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.55), material(0xf3f3f3));
-  sat.add(badan);
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.5), material(0x3d6fe0));
-  panel.position.y = 0.28;
-  sat.add(panel);
-  sat.position.set(2.1, 0.5, 0.3);
-  group.add(sat);
-  ring(group, 2.1, 0.02, DARK, [Math.PI / 2.3, 0.2, 0], { transparent: true, opacity: 0.35 });
-  // Gelombang sinyal
-  ring(group, 0.35, 0.015, GOLD, [Math.PI / 2, 0, 0], { transparent: true, opacity: 0.8 });
+  iris.position.set(0, 0, 1.01);
+  group.add(iris);
+  const pupil = new THREE.Mesh(
+    new THREE.CircleGeometry(0.17, 32),
+    new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 })
+  );
+  pupil.position.set(0, 0, 1.02);
+  group.add(pupil);
+  // Kornea transparan di depan iris
+  const kornea = new THREE.Mesh(
+    new THREE.SphereGeometry(0.46, 32, 24, 0, Math.PI * 2, 0, Math.PI / 2.6),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.05, transmission: 0.85 })
+  );
+  kornea.position.z = 0.92;
+  kornea.rotation.x = Math.PI;
+  group.add(kornea);
+  // Saraf optik di belakang
+  cylinderNyata(group, 0.18, 1.0, [0, -0.15, -1.3], "organGelap", { ulang: 0.5, roughness: 0.5 }).rotation.x = 0.25;
+  // Otot mata
+  [[0.6, 0.55], [-0.6, 0.55]].forEach(([x, y]) => {
+    cylinderBetween(group, [x * 1.2, y * 0.8, -0.3], [x * 0.5, y * 0.35, 0.75], 0.09, 0xa63d3d);
+  });
   return group;
 }

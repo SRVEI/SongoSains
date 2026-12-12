@@ -8,14 +8,29 @@ import { fileURLToPath } from "node:url";
 import { silabusSmp } from "../src/data/osn-smp.js";
 import { silabusSmaIpa } from "../src/data/osn-sma-ipa.js";
 import { silabusSmaIps } from "../src/data/osn-sma-ips.js";
+import { presetOsn } from "../src/data/osn-preset.js";
 
 const sini = dirname(fileURLToPath(import.meta.url));
 const target = resolve(sini, "../../backend/database/seeders/osn-content.json");
 
 const isi = {
-  smp: silabusSmp,
-  sma: { ...silabusSmaIpa, ...silabusSmaIps },
+  // Preset AR/3D unik per bab diterapkan juga ke backend agar API
+  // menyajikan visual yang sama dengan data lokal.
+  smp: terapkanPreset(silabusSmp, "smp"),
+  sma: terapkanPreset({ ...silabusSmaIpa, ...silabusSmaIps }, "sma"),
 };
+
+function terapkanPreset(bidangs, jenjang) {
+  return Object.fromEntries(
+    Object.entries(bidangs).map(([bidang, daftar]) => [
+      bidang,
+      daftar.map((modul) => ({
+        ...modul,
+        ar: modul.model3d ? modul.ar : (presetOsn[jenjang]?.[bidang]?.[modul.slug] ?? modul.ar),
+      })),
+    ])
+  );
+}
 
 writeFileSync(target, JSON.stringify(isi, null, 2));
 
