@@ -159,6 +159,10 @@ if ((Get-Content "composer.json" -Raw) -notmatch '"laravel/sanctum"') {
     Invoke-Composer require laravel/sanctum --no-interaction --no-progress
 }
 
+Write-Step "Mengaktifkan routing API Laravel"
+php artisan install:api --no-interaction
+if ($LASTEXITCODE -ne 0) { throw "Gagal mengaktifkan API Laravel." }
+
 Write-Step "Menyiapkan konfigurasi Sanctum"
 if (-not (Test-Path "config\sanctum.php")) {
     php artisan vendor:publish --tag=sanctum-config --no-interaction | Out-Null
@@ -173,6 +177,13 @@ Write-Step "Menyalin backend-overlay"
 Copy-Item -Path (Join-Path $root "backend-overlay\*") -Destination "." -Recurse -Force
 
 # --- Migrasi & seeder --------------------------------------------------------
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    throw "Node.js tidak ditemukan di PATH; diperlukan untuk mengekspor konten OSN."
+}
+Write-Step "Mengekspor konten OSN"
+node ..\frontend\scripts\export-osn.mjs
+if ($LASTEXITCODE -ne 0) { throw "Ekspor konten OSN gagal." }
+
 Write-Step "Menjalankan migrasi"
 php artisan migrate --force
 if ($LASTEXITCODE -ne 0) { throw "Migrasi gagal." }
@@ -180,6 +191,10 @@ if ($LASTEXITCODE -ne 0) { throw "Migrasi gagal." }
 Write-Step "Mengisi data katalog"
 php artisan db:seed --class=KatalogSeeder --force
 if ($LASTEXITCODE -ne 0) { throw "Seeder gagal." }
+
+Write-Step "Mengisi data OSN"
+php artisan db:seed --class=OsnSeeder --force
+if ($LASTEXITCODE -ne 0) { throw "Seeder OSN gagal." }
 
 Write-Host ""
 Write-Host "Selesai. Jalankan:" -ForegroundColor Green

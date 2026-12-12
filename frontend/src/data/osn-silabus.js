@@ -44,7 +44,25 @@ function muatOsn() {
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
     .then((data) => {
       if (data && typeof data === "object" && Object.keys(data).length > 0) {
-        silabusAktif = { ...osnSilabus, ...data };
+        const konten = { ...osnSilabus };
+        Object.entries(data).forEach(([jenjang, bidangList]) => {
+          if (!bidangList || typeof bidangList !== "object") return;
+          konten[jenjang] = { ...(konten[jenjang] ?? {}), ...bidangList };
+          Object.entries(bidangList).forEach(([bidang, daftar]) => {
+            if (!Array.isArray(daftar)) return;
+            const modulLokal = osnSilabus[jenjang]?.[bidang] ?? [];
+            konten[jenjang][bidang] = daftar.map((modul) => {
+              const lokal = modulLokal.find((item) => item.slug === modul.slug);
+              return {
+                ...modul,
+                ...(lokal?.asset3d && !modul.asset3d ? { asset3d: lokal.asset3d } : {}),
+                ...(lokal?.assetLabel && !modul.assetLabel ? { assetLabel: lokal.assetLabel } : {}),
+                ...(lokal?.ar && !modul.model3d ? { ar: lokal.ar } : {}),
+              };
+            });
+          });
+        });
+        silabusAktif = konten;
       }
       return silabusAktif;
     })

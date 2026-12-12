@@ -780,6 +780,8 @@ export const silabusSmp = {
       ],
       video: "ekosistem OSN SMP rantai makanan aliran energi",
       ar: "bumi",
+      asset3d: "/models/barramundi-fish.glb",
+      assetLabel: "Ikan Barramundi",
     },
     {
       slug: "listrik-dan-magnet",

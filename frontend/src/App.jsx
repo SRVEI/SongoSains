@@ -12,6 +12,7 @@ import OsnModul from "./pages/OsnModul.jsx";
 import Masuk from "./pages/Masuk.jsx";
 import Daftar from "./pages/Daftar.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import { useAuth } from "./lib/auth.jsx";
 
 // Menggulir ke #anchor setelah pindah halaman, atau ke atas jika tanpa hash.
 function ScrollToHash() {
@@ -30,8 +31,25 @@ function ScrollToHash() {
 }
 
 export default function App() {
+  const { syncError, authError, clearErrors } = useAuth();
+
   return (
     <div className="min-h-screen flex flex-col">
+      {(authError || syncError) && (
+        <div
+          role="alert"
+          className="fixed bottom-4 right-4 z-[60] max-w-md rounded-2xl border border-red-700 bg-white p-4 shadow-lg"
+        >
+          <p>
+            {authError
+              ? authError
+              : `Skor tersimpan di perangkat, tetapi gagal disinkronkan: ${syncError}`}
+          </p>
+          <button className="mt-2 underline" onClick={clearErrors}>
+            Tutup
+          </button>
+        </div>
+      )}
       <ScrollToHash />
       <Navbar />
       <main className="flex-1 pt-24">

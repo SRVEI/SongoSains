@@ -1,24 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-
-// Skor terbaik disimpan di localStorage per kunci mini game (tanpa akun).
-function bacaSkor(kunci) {
-  try {
-    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
-    return raw[kunci] ?? {};
-  } catch {
-    return {};
-  }
-}
-
-function simpanSkor(kunci, skor) {
-  try {
-    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
-    raw[kunci] = { ...raw[kunci], skor: Math.max(raw[kunci]?.skor ?? 0, skor) };
-    localStorage.setItem("songosains:skor", JSON.stringify(raw));
-  } catch {
-    /* abaikan */
-  }
-}
+import { bacaSkor, simpanSkor } from "../lib/scores.js";
 
 function kocok(daftar) {
   const hasil = [...daftar];

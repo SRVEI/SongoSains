@@ -48,6 +48,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if (! $user->aktif) {
+            throw ValidationException::withMessages([
+                'email' => 'Akun ini dinonaktifkan. Hubungi pengelola situs.',
+            ]);
+        }
+
         $token = $user->createToken($data['device_name'] ?? 'web')->plainTextToken;
 
         return response()->json(['user' => $user, 'token' => $token]);

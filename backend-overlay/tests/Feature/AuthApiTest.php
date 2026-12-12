@@ -103,4 +103,22 @@ class AuthApiTest extends TestCase
             ->getJson('/api/me')
             ->assertUnauthorized();
     }
+
+    public function test_akun_nonaktif_ditolak_dan_akun_baru_aktif_default(): void
+    {
+        User::factory()->create([
+            'email' => 'nonaktif@example.com',
+            'password' => Hash::make('rahasia123'),
+            'aktif' => false,
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => 'nonaktif@example.com',
+            'password' => 'rahasia123',
+        ])->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'Akun ini dinonaktifkan. Hubungi pengelola situs.');
+
+        $this->postJson('/api/register', $this->dataDaftar())->assertCreated();
+        $this->assertTrue(User::where('email', 'siswa@example.com')->first()->aktif);
+    }
 }

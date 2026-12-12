@@ -51,7 +51,7 @@ export default function Masuk() {
       <div className="max-w-lg mx-auto rounded-[45px] border border-black bg-gray p-8 sm:p-10 shadow-[0_5px_0_0_#191a23]">
         <h1 className="greenhead inline-block text-3xl font-medium">Masuk</h1>
         <p className="mt-4 mb-8">
-          Progres belajar dan skor kuis akan tersimpan di akunmu.
+          Skor kuis dan tryout akan disinkronkan ke akunmu agar bisa diakses lintas perangkat.
         </p>
 
         <form onSubmit={onSubmit} className="space-y-5">

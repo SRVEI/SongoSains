@@ -10,16 +10,6 @@ import MiniGames from "../components/MiniGames.jsx";
 import TryoutQuiz from "../components/TryoutQuiz.jsx";
 import NotFound from "./NotFound.jsx";
 
-// Skor terbaik tryout dibaca dari localStorage (disimpan oleh TryoutQuiz).
-function bacaSkor(kunci) {
-  try {
-    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
-    return raw[kunci] ?? {};
-  } catch {
-    return {};
-  }
-}
-
 // Three.js hanya dimuat saat tab video/AR dibuka.
 const Concept3D = lazy(() => import("../components/Concept3D.jsx"));
 const ModelViewer = lazy(() => import("../components/ModelViewer.jsx"));
@@ -56,7 +46,6 @@ export default function OsnModul() {
   const posisi = silabus.findIndex((item) => item.slug === modul.slug);
   const sebelumnya = silabus[posisi - 1] ?? null;
   const berikutnya = silabus[posisi + 1] ?? null;
-  const skorTryout = bacaSkor(`${kunci}#tryout`).skor;
   const waktuVideo = modul.video
     ? `https://www.youtube.com/results?search_query=${encodeURIComponent(modul.video)}`
     : null;
@@ -234,7 +223,13 @@ export default function OsnModul() {
               {modul.model3d ? (
                 <ModelViewer url={modul.model3d} label={modul.judul} hotspots={modul.hotspots} />
               ) : (
-                <Concept3D preset={modul.ar ?? "bangun"} label={modul.judul} hotspots={modul.hotspots} />
+                <Concept3D
+                  preset={modul.ar ?? "bangun"}
+                  label={modul.judul}
+                  hotspots={modul.hotspots}
+                  assetUrl={modul.asset3d}
+                  assetLabel={modul.assetLabel}
+                />
               )}
             </Suspense>
           </div>
