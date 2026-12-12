@@ -1,18 +1,58 @@
 # SongoSains Project
 
-Platform belajar sains untuk siswa SMP dan SMA. Materi dibagi per jenjang, mata pelajaran, kelas, lalu materi. Setiap materi bisa dilengkapi simulasi interaktif, video animasi, dan model 3D yang dibuka langsung di browser.
+Platform belajar sains untuk siswa SMP dan SMA. Materi disusun per jenjang, mata pelajaran, kelas, lalu materi. Setiap materi bisa dilengkapi simulasi interaktif, video animasi, dan model 3D yang dibuka langsung di browser, tanpa instalasi tambahan.
 
 ## Fitur
 
-- Katalog bertingkat: jenjang (SMP/SMA) > mapel > kelas > materi
-- Simulasi interaktif: visualisasi algoritma sorting (Bubble, Selection, Insertion, Merge, Quick) dengan mode langkah demi langkah
-- Model 3D interaktif (Three.js): putar, zoom, wireframe, atur ulang tampilan
-- Model 3D buatan kode: Tata Surya dan model atom, tanpa file tambahan
-- Pencarian materi (`/cari`) dan kotak cari di beranda
-- Penanda progres belajar per materi, tersimpan di browser
-- Halaman Tentang Kami dan Dokumentasi
-- Frontend bisa jalan tanpa backend memakai data contoh
-- Desain responsif, termasuk navigasi untuk layar kecil
+- **Katalog bertingkat**: jenjang (SMP/SMA) > mapel > kelas > materi.
+- **Simulasi algoritma**: visualisasi Bubble, Selection, Insertion, Merge, dan Quick Sort dengan mode langkah demi langkah, pengatur kecepatan, dan data acak.
+- **Model 3D interaktif** (Three.js): putar, zoom, wireframe, dan atur ulang tampilan.
+- **Model 3D buatan kode**: Tata Surya dan model atom, tanpa file tambahan.
+- **Penjelasan per bagian**: panel di samping viewer berisi penjelasan tiap bagian model. Pada model buatan kode, bagian yang dipilih ikut disorot.
+- **Pencarian materi** di halaman `/cari` dan kotak cari di beranda.
+- **Progres belajar**: tombol "Tandai selesai" per materi, tersimpan di browser.
+- **Halaman Tentang Kami dan Dokumentasi** di dalam situs.
+- **Berjalan tanpa backend** memakai data contoh, dan otomatis beralih ke API bila tersedia.
+- **Responsif**, termasuk navigasi untuk layar kecil.
+
+## Jalan cepat
+
+Butuh Node.js 18 atau lebih baru.
+
+```bash
+./jalankan.sh
+```
+
+Skrip memasang dependensi bila belum ada, lalu menjalankan situs di http://127.0.0.1:5173. Tekan Ctrl+C untuk berhenti.
+
+| Perintah | Fungsi |
+| :-- | :-- |
+| `./jalankan.sh` | Frontend saja, memakai data contoh |
+| `./jalankan.sh --backend` | Frontend dan backend Laravel (butuh database aktif) |
+| `./jalankan.sh --build` | Build produksi lalu preview di port 4173 |
+| `./jalankan.sh --help` | Menampilkan bantuan |
+
+Cara manual tanpa skrip:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Untuk build produksi: `npm run build`, lalu `npm run preview`.
+
+## Halaman
+
+| Rute | Isi |
+| :-- | :-- |
+| `/` | Beranda: pencarian, daftar jenjang, fitur, statistik |
+| `/katalog/:jenjang` | Daftar mapel satu jenjang |
+| `/katalog/:jenjang/:mapel` | Daftar kelas dan materi, dengan penanda progres |
+| `/materi/:jenjang/:mapel/:slug` | Simulasi, video, dan model 3D satu materi |
+| `/cari` | Pencarian materi |
+| `/tentang` | Tentang Kami |
+| `/dokumentasi` | Panduan memakai dan menambah konten |
 
 ## Teknologi
 
@@ -27,41 +67,39 @@ Platform belajar sains untuk siswa SMP dan SMA. Materi dibagi per jenjang, mata 
 
 ```text
 songosains/
-  frontend/              Aplikasi React (Vite)
-    public/models/       File model 3D (.glb)
-    src/components/      Navbar, Footer, Logo, ModelViewer, ProceduralModel, SortVisualizer
-    src/pages/           Home, Katalog, MapelDetail, MateriDetail, Cari, Tentang, Dokumentasi
-    src/data/catalog.js  Data contoh (dipakai bila API tidak aktif)
-    src/lib/             api (katalog), sorting (algoritma), stats, progress
-  backend-overlay/       File Laravel: migrasi, model, controller, route, seeder
-  setup-backend.sh       Membuat proyek Laravel di backend/ lalu memasang overlay
+  jalankan.sh              Menjalankan semuanya dengan satu perintah
+  setup-backend.sh         Membuat proyek Laravel di backend/ lalu memasang overlay
+  backend-overlay/         File Laravel: migrasi, model, controller, route, seeder
+  frontend/                Aplikasi React (Vite)
+    public/models/         File model 3D (.glb)
+    src/components/        Navbar, Footer, Logo, Model3DView, ModelViewer,
+                           ProceduralModel, SortVisualizer
+    src/pages/             Home, Katalog, MapelDetail, MateriDetail, Cari,
+                           Tentang, Dokumentasi, NotFound
+    src/data/catalog.js    Data contoh (dipakai bila API tidak aktif)
+    src/data/bagian.js     Penjelasan per bagian untuk tiap model 3D
+    src/lib/               api, sorting, stats, progress
 ```
 
-## Jalan cepat (satu perintah)
+## Menambah konten
 
-```bash
-./jalankan.sh              # frontend saja, memakai data contoh
-./jalankan.sh --backend    # frontend + backend Laravel (butuh MariaDB/MySQL aktif)
-./jalankan.sh --build      # build produksi lalu preview
-```
+Semua materi contoh ada di `frontend/src/data/catalog.js`. Setiap materi punya field berikut:
 
-Skrip memasang dependensi bila belum ada, lalu menjalankan semuanya. Tekan Ctrl+C untuk menghentikan, dan backend ikut berhenti. Opsi `--backend` butuh `setup-backend.sh` sudah pernah dijalankan; jika database tidak bisa diakses, backend dilewati dan frontend tetap jalan.
+| Field | Isi |
+| :-- | :-- |
+| `slug`, `judul`, `ringkasan` | Identitas materi |
+| `video` | URL embed, mis. `https://www.youtube.com/embed/ID` |
+| `model3d` | Path file `.glb` (mis. `/models/heart.glb`) atau `procedural:tata-surya` / `procedural:atom` |
+| `simulasi` | Saat ini hanya `sorting` (opsional) |
 
-## Menjalankan frontend
+Beberapa catatan:
 
-Butuh Node.js 18 atau lebih baru.
+- **Model .glb**: taruh file di `frontend/public/models/`. Dekoder Meshopt aktif, kompresi Draco belum didukung.
+- **Penjelasan per bagian**: tambahkan satu blok di `src/data/bagian.js` dengan nilai `model3d` sebagai kuncinya. Model `.glb` berupa satu mesh utuh, jadi bagiannya hanya dijelaskan lewat teks, tidak disorot di model.
+- **Model buatan kode baru**: tambahkan pembangun modelnya di `ProceduralModel.jsx`.
+- **Materi baru**: tambahkan satu baris ke kelas yang sesuai di `catalog.js`, atau ke database lewat seeder/migrasi.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Buka http://localhost:5173. Untuk build produksi: `npm run build`, lalu `npm run preview`.
-
-Tanpa backend, frontend memakai data di `src/data/catalog.js`. Jika `/api/katalog` aktif dan mengembalikan data valid, data diambil dari sana (Vite mem-proxy `/api` ke http://localhost:8000).
-
-## Menjalankan backend (opsional)
+## Backend (opsional)
 
 Butuh PHP 8.2+, Composer, dan MySQL/MariaDB yang berjalan. Di Fedora:
 
@@ -74,13 +112,15 @@ Lalu:
 
 ```bash
 DB_USER=root DB_PASS=isi_password ./setup-backend.sh
-cd backend
-php artisan serve
+./jalankan.sh --backend
 ```
 
-Skrip ini membuat proyek Laravel di `backend/`, memasang file dari `backend-overlay/`, mengatur `.env` untuk MySQL, membuat database `songosains`, menjalankan migrasi, dan mengisi data contoh. Variabel `DB_NAME`, `DB_USER`, dan `DB_PASS` bisa diubah lewat environment.
+Skrip setup membuat proyek Laravel di `backend/`, memasang file dari `backend-overlay/`, mengatur `.env` untuk MySQL, membuat database `songosains`, menjalankan migrasi, dan mengisi data contoh. Variabel `DB_NAME`, `DB_USER`, dan `DB_PASS` bisa diubah lewat environment.
 
-Catatan: backend ini belum diuji di lingkungan nyata, jadi kemungkinan perlu penyesuaian kecil saat pertama dijalankan. Field `simulasi` pada materi belum ada di skema database; saat ini hanya tersedia lewat data lokal.
+Catatan:
+
+- Backend belum diuji di lingkungan nyata, jadi kemungkinan perlu penyesuaian kecil saat pertama dijalankan.
+- Field `simulasi` belum ada di skema database. Selama data diambil dari API, materi yang bergantung pada simulasi (mis. Algoritma Sorting) belum muncul. Untuk saat ini, jalankan frontend tanpa `--backend` agar semua fitur tersedia.
 
 ## API
 
@@ -89,15 +129,7 @@ Catatan: backend ini belum diuji di lingkungan nyata, jadi kemungkinan perlu pen
 | GET | `/api/katalog` | Semua jenjang beserta mapel, kelas, dan materi |
 | GET | `/api/katalog/{kode}` | Satu jenjang (`smp` atau `sma`) |
 
-Bentuk datanya sama dengan `src/data/catalog.js`. Setiap materi punya `slug`, `judul`, `ringkasan`, `video`, dan `model3d`, serta `simulasi` (opsional).
-
-## Menambah konten
-
-- **Video**: isi `video` (atau `video_url` di database) dengan URL embed, mis. `https://www.youtube.com/embed/ID`.
-- **Model 3D (.glb)**: taruh file di `frontend/public/models/`, lalu isi `model3d` dengan path-nya, mis. `/models/heart.glb`. Dekoder Meshopt aktif; model berkompresi Draco belum didukung.
-- **Model 3D buatan kode**: isi `model3d` dengan `procedural:tata-surya` atau `procedural:atom`. Model baru ditambahkan di `ProceduralModel.jsx`.
-- **Simulasi**: isi `simulasi` dengan `sorting`.
-- **Materi baru**: tambahkan ke `catalog.js`, atau ke database lewat seeder/migrasi.
+Bentuk datanya sama dengan `src/data/catalog.js`. Vite mem-proxy `/api` ke http://localhost:8000. Jika API tidak aktif atau mengembalikan data yang tidak valid, frontend memakai data lokal.
 
 ## Kredit dan lisensi
 
