@@ -77,7 +77,7 @@ export const silabusSmp = {
         },
       ],
       video: "teori bilangan OSN SMP keterbagian dan kongruensi",
-      ar: "grafik",
+      ar: "grafik", // diambil alih oleh preset per-bab bila ada
     },
     {
       slug: "aljabar",
@@ -154,7 +154,7 @@ export const silabusSmp = {
         },
       ],
       video: "aljabar OSN SMP pemfaktoran persamaan kuadrat",
-      ar: "grafik",
+      ar: "grafik", // diambil alih oleh preset per-bab bila ada
     },
     {
       slug: "geometri",
@@ -310,7 +310,7 @@ export const silabusSmp = {
         },
       ],
       video: "kombinatorika OSN SMP permutasi kombinasi",
-      ar: "grafik",
+      ar: "grafik", // diambil alih oleh preset per-bab bila ada
     },
     {
       slug: "statistika",
@@ -388,7 +388,7 @@ export const silabusSmp = {
         },
       ],
       video: "statistika OSN SMP mean median kuartil",
-      ar: "grafik",
+      ar: "grafik", // diambil alih oleh preset per-bab bila ada
     },
   ],
   ipa: [
@@ -467,7 +467,7 @@ export const silabusSmp = {
         },
       ],
       video: "pengukuran jangka sorong angka penting OSN SMP",
-      ar: "grafik",
+      ar: "grafik", // diambil alih oleh preset per-bab bila ada
     },
     {
       slug: "gerak-dan-gaya",
@@ -550,7 +550,7 @@ export const silabusSmp = {
         },
       ],
       video: "gerak dan gaya OSN SMP hukum Newton",
-      ar: "grafik",
+      ar: "grafik", // diambil alih oleh preset per-bab bila ada
     },
     {
       slug: "zat-dan-perubahannya",
@@ -1240,7 +1240,7 @@ export const silabusSmp = {
         },
       ],
       video: "sosiologi OSN SMP interaksi sosial mobilitas",
-      ar: "grafik",
+      ar: "grafik", // diambil alih oleh preset per-bab bila ada
     },
     {
       slug: "interaksi-manusia-dan-lingkungan",

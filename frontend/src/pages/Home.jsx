@@ -1,10 +1,7 @@
 import { Link } from "react-router-dom";
 import hero from "../assets/hero.svg";
 import { useCatalog } from "../lib/api.js";
-import { useProgress, materiKey } from "../lib/progress.jsx";
-import { semuaMateri } from "../lib/search.js";
 import usePageTitle from "../lib/usePageTitle.js";
-import ProgressBar from "../components/ProgressBar.jsx";
 
 const fitur = [
   { judul: "Video Animasi", isi: "Konsep sains dijelaskan lewat animasi singkat yang mudah diikuti." },
@@ -14,13 +11,8 @@ const fitur = [
 
 export default function Home() {
   const catalog = useCatalog();
-  const { ringkasan } = useProgress();
   usePageTitle("Beranda");
   const styles = ["bg-gray", "bg-green"];
-
-  const progres = ringkasan(
-    semuaMateri(catalog).map((mt) => materiKey(mt.jenjang, mt.mapel, mt.slug))
-  );
 
   return (
     <>
@@ -43,19 +35,16 @@ export default function Home() {
         </div>
       </section>
 
-      {catalog && progres.selesai > 0 && (
+      {catalog && (
         <section className="container-page mt-12">
           <div className="rounded-[45px] border border-black bg-green p-8 md:p-10 flex flex-wrap items-center justify-between gap-6">
             <div>
-              <h2 className="text-2xl font-medium">Progres belajarmu</h2>
+              <h2 className="text-2xl font-medium">Mulai belajar hari ini</h2>
               <p className="mt-2">
-                {progres.selesai} dari {progres.total} materi sudah selesai.
+                Pilih jenjang dan mapel, lalu pelajari lewat video animasi dan model 3D.
               </p>
             </div>
-            <div className="w-full sm:w-72">
-              <ProgressBar value={progres.persen} label={`${progres.persen}% selesai`} />
-            </div>
-            <Link to="/katalog/smp" className="btn-primary">Lanjut belajar</Link>
+            <Link to="/katalog/smp" className="btn-primary">Jelajahi katalog</Link>
           </div>
         </section>
       )}
@@ -68,13 +57,6 @@ export default function Home() {
         <div className="grid md:grid-cols-2 gap-8">
           {!catalog && <p className="py-4">Memuat jenjang...</p>}
           {(catalog || []).map((j, i) => {
-            const stat = ringkasan(
-              j.mapel.flatMap((m) =>
-                m.kelas.flatMap((k) =>
-                  k.materi.map((mt) => materiKey(j.jenjang, m.slug, mt.slug))
-                )
-              )
-            );
             return (
               <Link
                 key={j.jenjang}
@@ -85,12 +67,8 @@ export default function Home() {
                   <span className="whitehead">{j.nama}</span>
                 </h3>
                 <p className="mt-6 text-lg">{j.deskripsi}</p>
-                <ProgressBar
-                  value={stat.persen}
-                  label={`${stat.selesai}/${stat.total} materi selesai`}
-                  className="mt-6"
-                />
-                <p className="mt-6 underline">Lihat katalog</p>
+                <p className="mt-6 font-medium">{j.mapel.length} mapel tersedia</p>
+                <p className="mt-2 underline">Lihat katalog</p>
               </Link>
             );
           })}

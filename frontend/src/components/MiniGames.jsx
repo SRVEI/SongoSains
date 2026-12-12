@@ -1,5 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useProgress } from "../lib/progress.jsx";
+
+// Skor terbaik disimpan di localStorage per kunci mini game (tanpa akun).
+function bacaSkor(kunci) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
+    return raw[kunci] ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function simpanSkor(kunci, skor) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
+    raw[kunci] = { ...raw[kunci], skor: Math.max(raw[kunci]?.skor ?? 0, skor) };
+    localStorage.setItem("songosains:skor", JSON.stringify(raw));
+  } catch {
+    /* abaikan */
+  }
+}
 
 function kocok(daftar) {
   const hasil = [...daftar];
@@ -25,7 +44,6 @@ function KartuSkor({ judul, nilai, children }) {
 }
 
 function KuisKilat({ soal, kunci }) {
-  const { baca, setSkor } = useProgress();
   const [mulai, setMulai] = useState(false);
   const [selesai, setSelesai] = useState(false);
   const [pertanyaan, setPertanyaan] = useState([]);
@@ -35,7 +53,7 @@ function KuisKilat({ soal, kunci }) {
   const [pilihan, setPilihan] = useState(null);
   const [sisa, setSisa] = useState(60);
   const tersimpan = useRef(false);
-  const skorTerbaik = baca(kunci).skor;
+  const skorTerbaik = bacaSkor(kunci).skor;
 
   useEffect(() => {
     if (!mulai || selesai) return undefined;
@@ -63,8 +81,8 @@ function KuisKilat({ soal, kunci }) {
   useEffect(() => {
     if (!selesai || tersimpan.current) return;
     tersimpan.current = true;
-    setSkor(kunci, persen(benar, dijawab));
-  }, [selesai, benar, dijawab, kunci, setSkor]);
+    simpanSkor(kunci, persen(benar, dijawab));
+  }, [selesai, benar, dijawab, kunci]);
 
   function mulaiKuis() {
     setPertanyaan(kocok(soal));
@@ -178,7 +196,6 @@ function KuisKilat({ soal, kunci }) {
 }
 
 function CocokkanKonsep({ poin, kunci }) {
-  const { baca, setSkor } = useProgress();
   const pasangan = useMemo(() => poin.slice(0, 4).map((p, i) => ({ id: i, ...p })), [poin]);
   const [istilah, setIstilah] = useState(() => kocok(pasangan));
   const [definisi, setDefinisi] = useState(() => kocok(pasangan));
@@ -187,13 +204,13 @@ function CocokkanKonsep({ poin, kunci }) {
   const [salah, setSalah] = useState(null);
   const tersimpan = useRef(false);
   const selesai = cocok.length === pasangan.length && pasangan.length > 0;
-  const skorTerbaik = baca(kunci).skor;
+  const skorTerbaik = bacaSkor(kunci).skor;
 
   useEffect(() => {
     if (!selesai || tersimpan.current) return;
     tersimpan.current = true;
-    setSkor(kunci, 100);
-  }, [selesai, kunci, setSkor]);
+    simpanSkor(kunci, 100);
+  }, [selesai, kunci]);
 
   function ulang() {
     setIstilah(kocok(pasangan));
@@ -314,19 +331,18 @@ function CocokkanKonsep({ poin, kunci }) {
 }
 
 function KartuKonsep({ poin, kunci }) {
-  const { baca, setSkor } = useProgress();
   const [indeks, setIndeks] = useState(0);
   const [terbuka, setTerbuka] = useState(false);
   const [paham, setPaham] = useState([]);
   const [selesai, setSelesai] = useState(false);
   const tersimpan = useRef(false);
-  const skorTerbaik = baca(kunci).skor;
+  const skorTerbaik = bacaSkor(kunci).skor;
 
   useEffect(() => {
     if (!selesai || tersimpan.current) return;
     tersimpan.current = true;
-    setSkor(kunci, persen(paham.length, poin.length));
-  }, [selesai, paham.length, poin.length, kunci, setSkor]);
+    simpanSkor(kunci, persen(paham.length, poin.length));
+  }, [selesai, paham.length, poin.length, kunci]);
 
   function ulang() {
     setIndeks(0);

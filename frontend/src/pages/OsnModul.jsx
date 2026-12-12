@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getOsn } from "../data/osn.js";
 import { getModulSilabus, getSilabus, useOsnSilabus } from "../data/osn-silabus.js";
-import { useProgress, materiKey } from "../lib/progress.jsx";
 import usePageTitle from "../lib/usePageTitle.js";
 import ConceptAnimation from "../components/ConceptAnimation.jsx";
 import VideoNarasi from "../components/VideoNarasi.jsx";
@@ -10,6 +9,16 @@ import KokBisaDialog from "../components/KokBisaDialog.jsx";
 import MiniGames from "../components/MiniGames.jsx";
 import TryoutQuiz from "../components/TryoutQuiz.jsx";
 import NotFound from "./NotFound.jsx";
+
+// Skor terbaik tryout dibaca dari localStorage (disimpan oleh TryoutQuiz).
+function bacaSkor(kunci) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
+    return raw[kunci] ?? {};
+  } catch {
+    return {};
+  }
+}
 
 // Three.js hanya dimuat saat tab video/AR dibuka.
 const Concept3D = lazy(() => import("../components/Concept3D.jsx"));
@@ -33,7 +42,6 @@ export default function OsnModul() {
   const [tab, setTab] = useState("materi");
   const [suaraVideo, setSuaraVideo] = useState(true);
   const [subtitelVideo, setSubtitelVideo] = useState(true);
-  const { isSelesai, toggleSelesai, baca } = useProgress();
 
   usePageTitle(modul ? `${modul.judul} — OSN ${dataJenjang?.nama}` : null);
 
@@ -44,12 +52,11 @@ export default function OsnModul() {
 
   if (!dataJenjang || !meta || !silabus || !modul) return <NotFound />;
 
-  const kunci = materiKey(jenjang, `osn-${bidang}`, modul.slug);
-  const selesai = isSelesai(kunci);
+  const kunci = `osn-${jenjang}/${bidang}/${modul.slug}`;
   const posisi = silabus.findIndex((item) => item.slug === modul.slug);
   const sebelumnya = silabus[posisi - 1] ?? null;
   const berikutnya = silabus[posisi + 1] ?? null;
-  const skorTryout = baca(`${kunci}#tryout`).skor;
+  const skorTryout = bacaSkor(`${kunci}#tryout`).skor;
   const waktuVideo = modul.video
     ? `https://www.youtube.com/results?search_query=${encodeURIComponent(modul.video)}`
     : null;
@@ -93,21 +100,8 @@ export default function OsnModul() {
             <span className="rounded-full border border-black/30 bg-gray px-3 py-0.5">
               {modul.model3d ? "AR/3D anatomi" : `AR/3D ${modul.ar ?? "konsep"}`}
             </span>
-            {skorTryout != null && (
-              <span className="rounded-full border border-black bg-green px-3 py-0.5">
-                Tryout terbaik {skorTryout}%
-              </span>
-            )}
           </div>
         </div>
-        <button
-          type="button"
-          className={selesai ? "btn-secondary" : "btn-primary"}
-          aria-pressed={selesai}
-          onClick={() => toggleSelesai(kunci)}
-        >
-          {selesai ? "✓ Sudah selesai" : "Tandai selesai"}
-        </button>
       </div>
 
       <div className="mt-8 mb-6 flex flex-wrap gap-3">

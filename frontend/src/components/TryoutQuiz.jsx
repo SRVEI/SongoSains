@@ -1,11 +1,30 @@
 import { useState } from "react";
-import { useProgress } from "../lib/progress.jsx";
+
+// Skor terbaik tryout disimpan di localStorage per kunci (tanpa akun),
+// dipisah dari skor kuis biasa lewat akhiran "#tryout".
+function bacaSkor(kunci) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
+    return raw[kunci] ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function simpanSkor(kunci, skor) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("songosains:skor") ?? "{}");
+    raw[kunci] = { ...raw[kunci], skor: Math.max(raw[kunci]?.skor ?? 0, skor) };
+    localStorage.setItem("songosains:skor", JSON.stringify(raw));
+  } catch {
+    /* abaikan */
+  }
+}
 
 // Tryout pilihan ganda dengan pembahasan. Skor terbaik disimpan terpisah
 // dari skor kuis biasa lewat akhiran "#tryout".
 export default function TryoutQuiz({ tryout = [], modulKey }) {
   const kunci = `${modulKey}#tryout`;
-  const { baca, setSkor } = useProgress();
   const [jawaban, setJawaban] = useState(() => Array(tryout.length).fill(null));
   const [diperiksa, setDiperiksa] = useState(false);
 
@@ -16,11 +35,11 @@ export default function TryoutQuiz({ tryout = [], modulKey }) {
   const lengkap = jawaban.every((j) => j !== null);
   const benar = tryout.reduce((n, soal, i) => n + (jawaban[i] === soal.jawaban ? 1 : 0), 0);
   const persen = Math.round((benar / tryout.length) * 100);
-  const skorTerbaik = baca(kunci).skor;
+  const skorTerbaik = bacaSkor(kunci).skor;
 
   function periksa() {
     setDiperiksa(true);
-    setSkor(kunci, persen);
+    simpanSkor(kunci, persen);
   }
 
   function ulangi() {
