@@ -1,0 +1,16 @@
+{
+  "name": "songosains",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Platform belajar sains SMP dan SMA",
+  "scripts": {
+    "setup": "npm --prefix frontend install",
+    "start": "npm --prefix frontend install && npm --prefix frontend run dev",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend install && npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

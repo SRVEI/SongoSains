@@ -32,6 +32,14 @@ Skrip memasang dependensi bila belum ada, lalu menjalankan situs di http://127.0
 | `./jalankan.sh --build` | Build produksi lalu preview di port 4173 |
 | `./jalankan.sh --help` | Menampilkan bantuan |
 
+Atau lewat npm dari folder root:
+
+| Perintah | Fungsi |
+| :-- | :-- |
+| `npm start` | Memasang dependensi frontend lalu menjalankan server dev |
+| `npm run build` | Build produksi ke `frontend/dist` |
+| `npm run preview` | Preview hasil build di port 4173 |
+
 Cara manual tanpa skrip:
 
 ```bash
