@@ -30,7 +30,7 @@ export const catalog = [
           {
             nama: "Kelas 9",
             materi: [
-              { slug: "tata-surya", judul: "Tata Surya", ringkasan: "Planet dan benda langit di sekitar kita.", video: null, model3d: null },
+              { slug: "tata-surya", judul: "Tata Surya", ringkasan: "Planet dan benda langit di sekitar kita.", video: null, model3d: "procedural:tata-surya" },
             ],
           },
         ],
@@ -67,7 +67,7 @@ export const catalog = [
           {
             nama: "Kelas 10",
             materi: [
-              { slug: "struktur-atom", judul: "Struktur Atom", ringkasan: "Model atom dan konfigurasi elektron.", video: null, model3d: null },
+              { slug: "struktur-atom", judul: "Struktur Atom", ringkasan: "Model atom dan konfigurasi elektron.", video: null, model3d: "procedural:atom" },
             ],
           },
         ],
@@ -86,6 +86,18 @@ export const catalog = [
             nama: "Kelas 12",
             materi: [
               { slug: "dna", judul: "DNA dan Sintesis Protein", ringkasan: "Replikasi, transkripsi, dan translasi.", video: null, model3d: null },
+            ],
+          },
+        ],
+      },
+      {
+        slug: "informatika",
+        nama: "Informatika",
+        kelas: [
+          {
+            nama: "Kelas 10",
+            materi: [
+              { slug: "algoritma-sorting", judul: "Algoritma Sorting", ringkasan: "Bandingkan Bubble, Selection, Insertion, Merge, dan Quick Sort secara visual.", video: null, model3d: null, simulasi: "sorting" },
             ],
           },
         ],

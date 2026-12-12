@@ -15,8 +15,8 @@ export default function Katalog() {
 
   return (
     <section className="container-page py-8">
-      <div className="flex items-center gap-6 mb-10">
-        <h1 className="greenhead text-4xl font-medium">Katalog {data.nama}</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-10">
+        <h1 className="greenhead self-start text-4xl font-medium">Katalog {data.nama}</h1>
         <p className="max-w-md">{data.deskripsi}</p>
       </div>
       <div className="grid md:grid-cols-2 gap-8">

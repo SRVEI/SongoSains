@@ -14,7 +14,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 z-50 w-full bg-white">
+    <nav className="fixed top-0 left-0 z-50 w-full bg-white border-b border-black/10">
       <div className="container-page flex flex-col lg:flex-row lg:items-center lg:justify-between py-4">
         <div className="flex items-center justify-between">
           <Link to="/" onClick={close} aria-label="SongoSains">
@@ -32,7 +32,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        <ul className={`${open ? "flex" : "hidden"} lg:flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-8 mt-4 lg:mt-0 text-lg`}>
+        <ul className={`${open ? "flex" : "hidden"} lg:flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-6 xl:gap-8 mt-4 lg:mt-0 text-base xl:text-lg`}>
           <li>
             <NavLink to="/" end onClick={close} className={linkClass}>Beranda</NavLink>
           </li>
@@ -59,11 +59,17 @@ export default function Navbar() {
             <Link to="/#fitur" onClick={close} className={linkClass}>Fitur</Link>
           </li>
           <li>
-            <Link to="/#tentang" onClick={close} className={linkClass}>Tentang Kami</Link>
+            <NavLink to="/cari" onClick={close} className={linkClass}>Cari</NavLink>
+          </li>
+          <li>
+            <NavLink to="/dokumentasi" onClick={close} className={linkClass}>Dokumentasi</NavLink>
+          </li>
+          <li>
+            <NavLink to="/tentang" onClick={close} className={linkClass}>Tentang Kami</NavLink>
           </li>
         </ul>
 
-        <Link to="/katalog/smp" onClick={close} className="hidden lg:inline-flex btn-secondary">
+        <Link to="/katalog/smp" onClick={close} className="hidden xl:inline-flex btn-secondary">
           Mulai Belajar
         </Link>
       </div>
