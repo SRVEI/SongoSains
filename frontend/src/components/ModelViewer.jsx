@@ -41,7 +41,15 @@ export default function ModelViewer({ url, label }) {
     setProgress(0);
 
     const lowPower = window.matchMedia("(max-width: 780px)").matches;
-    const renderer = new THREE.WebGLRenderer({ antialias: !lowPower, alpha: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: !lowPower, alpha: true });
+    } catch {
+      // WebGL tidak tersedia (perangkat lama atau dinonaktifkan di browser)
+      setLoading(false);
+      setError(true);
+      return undefined;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPower ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

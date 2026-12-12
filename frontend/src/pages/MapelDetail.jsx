@@ -1,10 +1,12 @@
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../lib/api.js";
+import { useProgress } from "../lib/progress.js";
 import NotFound from "./NotFound.jsx";
 
 export default function MapelDetail() {
   const { jenjang, mapel } = useParams();
   const catalog = useCatalog();
+  const { selesai } = useProgress();
 
   if (!catalog) return <p className="container-page py-10">Memuat...</p>;
 
@@ -30,10 +32,15 @@ export default function MapelDetail() {
                     to={`/materi/${j.jenjang}/${m.slug}/${mt.slug}`}
                     className="block bg-white rounded-2xl p-5 border border-black hover:bg-green transition-colors"
                   >
-                    <h3 className="text-xl font-medium">{mt.judul}</h3>
+                    <h3 className="text-xl font-medium">
+                        {mt.judul}
+                        {selesai.includes(`${j.jenjang}/${m.slug}/${mt.slug}`) && (
+                          <span className="ml-2 align-middle text-xs border border-black rounded-full px-2 py-0.5 bg-green">Selesai</span>
+                        )}
+                      </h3>
                     <p className="mt-2 text-sm">{mt.ringkasan}</p>
                     <p className="mt-3 text-sm">
-                      {mt.video ? "Video" : "Video segera"} | {mt.model3d ? "3D" : "3D segera"}
+                      {[mt.simulasi && "Simulasi", mt.video ? "Video" : "Video segera", mt.model3d ? "3D" : "3D segera"].filter(Boolean).join(" | ")}
                     </p>
                   </Link>
                 </li>
