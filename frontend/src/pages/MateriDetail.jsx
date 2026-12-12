@@ -5,8 +5,7 @@ import { useProgress } from "../lib/progress.js";
 import NotFound from "./NotFound.jsx";
 
 // Three.js dimuat hanya saat tab 3D dibuka.
-const ModelViewer = lazy(() => import("../components/ModelViewer.jsx"));
-const ProceduralModel = lazy(() => import("../components/ProceduralModel.jsx"));
+const Model3DView = lazy(() => import("../components/Model3DView.jsx"));
 const SortVisualizer = lazy(() => import("../components/SortVisualizer.jsx"));
 
 export default function MateriDetail() {
@@ -97,11 +96,7 @@ export default function MateriDetail() {
         {tab === "3d" &&
           (materi.model3d ? (
             <Suspense fallback={<p className="p-10 text-center">Memuat viewer 3D...</p>}>
-              {materi.model3d.startsWith("procedural:") ? (
-                <ProceduralModel kind={materi.model3d.slice(11)} label={materi.judul} />
-              ) : (
-                <ModelViewer url={materi.model3d} label={materi.judul} />
-              )}
+              <Model3DView url={materi.model3d} label={materi.judul} />
             </Suspense>
           ) : (
             <p className="p-10 text-center">Model 3D untuk materi ini belum tersedia.</p>
