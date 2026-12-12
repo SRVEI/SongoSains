@@ -13,7 +13,7 @@ Web: https://srvei.github.io/SongoSains/ (otomatis di-deploy GitHub Actions seti
 - **Penjelasan per bagian**: panel di samping viewer berisi penjelasan tiap bagian model. Pada model buatan kode, bagian yang dipilih ikut disorot.
 - **Pencarian materi** di halaman `/cari` dan kotak cari di beranda.
 - **Progres belajar**: tombol "Tandai selesai" per materi, tersimpan di browser.
-- **Halaman Tentang Kami dan Dokumentasi** di dalam situs.
+- **Halaman Tentang Kami** di dalam situs.
 - **Berjalan tanpa backend** memakai data contoh, dan otomatis beralih ke API bila tersedia.
 - **Responsif**, termasuk navigasi untuk layar kecil.
 
@@ -62,7 +62,6 @@ Untuk build produksi: `npm run build`, lalu `npm run preview`.
 | `/materi/:jenjang/:mapel/:slug` | Simulasi, video, dan model 3D satu materi |
 | `/cari` | Pencarian materi |
 | `/tentang` | Tentang Kami |
-| `/dokumentasi` | Panduan memakai dan menambah konten |
 
 ## Teknologi
 
@@ -85,7 +84,7 @@ songosains/
     src/components/        Navbar, Footer, Logo, Model3DView, ModelViewer,
                            ProceduralModel, SortVisualizer
     src/pages/             Home, Katalog, MapelDetail, MateriDetail, Cari,
-                           Tentang, Dokumentasi, NotFound
+                           Tentang, NotFound
     src/data/catalog.js    Data contoh (dipakai bila API tidak aktif)
     src/data/bagian.js     Penjelasan per bagian untuk tiap model 3D
     src/lib/               api, sorting, stats, progress
