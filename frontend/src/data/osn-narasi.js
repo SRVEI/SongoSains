@@ -202,10 +202,36 @@ export const narasiOsn = {
           "Kompleksitas mengukur biaya waktu dan memori saat masuk membesar. Notasi besar-O fokus pada laju tumbuh, bukan detik aktual. Kelas P berisi masalah yang bisa diselesaikan efisien. NP-lengkap menjadi tantangan terbuka yang terkenal.",
       },
     },
+    biologi: {
+      "sel-dan-molekul": {
+        narasi:
+          "Sel adalah unit dasar kehidupan yang memiliki membran, materi genetik, dan mesin kimia. Membran mengatur pertukaran zat, sementara organel membagi kerja menjadi kompartemen. Enzim mempercepat reaksi dengan menurunkan energi aktivasi tanpa habis dipakai.",
+      },
+      genetika: {
+        narasi:
+          "Meiosis membentuk gamet dan mengacak kombinasi alel melalui segregasi serta pindah silang. Gen diekspresikan melalui transkripsi dan translasi. Mutasi, rekombinasi, dan pola pewarisan membantu menjelaskan variasi yang dapat diwariskan.",
+      },
+      "fisiologi-tumbuhan": {
+        narasi:
+          "Akar menyerap air dan mineral, xilem mengangkutnya ke daun, dan floem mendistribusikan hasil fotosintesis. Bukaan stomata menyeimbangkan masuknya karbon dioksida dengan kehilangan air. Hormon membantu tumbuhan menanggapi cahaya, gravitasi, dan kekeringan.",
+      },
+      "fisiologi-hewan": {
+        narasi:
+          "Organ hewan bekerja sebagai sistem yang saling terhubung. Jantung dan pembuluh mengedarkan zat, paru-paru menukar gas, dan ginjal menjaga keseimbangan air serta ion. Umpan balik saraf dan hormon mempertahankan homeostasis.",
+      },
+      ekologi: {
+        narasi:
+          "Ekologi menelaah hubungan organisme dengan sesamanya dan lingkungan. Energi mengalir melalui tingkat trofik, sedangkan materi berputar dalam daur biogeokimia. Data populasi dan produktivitas dapat digunakan untuk menguji dampak perubahan lingkungan.",
+      },
+      evolusi: {
+        narasi:
+          "Evolusi adalah perubahan frekuensi alel dalam populasi dari generasi ke generasi. Seleksi alam bekerja pada variasi terwariskan, sementara mutasi, aliran gen, dan hanyutan genetik juga mengubah populasi. Isolasi reproduktif dapat mengawali terbentuknya spesies baru.",
+      },
+    },
     astronomi: {
       "tata-surya": {
         narasi:
-          "Tata surya terbentuk dari nebula yang mengerut. Planet kebumian berbatu, raksasa gas di luar. Hukum Kepler mengatur tarikan dan tarikan pelan planet. Asteroid, komet, dan meteor melengkapi keluarga Matahari.",
+          "Tata surya terbentuk dari nebula yang mengerut. Planet kebumian berbatu, sementara planet raksasa didominasi gas atau es. Hukum Kepler menggambarkan bentuk orbit dan perubahan kecepatan planet saat mengelilingi Matahari. Asteroid, komet, dan meteoroid melengkapi keluarga Matahari.",
       },
       bintang: {
         narasi:
@@ -221,7 +247,7 @@ export const narasiOsn = {
       },
       "mekanika-langit": {
         narasi:
-          "Mekanika langit menerapkan gravitasi pada benda langit. Orbit elips memiliki kecepatan yang bervariasi. Tiga hukum Kepler menjadi fondasi. Persamaan vis-viva menghubungkan kecepatan dan jarak dalam satu orbit.",
+          "Mekanika langit menerapkan gravitasi pada benda langit. Orbit elips memiliki kecepatan yang bervariasi. Koordinat ekuator dan waktu sideris membantu menentukan posisi benda dari lokasi pengamat. Hukum Kepler dan persamaan vis-viva menghubungkan periode, kecepatan, dan ukuran orbit.",
       },
       astrofisika: {
         narasi:
