@@ -97,6 +97,23 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="container-page mt-16">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[45px] border border-black bg-green p-8 shadow-[0_5px_0_0_#191a23] md:p-10">
+          <div>
+            <h2 className="text-2xl font-medium">Persiapan Olimpiade Sains Nasional</h2>
+            <p className="mt-3 max-w-2xl">
+              Lihat seluruh bidang OSN untuk jenjang SMP dan SMA, dari Matematika, IPA, dan IPS
+              hingga Fisika, Kimia, Biologi, Informatika, Astronomi, Kebumian, Geografi, dan
+              Ekonomi.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/osn/smp" className="btn-primary">OSN SMP</Link>
+            <Link to="/osn/sma" className="btn-secondary">OSN SMA</Link>
+          </div>
+        </div>
+      </section>
+
       <section id="fitur" className="container-page mt-20">
         <div className="flex items-center gap-6 mb-10">
           <h2 className="greenhead text-3xl font-medium">Fitur</h2>

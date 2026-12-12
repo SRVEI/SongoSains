@@ -32,6 +32,8 @@ const columns = [
     links: [
       { to: "/katalog/smp", label: "SMP" },
       { to: "/katalog/sma", label: "SMA" },
+      { to: "/osn/smp", label: "OSN SMP" },
+      { to: "/osn/sma", label: "OSN SMA" },
       { to: "/katalog/smp/ipa", label: "IPA" },
       { to: "/katalog/sma/fisika", label: "Fisika" },
       { to: "/katalog/sma/kimia", label: "Kimia" },

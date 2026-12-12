@@ -6,6 +6,7 @@ import Home from "./pages/Home.jsx";
 import Katalog from "./pages/Katalog.jsx";
 import MapelDetail from "./pages/MapelDetail.jsx";
 import MateriDetail from "./pages/MateriDetail.jsx";
+import Osn from "./pages/Osn.jsx";
 import Masuk from "./pages/Masuk.jsx";
 import Daftar from "./pages/Daftar.jsx";
 import NotFound from "./pages/NotFound.jsx";
@@ -37,6 +38,8 @@ export default function App() {
           <Route path="/katalog/:jenjang" element={<Katalog />} />
           <Route path="/katalog/:jenjang/:mapel" element={<MapelDetail />} />
           <Route path="/materi/:jenjang/:mapel/:slug" element={<MateriDetail />} />
+          <Route path="/osn" element={<Osn />} />
+          <Route path="/osn/:jenjang" element={<Osn />} />
           <Route path="/masuk" element={<Masuk />} />
           <Route path="/daftar" element={<Daftar />} />
           <Route path="*" element={<NotFound />} />

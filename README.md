@@ -9,6 +9,7 @@ Web belajar sains SMP/SMA dengan video animasi, model 3D interaktif, kuis, dan p
 Fitur yang sudah ada:
 
 - Katalog berjenjang dengan pencarian materi.
+- Halaman OSN SMP (Matematika, IPA, IPS) dan OSN SMA (9 bidang), lengkap dengan cakupan materi.
 - Tandai materi selesai, progres per mapel/kelas, dan skor kuis terbaik.
 - Kuis pilihan ganda di setiap materi.
 - Akun pengguna (Laravel Sanctum). Progres dan skor disimpan per akun di browser lewat `localStorage`.
