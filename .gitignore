@@ -1,3 +1,14 @@
 frontend/node_modules
 frontend/dist
-backend/
+# Abaikan artefak runtime backend, bukan seluruh foldernya.
+backend/vendor
+backend/node_modules
+backend/.env
+backend/storage/logs
+backend/storage/framework/cache
+backend/storage/framework/sessions
+backend/storage/framework/views
+backend/database/*.sqlite
+backend/.phpunit.result.cache
+backend-overlay/node_modules
+backend-overlay/vendor
