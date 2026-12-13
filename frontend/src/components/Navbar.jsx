@@ -14,7 +14,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 z-50 w-full bg-white border-b border-black/10">
+    <nav className="fixed top-0 left-0 z-50 w-full bg-ink border-b border-line">
       <div className="container-page flex flex-col lg:flex-row lg:items-center lg:justify-between py-4">
         <div className="flex items-center justify-between">
           <Link to="/" onClick={close} aria-label="SongoSains">
@@ -49,7 +49,7 @@ export default function Navbar() {
               </svg>
             </button>
             {katalogOpen && (
-              <ul className="pl-4 lg:pl-0 lg:absolute lg:top-full lg:left-0 lg:w-44 lg:bg-white lg:border lg:border-black lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#191a23]">
+              <ul className="pl-4 lg:pl-0 lg:absolute lg:top-full lg:left-0 lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#38e8ff]">
                 <li><Link to="/katalog/smp" onClick={close} className={linkClass}>SMP</Link></li>
                 <li><Link to="/katalog/sma" onClick={close} className={linkClass}>SMA</Link></li>
               </ul>

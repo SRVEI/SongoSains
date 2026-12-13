@@ -11,7 +11,7 @@ export default function Katalog() {
   const data = catalog.find((j) => j.jenjang === jenjang);
   if (!data) return <NotFound />;
 
-  const warna = ["bg-gray", "bg-green", "bg-dark text-gray"];
+  const warna = ["bg-surface", "bg-green text-ink", "bg-raised text-white"];
 
   return (
     <section className="container-page py-8">
@@ -26,7 +26,7 @@ export default function Katalog() {
             <Link
               key={m.slug}
               to={`/katalog/${data.jenjang}/${m.slug}`}
-              className={`${warna[i % 3]} rounded-[45px] p-10 border border-black shadow-[0_5px_0_0_#191a23] block`}
+              className={`${warna[i % 3]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#38e8ff] block`}
             >
               <h2 className="flex flex-col items-start text-2xl font-medium">
                 <span className={i % 3 === 0 ? "greenhead" : "whitehead"}>{m.nama}</span>

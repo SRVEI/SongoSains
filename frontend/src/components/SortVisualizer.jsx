@@ -43,9 +43,9 @@ export default function SortVisualizer({ awal = "bubble" }) {
   };
 
   const warna = (i) => {
-    if (frame.sorted.includes(i)) return "bg-green";
-    if (frame.cmp.includes(i)) return frame.swap ? "bg-[#ff6b6b]" : "bg-dark";
-    return "bg-white";
+    if (frame.sorted.includes(i)) return "bg-green text-ink";
+    if (frame.cmp.includes(i)) return frame.swap ? "bg-pink" : "bg-white";
+    return "bg-cyan";
   };
 
   return (
@@ -58,7 +58,7 @@ export default function SortVisualizer({ awal = "bubble" }) {
         ))}
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-b from-white to-gray border border-black p-4 sm:p-6">
+      <div className="rounded-2xl bg-gradient-to-b from-raised to-ink border border-line p-4 sm:p-6">
         <div
           className="flex items-end justify-center gap-[3px] sm:gap-1 h-[280px] md:h-[360px]"
           role="img"
@@ -67,15 +67,15 @@ export default function SortVisualizer({ awal = "bubble" }) {
           {frame.arr.map((v, i) => (
             <div
               key={i}
-              className={`${warna(i)} flex-1 max-w-[28px] border border-black rounded-t-md transition-colors duration-100`}
+              className={`${warna(i)} flex-1 max-w-[28px] border border-line rounded-t-md transition-colors duration-100`}
               style={{ height: `${(v / UKURAN) * 100}%` }}
             />
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-sm">
-          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-black bg-dark inline-block" /> dibandingkan</span>
-          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-black bg-[#ff6b6b] inline-block" /> ditukar</span>
-          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-black bg-green inline-block" /> sudah urut</span>
+          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-line bg-white inline-block" /> dibandingkan</span>
+          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-line bg-pink inline-block" /> ditukar</span>
+          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-line bg-green text-ink inline-block" /> sudah urut</span>
         </div>
       </div>
 
@@ -94,11 +94,11 @@ export default function SortVisualizer({ awal = "bubble" }) {
       </div>
 
       <div className="mt-6 grid sm:grid-cols-3 gap-4">
-        <div className="sm:col-span-2 bg-white border border-black rounded-2xl p-5">
+        <div className="sm:col-span-2 bg-raised border border-line rounded-2xl p-5">
           <h3 className="text-xl font-medium">{info.nama}</h3>
           <p className="mt-2">{info.deskripsi}</p>
         </div>
-        <div className="bg-dark text-gray rounded-2xl p-5">
+        <div className="bg-raised text-white rounded-2xl p-5">
           <p className="text-sm text-white/60">Kompleksitas waktu</p>
           <p className="mt-1 text-xl font-medium text-green">{info.kompleksitas}</p>
           <p className="mt-3 text-sm text-white/60">Langkah</p>
