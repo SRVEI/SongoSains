@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { buatLapisanTitik, cariTitik } from "../lib/titik.js";
+import { titikModel } from "../data/titik.js";
 
 // Viewer 3D bergaya proyek anatomy: model dinormalkan ke kubus FIT_SIZE,
 // diletakkan di atas plinth, dengan rig cahaya hangat dan OrbitControls.
@@ -23,7 +25,10 @@ function disposeObject(root) {
   });
 }
 
-export default function ModelViewer({ url, label }) {
+export default function ModelViewer({ url, label, model, bagian = [], aktif = null, onPilih }) {
+  const [tampilTitik, setTampilTitik] = useState(true);
+  const titikRef = useRef({});
+  titikRef.current = { aktif, onPilih, bagian, tampil: tampilTitik };
   const mountRef = useRef(null);
   const apiRef = useRef({});
   const [loading, setLoading] = useState(true);
@@ -95,23 +100,28 @@ export default function ModelViewer({ url, label }) {
 
     let pivot = null;
     let meshes = [];
+    let lapisan = null;
+    const arahBagian = {};
+    let fokus = null;
+    let terakhir = null;
+    controls.addEventListener("start", () => (fokus = null));
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load(
       url,
       (gltf) => {
         if (disposed) return;
-        const model = gltf.scene;
-        const box = new THREE.Box3().setFromObject(model);
+        const obj = gltf.scene;
+        const box = new THREE.Box3().setFromObject(obj);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
         const scale = FIT_SIZE / Math.max(size.x, size.y, size.z, 0.001);
-        model.scale.setScalar(scale);
-        model.position.copy(center.multiplyScalar(-scale));
+        obj.scale.setScalar(scale);
+        obj.position.copy(center.multiplyScalar(-scale));
 
         pivot = new THREE.Group();
-        pivot.add(model);
+        pivot.add(obj);
         pivot.rotation.set(0.05, -0.28, 0);
-        model.traverse((child) => {
+        obj.traverse((child) => {
           if (!child.isMesh) return;
           meshes.push(child);
           child.frustumCulled = false;
@@ -123,6 +133,32 @@ export default function ModelViewer({ url, label }) {
             }
           });
         });
+
+        const daftar = [];
+        titikRef.current.bagian.forEach((b, i) => {
+          (titikModel[model]?.[b.id] || []).forEach((a) => {
+            const hasil = cariTitik(pivot, meshes, a);
+            if (!hasil) return;
+            arahBagian[b.id] ??= hasil.arah;
+            const p = new THREE.Vector3();
+            const n = new THREE.Vector3();
+            daftar.push({
+              id: b.id,
+              nomor: i + 1,
+              nama: a.label || b.nama,
+              dalam: Boolean(a.dalam),
+              dunia: (v) => pivot.localToWorld(v.copy(hasil.pos)),
+              hadap: hasil.normal
+                ? (cam) => {
+                    n.copy(hasil.normal).applyQuaternion(pivot.quaternion);
+                    return n.dot(p.copy(cam.position).sub(pivot.localToWorld(hasil.pos.clone()))) > 0;
+                  }
+                : null,
+            });
+          });
+        });
+        lapisan = buatLapisanTitik(container, daftar, (id) => titikRef.current.onPilih?.(id));
+
         pivot.scale.setScalar(0.6);
         scene.add(pivot);
         apiRef.current.intro = 0;
@@ -158,12 +194,29 @@ export default function ModelViewer({ url, label }) {
         const s = Math.min(1, pivot.scale.x + (1 - pivot.scale.x) * 0.12 + 0.002);
         pivot.scale.setScalar(s);
       }
+      // Saat bagian dipilih, kamera berputar ke sisi tempat bagian itu berada.
+      const { aktif: id, tampil } = titikRef.current;
+      if (id !== terakhir) {
+        terakhir = id;
+        fokus = arahBagian[id] || null;
+      }
+      controls.autoRotate = apiRef.current.autoRotate !== false && !id;
+      if (fokus) {
+        const jarak = camera.position.clone().sub(controls.target);
+        const arah = jarak.clone().normalize();
+        const putar = new THREE.Quaternion().setFromUnitVectors(arah, fokus);
+        jarak.applyQuaternion(new THREE.Quaternion().slerp(putar, 0.12));
+        camera.position.copy(controls.target).add(jarak);
+        if (arah.angleTo(fokus) < 0.02) fokus = null;
+      }
       controls.update();
       renderer.render(scene, camera);
+      lapisan?.perbarui(camera, id, tampil);
     }
     animate();
 
     apiRef.current = {
+      autoRotate: apiRef.current.autoRotate,
       controls,
       setWireframe: (on) =>
         meshes.forEach((m) => {
@@ -181,6 +234,7 @@ export default function ModelViewer({ url, label }) {
       disposed = true;
       cancelAnimationFrame(frame);
       ro.disconnect();
+      lapisan?.hapus();
       controls.dispose();
       if (pivot) disposeObject(pivot);
       plinth.geometry.dispose();
@@ -189,10 +243,10 @@ export default function ModelViewer({ url, label }) {
       renderer.domElement.remove();
       apiRef.current = {};
     };
-  }, [url, label]);
+  }, [url, label, model]);
 
   useEffect(() => {
-    if (apiRef.current.controls) apiRef.current.controls.autoRotate = autoRotate;
+    apiRef.current.autoRotate = autoRotate;
   }, [autoRotate, loading, url]);
 
   useEffect(() => {
@@ -220,6 +274,9 @@ export default function ModelViewer({ url, label }) {
         </button>
         <button className={wireframe ? "btn-primary" : "btn-secondary"} onClick={() => setWireframe(!wireframe)}>
           Wireframe
+        </button>
+        <button className={tampilTitik ? "btn-primary" : "btn-secondary"} onClick={() => setTampilTitik(!tampilTitik)}>
+          Titik penanda
         </button>
         <button className="btn-secondary" onClick={() => apiRef.current.reset?.()}>
           Atur ulang

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { buatLapisanTitik } from "../lib/titik.js";
 
 // Model 3D dibuat lewat kode (tanpa file .glb): "tata-surya" dan "atom".
 const PLANET = [
@@ -83,6 +84,7 @@ function bangunAtom(scene, anim) {
   });
   scene.add(inti);
 
+  const lintasanKulit = [];
   const kulit = [{ r: 2.2, n: 2 }, { r: 3.6, n: 4 }];
   kulit.forEach((k, ki) => {
     const grup = new THREE.Group();
@@ -105,6 +107,11 @@ function bangunAtom(scene, anim) {
       sudut.push({ e, a: (i / k.n) * Math.PI * 2 });
     }
     scene.add(grup);
+    // Titik tetap pada lintasan untuk penanda kulit.
+    const penanda = new THREE.Object3D();
+    penanda.position.set(-k.r * 0.7, 0, k.r * 0.714);
+    grup.add(penanda);
+    lintasanKulit.push(penanda);
     anim.push((dt) =>
       sudut.forEach((s) => {
         s.a += dt * (1.6 - ki * 0.5);
@@ -115,6 +122,15 @@ function bangunAtom(scene, anim) {
   return {
     jarak: 10,
     tinggi: 2.5,
+    // Acuan titik penanda; bagian inti digeser agar tidak bertumpuk.
+    titik: {
+      inti: { o: inti, dy: -55 },
+      proton: { o: proton[0], dx: -55, dy: 20 },
+      neutron: { o: neutron[0], dx: 55, dy: 20 },
+      kulit1: { o: lintasanKulit[0] },
+      kulit2: { o: lintasanKulit[1] },
+      elektron: { o: semuaE[2] },
+    },
     objek: { inti: [...proton, ...neutron], proton, neutron, kulit1: kulitE[0], kulit2: kulitE[1], elektron: semuaE },
   };
 }
@@ -125,7 +141,11 @@ const KETERANGAN = {
   atom: "Inti (proton merah, neutron abu-abu) dikelilingi elektron biru pada kulit atom.",
 };
 
-export default function ProceduralModel({ kind, label, sorot = null }) {
+export default function ProceduralModel({ kind, label, bagian = [], aktif = null, onPilih }) {
+  const sorot = aktif;
+  const [tampilTitik, setTampilTitik] = useState(true);
+  const titikRef = useRef({});
+  titikRef.current = { aktif, onPilih, bagian, tampil: tampilTitik };
   const objekRef = useRef({});
   const mountRef = useRef(null);
   const [error, setError] = useState(false);
@@ -173,6 +193,13 @@ export default function ProceduralModel({ kind, label, sorot = null }) {
     ro.observe(container);
     resize();
 
+    const daftar = titikRef.current.bagian.flatMap((b, i) => {
+      const t = pos.titik?.[b.id] || (pos.objek[b.id] && { o: pos.objek[b.id][0], dy: -26 });
+      if (!t) return [];
+      return [{ id: b.id, nomor: i + 1, nama: b.nama, dx: t.dx, dy: t.dy, dunia: (v) => t.o.getWorldPosition(v) }];
+    });
+    const lapisan = buatLapisanTitik(container, daftar, (id) => titikRef.current.onPilih?.(id));
+
     const clock = new THREE.Clock();
     let frame = 0;
     const loop = () => {
@@ -181,12 +208,14 @@ export default function ProceduralModel({ kind, label, sorot = null }) {
       if (jalanRef.current) anim.forEach((f) => f(dt));
       controls.update();
       renderer.render(scene, camera);
+      lapisan.perbarui(camera, titikRef.current.aktif, titikRef.current.tampil);
     };
     loop();
 
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
+      lapisan.hapus();
       controls.dispose();
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
@@ -226,6 +255,9 @@ export default function ProceduralModel({ kind, label, sorot = null }) {
       <div className="flex flex-wrap items-center gap-3 mt-4">
         <button className={jalan ? "btn-primary" : "btn-secondary"} onClick={() => setJalan(!jalan)}>
           {jalan ? "Jeda animasi" : "Putar animasi"}
+        </button>
+        <button className={tampilTitik ? "btn-primary" : "btn-secondary"} onClick={() => setTampilTitik(!tampilTitik)}>
+          Titik penanda
         </button>
         <span className="text-sm">{KETERANGAN[kind]} Seret untuk memutar, scroll untuk zoom.</span>
       </div>

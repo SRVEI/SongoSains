@@ -10,6 +10,7 @@ export default function Model3DView({ url, label }) {
   const bagian = bagianModel[url] || [];
   const [aktif, setAktif] = useState(null);
   const sorot = bisaDisorot(url);
+  const pilih = (id) => setAktif((lama) => (lama === id ? null : id));
   const dipilih = bagian.find((b) => b.id === aktif);
 
   useEffect(() => {
@@ -19,9 +20,16 @@ export default function Model3DView({ url, label }) {
   const viewer = (
     <Suspense fallback={<p className="p-10 text-center">Memuat viewer 3D...</p>}>
       {url.startsWith("procedural:") ? (
-        <ProceduralModel kind={url.slice(11)} label={label} sorot={aktif} />
+        <ProceduralModel kind={url.slice(11)} label={label} bagian={bagian} aktif={aktif} onPilih={pilih} />
       ) : (
-        <ModelViewer url={import.meta.env.BASE_URL + url.replace(/^\//, "")} label={label} />
+        <ModelViewer
+          url={import.meta.env.BASE_URL + url.replace(/^\//, "")}
+          model={url}
+          label={label}
+          bagian={bagian}
+          aktif={aktif}
+          onPilih={pilih}
+        />
       )}
     </Suspense>
   );
@@ -35,19 +43,19 @@ export default function Model3DView({ url, label }) {
       <aside aria-label="Bagian model" className="bg-raised border border-line rounded-2xl p-5">
         <h3 className="text-xl font-medium">Bagian-bagian</h3>
         <p className="mt-1 text-sm text-white/70">
-          {sorot ? "Pilih bagian untuk menyorotnya di model." : "Pilih bagian untuk membaca penjelasannya."}
+          Pilih nama bagian atau titik bernomor di model.
         </p>
 
         <ul className="mt-4 flex flex-wrap gap-2">
-          {bagian.map((b) => (
+          {bagian.map((b, i) => (
             <li key={b.id}>
               <button
                 type="button"
                 aria-pressed={aktif === b.id}
-                onClick={() => setAktif(aktif === b.id ? null : b.id)}
+                onClick={() => pilih(b.id)}
                 className={`${aktif === b.id ? "bg-green text-ink" : "bg-raised hover:bg-line"} border border-line rounded-full px-3 py-1 text-sm transition-colors`}
               >
-                {b.nama}
+                {i + 1}. {b.nama}
               </button>
             </li>
           ))}
@@ -66,7 +74,7 @@ export default function Model3DView({ url, label }) {
 
         {!sorot && (
           <p className="mt-3 text-xs text-white/60">
-            Model organ ini berupa satu bentuk utuh, jadi bagiannya belum bisa disorot langsung di model.
+            Titik menunjukkan perkiraan letak. Titik bergaris putus-putus berarti bagiannya berada di dalam organ.
           </p>
         )}
       </aside>
