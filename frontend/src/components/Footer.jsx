@@ -40,7 +40,7 @@ const columns = [
 
 export default function Footer() {
   return (
-    <footer className="mt-24 bg-black text-white">
+    <footer className="mt-24 bg-surface border-t border-line text-white">
       <div className="container-page py-14">
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 lg:justify-between">
           <div className="lg:max-w-xs">

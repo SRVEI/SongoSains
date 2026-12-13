@@ -21,7 +21,7 @@ export default function Home() {
     e.preventDefault();
     navigate(kata.trim() ? `/cari?q=${encodeURIComponent(kata.trim())}` : "/cari");
   };
-  const styles = ["bg-gray", "bg-green"];
+  const styles = ["bg-cyan text-ink", "bg-green text-ink"];
 
   return (
     <>
@@ -41,7 +41,7 @@ export default function Home() {
             onChange={(e) => setKata(e.target.value)}
             placeholder="Cari materi, mis. jantung"
             aria-label="Cari materi"
-            className="flex-1 rounded-2xl border border-black px-5 py-3 text-lg bg-white"
+            className="flex-1 rounded-2xl border border-line px-5 py-3 text-lg bg-raised"
           />
           <button type="submit" className="btn-primary">Cari</button>
         </form>
@@ -65,7 +65,7 @@ export default function Home() {
             <Link
               key={j.jenjang}
               to={`/katalog/${j.jenjang}`}
-              className={`${styles[i % 2]} rounded-[45px] p-10 border border-black shadow-[0_5px_0_0_#191a23] block`}
+              className={`${styles[i % 2]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#38e8ff] block`}
             >
               <h3 className="flex flex-col items-start text-3xl font-medium">
                 <span className="whitehead">{j.nama}</span>
@@ -84,7 +84,7 @@ export default function Home() {
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {fitur.map((f) => (
-            <div key={f.judul} className="bg-dark text-gray rounded-[45px] p-8">
+            <div key={f.judul} className="bg-raised text-white rounded-[45px] p-8">
               <h3 className="text-2xl font-medium text-green">{f.judul}</h3>
               <p className="mt-4">{f.isi}</p>
             </div>
@@ -92,7 +92,7 @@ export default function Home() {
         </div>
       </section>
     <section className="container-page mt-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-gray border border-black rounded-[45px] p-8 md:p-10 shadow-[0_5px_0_0_#191a23]">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-surface border border-line rounded-[45px] p-8 md:p-10 shadow-[0_5px_0_0_#38e8ff]">
           {[[stat.mapel, "Mata pelajaran"], [stat.materi, "Materi"], [stat.model3d, "Model 3D"], [stat.simulasi, "Simulasi"]].map(([n, l]) => (
             <div key={l} className="text-center">
               <p className="text-4xl md:text-5xl font-medium">{n}</p>

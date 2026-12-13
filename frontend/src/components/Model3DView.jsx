@@ -32,9 +32,9 @@ export default function Model3DView({ url, label }) {
     <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
       <div className="min-w-0">{viewer}</div>
 
-      <aside aria-label="Bagian model" className="bg-white border border-black rounded-2xl p-5">
+      <aside aria-label="Bagian model" className="bg-raised border border-line rounded-2xl p-5">
         <h3 className="text-xl font-medium">Bagian-bagian</h3>
-        <p className="mt-1 text-sm text-black/70">
+        <p className="mt-1 text-sm text-white/70">
           {sorot ? "Pilih bagian untuk menyorotnya di model." : "Pilih bagian untuk membaca penjelasannya."}
         </p>
 
@@ -45,7 +45,7 @@ export default function Model3DView({ url, label }) {
                 type="button"
                 aria-pressed={aktif === b.id}
                 onClick={() => setAktif(aktif === b.id ? null : b.id)}
-                className={`${aktif === b.id ? "bg-green" : "bg-white hover:bg-gray"} border border-black rounded-full px-3 py-1 text-sm transition-colors`}
+                className={`${aktif === b.id ? "bg-green text-ink" : "bg-raised hover:bg-line"} border border-line rounded-full px-3 py-1 text-sm transition-colors`}
               >
                 {b.nama}
               </button>
@@ -53,19 +53,19 @@ export default function Model3DView({ url, label }) {
           ))}
         </ul>
 
-        <div className="mt-5 rounded-2xl bg-gray p-4 min-h-[120px]" aria-live="polite">
+        <div className="mt-5 rounded-2xl bg-surface p-4 min-h-[120px]" aria-live="polite">
           {dipilih ? (
             <>
               <h4 className="text-lg font-medium">{dipilih.nama}</h4>
               <p className="mt-2 leading-7">{dipilih.isi}</p>
             </>
           ) : (
-            <p className="text-black/70">Belum ada bagian yang dipilih.</p>
+            <p className="text-white/70">Belum ada bagian yang dipilih.</p>
           )}
         </div>
 
         {!sorot && (
-          <p className="mt-3 text-xs text-black/60">
+          <p className="mt-3 text-xs text-white/60">
             Model organ ini berupa satu bentuk utuh, jadi bagiannya belum bisa disorot langsung di model.
           </p>
         )}

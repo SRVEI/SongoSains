@@ -23,19 +23,19 @@ export default function MapelDetail() {
 
       <div className="space-y-10">
         {m.kelas.map((k) => (
-          <div key={k.nama} className="bg-gray rounded-[45px] p-8 sm:p-10 border border-black shadow-[0_5px_0_0_#191a23]">
+          <div key={k.nama} className="bg-surface rounded-[45px] p-8 sm:p-10 border border-line shadow-[0_5px_0_0_#38e8ff]">
             <h2 className="text-2xl font-medium mb-6">{k.nama}</h2>
             <ul className="grid md:grid-cols-2 gap-4">
               {k.materi.map((mt) => (
                 <li key={mt.slug}>
                   <Link
                     to={`/materi/${j.jenjang}/${m.slug}/${mt.slug}`}
-                    className="block bg-white rounded-2xl p-5 border border-black hover:bg-green transition-colors"
+                    className="block bg-raised rounded-2xl p-5 border border-line hover:bg-green hover:text-ink transition-colors"
                   >
                     <h3 className="text-xl font-medium">
                         {mt.judul}
                         {selesai.includes(`${j.jenjang}/${m.slug}/${mt.slug}`) && (
-                          <span className="ml-2 align-middle text-xs border border-black rounded-full px-2 py-0.5 bg-green">Selesai</span>
+                          <span className="ml-2 align-middle text-xs border border-line rounded-full px-2 py-0.5 bg-green text-ink">Selesai</span>
                         )}
                       </h3>
                     <p className="mt-2 text-sm">{mt.ringkasan}</p>

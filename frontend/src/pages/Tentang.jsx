@@ -32,7 +32,7 @@ export default function Tentang() {
       </section>
 
       <section className="container-page mt-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 bg-dark text-white rounded-[45px] p-8 md:p-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 bg-raised text-white rounded-[45px] p-8 md:p-12">
           {[
             [s.mapel, "Mata pelajaran"],
             [s.materi, "Materi"],
@@ -56,7 +56,7 @@ export default function Tentang() {
           {nilai.map((n, i) => (
             <div
               key={n.judul}
-              className={`${i % 3 === 1 ? "bg-green" : i % 3 === 2 ? "bg-dark text-gray" : "bg-gray"} rounded-[45px] p-8 md:p-10 border border-black shadow-[0_5px_0_0_#191a23]`}
+              className={`${i % 3 === 1 ? "bg-green text-ink" : i % 3 === 2 ? "bg-raised text-white" : "bg-surface"} rounded-[45px] p-8 md:p-10 border border-line shadow-[0_5px_0_0_#38e8ff]`}
             >
               <h3 className="text-2xl font-medium">{n.judul}</h3>
               <p className="mt-4 text-lg leading-7">{n.isi}</p>
@@ -72,7 +72,7 @@ export default function Tentang() {
         </div>
         <ol className="grid md:grid-cols-3 gap-8">
           {langkah.map((l) => (
-            <li key={l.no} className="bg-white rounded-[45px] p-8 border border-black">
+            <li key={l.no} className="bg-raised rounded-[45px] p-8 border border-line">
               <span className="text-5xl font-medium">{l.no}</span>
               <h3 className="mt-4 text-2xl font-medium">{l.judul}</h3>
               <p className="mt-3 leading-7">{l.isi}</p>
@@ -82,7 +82,7 @@ export default function Tentang() {
       </section>
 
       <section className="container-page mt-20">
-        <div className="bg-gray rounded-[45px] p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="bg-surface rounded-[45px] p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <h2 className="text-3xl font-medium">Siap mulai belajar?</h2>
             <p className="mt-3 text-lg">Pilih jenjangmu dan buka materi pertama.</p>

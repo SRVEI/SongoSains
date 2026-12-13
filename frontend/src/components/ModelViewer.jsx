@@ -88,7 +88,7 @@ export default function ModelViewer({ url, label }) {
     // Plinth
     const plinth = new THREE.Mesh(
       new THREE.CylinderGeometry(2.3, 2.48, 0.34, 56),
-      new THREE.MeshStandardMaterial({ color: 0xead7c1, roughness: 0.78, metalness: 0 })
+      new THREE.MeshStandardMaterial({ color: 0x333962, roughness: 0.78, metalness: 0 })
     );
     plinth.position.y = PLINTH_Y;
     scene.add(plinth);
@@ -201,15 +201,15 @@ export default function ModelViewer({ url, label }) {
 
   return (
     <div>
-      <div className="relative h-[440px] md:h-[520px] rounded-2xl overflow-hidden bg-gradient-to-b from-white to-gray">
+      <div className="relative h-[440px] md:h-[520px] rounded-2xl overflow-hidden bg-gradient-to-b from-raised to-ink">
         <div ref={mountRef} className="absolute inset-0" />
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/70">
+          <div className="absolute inset-0 flex items-center justify-center bg-ink/70">
             <p>Memuat model 3D {Math.round(progress * 100)}%</p>
           </div>
         )}
         {error && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/80 p-6 text-center">
+          <div className="absolute inset-0 flex items-center justify-center bg-ink/80 p-6 text-center">
             <p>Model 3D gagal dimuat.</p>
           </div>
         )}

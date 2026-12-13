@@ -20,9 +20,7 @@
   }
 
   :root {
-    --green: #b9ff66;
-    --dark: #191a23;
-    --gray: #f3f3f3;
+    color-scheme: dark;
   }
 
   html {
@@ -30,31 +28,31 @@
   }
 
   body {
-    @apply font-grotesk text-black bg-white;
+    @apply font-grotesk text-white bg-ink;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-dark text-white rounded-2xl px-8 py-4 text-lg transition-all duration-200 inline-block text-center;
+    @apply bg-green text-ink rounded-2xl px-8 py-4 text-lg transition-all duration-200 inline-block text-center;
   }
   .btn-primary:hover {
-    @apply bg-green text-black scale-105;
+    @apply bg-cyan text-ink scale-105;
   }
 
   .btn-secondary {
-    @apply bg-transparent text-black px-8 py-4 text-lg rounded-2xl border border-solid border-black transition-all duration-200 inline-block text-center;
+    @apply bg-transparent text-white px-8 py-4 text-lg rounded-2xl border border-solid border-line transition-all duration-200 inline-block text-center;
   }
   .btn-secondary:hover {
-    @apply bg-black text-white scale-105;
+    @apply border-cyan text-cyan scale-105;
   }
 
   .greenhead {
-    @apply bg-green text-black rounded-[7px] px-[7px];
+    @apply bg-green text-ink rounded-[7px] px-[7px];
   }
 
   .whitehead {
-    @apply bg-white text-black rounded-[7px] px-[7px];
+    @apply bg-white text-ink rounded-[7px] px-[7px];
   }
 
   .container-page {
@@ -66,11 +64,11 @@
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #0a0b14;
 }
 ::-webkit-scrollbar-thumb {
-  background: #000;
+  background: #333962;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: #38e8ff;
 }
