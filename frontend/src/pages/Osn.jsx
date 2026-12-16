@@ -18,7 +18,7 @@ function KartuBidang({ bidang, index, jenjang }) {
   return (
     <Link
       to={`/osn/${jenjang}/${bidang.slug}`}
-      className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#7dd3fc] transition-transform hover:-translate-y-1`}
+      className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#ff4bd8] transition-transform hover:-translate-y-1`}
       aria-label={`Buka katalog OSN ${bidang.nama}`}
     >
       <div className="flex items-start justify-between gap-4">
@@ -111,7 +111,7 @@ function PilihJenjang() {
           <Link
             key={data.jenjang}
             to={`/osn/${data.jenjang}`}
-            className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#7dd3fc] transition-transform hover:-translate-y-1 md:p-10`}
+            className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#ff4bd8] transition-transform hover:-translate-y-1 md:p-10`}
           >
             <p className="text-sm font-medium uppercase tracking-wide">Jenjang</p>
             <h2 className="mt-2 text-3xl font-medium">OSN {data.nama}</h2>

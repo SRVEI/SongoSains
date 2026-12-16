@@ -110,7 +110,7 @@ export default function VideoNarasi({
 
       <div className="mt-3 min-h-24 space-y-1" aria-live="polite">
         {tampil.length === 0 ? (
-          <p className="text-sm text-black/60">
+          <p className="text-sm text-white/60">
             Nyalakan subtitel untuk mengikuti teks narasi, dan suara untuk mendengarkan.
           </p>
         ) : (
@@ -119,8 +119,8 @@ export default function VideoNarasi({
               key={i}
               className={
                 b.aktif
-                  ? "rounded-lg bg-green px-3 py-1 font-medium"
-                  : "rounded-lg px-3 py-1 text-black/60"
+                  ? "rounded-lg bg-green px-3 py-1 font-medium text-ink"
+                  : "rounded-lg px-3 py-1 text-white/60"
               }
             >
               {b.teks}
@@ -129,7 +129,7 @@ export default function VideoNarasi({
         )}
       </div>
       {!dukungan && (
-        <p className="mt-2 text-sm text-black/60">
+        <p className="mt-2 text-sm text-white/60">
           Suara narasi tidak tersedia di browser ini — subtitel tetap bisa dipakai.
         </p>
       )}

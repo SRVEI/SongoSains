@@ -54,13 +54,13 @@ export default function Home() {
           </div>
         </div>
         <div className="md:w-1/2">
-          <img src={hero} alt="Ilustrasi" className="w-full" />
+          <img src={hero} alt="Seseorang membuka laptop sambil memakai headphone" className="w-full" />
         </div>
       </section>
 
       {catalog && (
         <section className="container-page mt-12">
-          <div className="rounded-[45px] border border-line bg-green p-8 md:p-10 flex flex-wrap items-center justify-between gap-6">
+          <div className="rounded-[45px] border border-line bg-green p-8 md:p-10 text-ink flex flex-wrap items-center justify-between gap-6">
             <div>
               <h2 className="text-2xl font-medium">Mulai belajar hari ini</h2>
               <p className="mt-2">
@@ -84,7 +84,7 @@ export default function Home() {
               <Link
                 key={j.jenjang}
                 to={`/katalog/${j.jenjang}`}
-                className={`${styles[i % 2]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#7dd3fc] block`}
+                className={`${styles[i % 2]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#ff4bd8] block`}
               >
                 <h3 className="flex flex-col items-start text-3xl font-medium">
                   <span className="whitehead">{j.nama}</span>
@@ -99,7 +99,7 @@ export default function Home() {
       </section>
 
       <section className="container-page mt-16">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[45px] border border-line bg-green p-8 shadow-[0_5px_0_0_#7dd3fc] md:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[45px] border border-line bg-green p-8 shadow-[0_5px_0_0_#ff4bd8] text-ink md:p-10">
           <div>
             <h2 className="text-2xl font-medium">Persiapan Olimpiade Sains Nasional</h2>
             <p className="mt-3 max-w-2xl">
@@ -131,7 +131,7 @@ export default function Home() {
         </div>
       </section>
     <section className="container-page mt-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-surface border border-line rounded-[45px] p-8 md:p-10 shadow-[0_5px_0_0_#7dd3fc]">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-surface border border-line rounded-[45px] p-8 md:p-10 shadow-[0_5px_0_0_#ff4bd8]">
           {[[stat.mapel, "Mata pelajaran"], [stat.materi, "Materi"], [stat.model3d, "Model 3D"], [stat.simulasi, "Simulasi"]].map(([n, l]) => (
             <div key={l} className="text-center">
               <p className="text-4xl md:text-5xl font-medium">{n}</p>

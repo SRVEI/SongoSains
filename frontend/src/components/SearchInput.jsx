@@ -6,7 +6,7 @@ export default function SearchInput({ value, onChange, placeholder, label }) {
           {label}
         </label>
       )}
-      <div className="flex items-center gap-3 rounded-2xl border border-line bg-raised px-5 py-3 shadow-[0_2px_0_0_#38e8ff]">
+      <div className="flex items-center gap-3 rounded-2xl border border-line bg-raised px-5 py-3 shadow-[0_2px_0_0_#22e6ff]">
         <svg
           viewBox="0 0 24 24"
           className="w-5 h-5 shrink-0"
@@ -24,7 +24,7 @@ export default function SearchInput({ value, onChange, placeholder, label }) {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full bg-transparent outline-none text-lg placeholder:text-black/50"
+          className="w-full bg-transparent outline-none text-lg placeholder:text-white/50"
         />
       </div>
     </div>

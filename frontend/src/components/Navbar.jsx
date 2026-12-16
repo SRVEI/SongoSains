@@ -90,7 +90,7 @@ export default function Navbar() {
               </svg>
             </button>
             {katalogOpen && (
-              <ul id="menu-jenjang" className="text-center lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:text-center lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#7dd3fc]">
+              <ul id="menu-jenjang" className="text-center lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:text-center lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#ff4bd8]">
                 <li><Link to="/katalog/smp" onClick={close} className={linkClass}>SMP</Link></li>
                 <li>
                   <Link to="/osn/smp" onClick={close} className={`${linkClass} text-base opacity-80`}>

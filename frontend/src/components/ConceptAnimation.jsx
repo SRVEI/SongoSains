@@ -4,13 +4,13 @@ import { useId } from "react";
 // ringkas yang memperlihatkan alur/struktur utama bab, ditemani tautan
 // rekomendasi video animasi di YouTube pada halaman modul.
 const PALETTE = {
-  green: "#b9ff66",
-  dark: "#38e8ff",
+  green: "#39ff88",
+  dark: "#e9e6ff",
   sky: "#a5c9ff",
   coral: "#ffb7a5",
   gold: "#ffe08a",
   lilac: "#d7b3ff",
-  paper: "#f3f3f3",
+  paper: "#0e0b1c",
 };
 
 function Orbit({ uid, colors, planetCount = 3 }) {
@@ -203,7 +203,7 @@ export default function ConceptAnimation({ preset = "bangun", label = "Animasi k
 
   return (
     <div>
-      <div className="relative aspect-video rounded-2xl overflow-hidden border border-line bg-gradient-to-b from-white to-gray">
+      <div className="relative aspect-video rounded-2xl overflow-hidden border border-line bg-gradient-to-b from-raised to-ink">
         <svg
           viewBox="0 0 640 360"
           role="img"

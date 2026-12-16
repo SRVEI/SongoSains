@@ -8,11 +8,11 @@ export default function HotspotPanel({ hotspot, onClose }) {
     <div
       role="dialog"
       aria-label={`Penjelasan: ${hotspot.judul}`}
-      className="mt-4 rounded-2xl border border-line bg-raised p-5 shadow-[0_3px_0_0_#38e8ff]"
+      className="mt-4 rounded-2xl border border-line bg-raised p-5 shadow-[0_3px_0_0_#22e6ff]"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-black/50">
+          <p className="text-xs font-medium uppercase tracking-wide text-white/50">
             Bagian yang dipilih
           </p>
           <h3 className="mt-1 text-lg font-medium">{hotspot.judul}</h3>
@@ -31,7 +31,7 @@ export default function HotspotPanel({ hotspot, onClose }) {
 
       {hotspot.rumus && (
         <div className="mt-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-black/50">Rumus terkait</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-white/50">Rumus terkait</p>
           <code className="mt-2 block overflow-x-auto rounded-xl border border-line/20 bg-surface px-3 py-2 text-base">
             {hotspot.rumus.rumus ?? hotspot.rumus}
           </code>

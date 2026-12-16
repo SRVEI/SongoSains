@@ -189,7 +189,7 @@ export default function OsnModul() {
         ))}
       </div>
 
-      <div className="rounded-[45px] border border-line bg-surface p-4 shadow-[0_5px_0_0_#38e8ff] sm:p-8">
+      <div className="rounded-[45px] border border-line bg-surface p-4 shadow-[0_5px_0_0_#22e6ff] sm:p-8">
         {tab === "materi" && (
           <div className="space-y-10">
             <div>

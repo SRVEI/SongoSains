@@ -59,7 +59,7 @@ export default function MapelDetail() {
           {kelasTampil.map((k) => (
             <div
               key={k.nama}
-              className="bg-surface rounded-[45px] p-8 sm:p-10 border border-line shadow-[0_5px_0_0_#38e8ff]"
+              className="bg-surface rounded-[45px] p-8 sm:p-10 border border-line shadow-[0_5px_0_0_#22e6ff]"
             >
               <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <h2 className="text-2xl font-medium">{k.nama}</h2>
@@ -70,7 +70,7 @@ export default function MapelDetail() {
                   <li key={mt.slug}>
                     <Link
                       to={`/materi/${j.jenjang}/${m.slug}/${mt.slug}`}
-                      className="block h-full bg-raised rounded-2xl p-5 border border-line hover:bg-green transition-colors"
+                      className="block h-full bg-raised rounded-2xl p-5 border border-line hover:bg-green hover:text-ink transition-colors"
                     >
                       <h3 className="text-xl font-medium">{mt.judul}</h3>
                       <p className="mt-2 text-sm">{mt.ringkasan}</p>

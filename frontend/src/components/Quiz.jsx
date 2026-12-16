@@ -32,11 +32,11 @@ export default function Quiz({ kuis = [], materiKey }) {
     const dipilih = jawaban[soal] === opsi;
     if (!diperiksa) {
       return dipilih
-        ? "border-line bg-green"
+        ? "border-line bg-green text-ink"
         : "border-line bg-raised hover:bg-surface";
     }
-    if (opsi === kuis[soal].jawaban) return "border-line bg-green";
-    if (dipilih) return "border-red-600 bg-red-50";
+    if (opsi === kuis[soal].jawaban) return "border-line bg-green text-ink";
+    if (dipilih) return "border-red-500 bg-red-500/20";
     return "border-line/20 bg-raised opacity-70";
   }
 
@@ -67,7 +67,7 @@ export default function Quiz({ kuis = [], materiKey }) {
                     <input
                       type="radio"
                       name={`soal-${i}`}
-                      className="w-4 h-4 accent-black"
+                      className="w-4 h-4 accent-cyan"
                       checked={jawaban[i] === oi}
                       disabled={diperiksa}
                       onChange={() => pilih(i, oi)}

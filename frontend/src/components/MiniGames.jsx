@@ -130,7 +130,7 @@ function KuisKilat({ soal, kunci }) {
         <p className="font-medium">
           Soal {indeks + 1} / {pertanyaan.length}
         </p>
-        <p className={`rounded-full border border-line px-3 py-1 text-sm ${sisa <= 10 ? "bg-red-100" : "bg-green"}`}>
+        <p className={`rounded-full border border-line px-3 py-1 text-sm ${sisa <= 10 ? "bg-red-500/20 text-red-100" : "bg-green text-ink"}`}>
           Sisa waktu: {sisa} detik
         </p>
       </div>
@@ -144,8 +144,8 @@ function KuisKilat({ soal, kunci }) {
           const kunciJawaban = kini.jawaban === i;
           let kelas = "border-line bg-raised hover:bg-surface";
           if (pilihan !== null) {
-            if (kunciJawaban) kelas = "border-line bg-green";
-            else if (dipilih) kelas = "border-red-600 bg-red-50";
+            if (kunciJawaban) kelas = "border-line bg-green text-ink";
+            else if (dipilih) kelas = "border-red-500 bg-red-500/20";
             else kelas = "border-line/20 bg-raised opacity-60";
           }
           return (
@@ -255,9 +255,9 @@ function CocokkanKonsep({ poin, kunci }) {
                   onClick={() => pilihIstilah(item.id)}
                   className={`w-full rounded-2xl border-2 p-4 text-left transition-colors ${
                     beres
-                      ? "border-line bg-green opacity-70"
+                      ? "border-line bg-green text-ink opacity-70"
                       : aktif
-                        ? "border-line bg-sky-100"
+                        ? "border-cyan bg-cyan/15"
                         : "border-line bg-raised hover:bg-surface"
                   }`}
                 >
@@ -283,9 +283,9 @@ function CocokkanKonsep({ poin, kunci }) {
                   onClick={() => pilihDefinisi(item.id)}
                   className={`w-full rounded-2xl border-2 p-4 text-left transition-colors ${
                     beres
-                      ? "border-line bg-green opacity-70"
+                      ? "border-line bg-green text-ink opacity-70"
                       : salah === item.id
-                        ? "border-red-600 bg-red-50"
+                        ? "border-red-500 bg-red-500/20"
                         : "border-line bg-raised hover:bg-surface"
                   }`}
                 >
@@ -299,7 +299,7 @@ function CocokkanKonsep({ poin, kunci }) {
       </div>
 
       {selesai && (
-        <div role="status" className="mt-6 rounded-2xl border-2 border-line bg-green p-5">
+        <div role="status" className="mt-6 rounded-2xl border-2 border-line bg-green p-5 text-ink">
           <p className="text-lg font-medium">Semua pasangan cocok!</p>
           <p className="text-sm">Kamu sudah menguasai istilah kunci bab ini.</p>
           <button className="btn-secondary mt-4" onClick={ulang}>
