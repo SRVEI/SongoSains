@@ -35,10 +35,11 @@ jobs:
         working-directory: frontend
         env:
           BASE_PATH: /SongoSains/
-          # URL backend Laravel. Atur di Settings > Secrets and variables >
-          # Actions > Variables bila backend tidak di Render; bila kosong,
-          # build memakai URL Render bawaan render.yaml (songosains-api).
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://songosains-api.onrender.com' }}
+          # URL publik backend Laravel (server PHP + MySQL). Atur di
+          # Settings > Secrets and variables > Actions > Variables.
+          # Kosong berarti frontend memakai path relatif /api (butuh backend
+          # di domain yang sama, mis. saat pengembangan lokal).
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
       # Agar URL seperti /SongoSains/katalog/smp tetap terbuka saat di-refresh.
       - run: cp frontend/dist/index.html frontend/dist/404.html
       - uses: actions/upload-pages-artifact@v3
