@@ -145,11 +145,6 @@ export default function Navbar() {
                       </Link>
                       <div className="hidden sm:block" aria-hidden="true" />
 
-                      <div className="col-span-full px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-white/45">
-                        Katalog jenjang
-                      </div>
-                      <Link to="/katalog/smp" onClick={closeMenus} className={dropdownLinkClass}>SMP</Link>
-                      <Link to="/katalog/sma" onClick={closeMenus} className={dropdownLinkClass}>SMA</Link>
 
                       <div className="col-span-full px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-white/45">
                         Olimpiade sains nasional
@@ -159,9 +154,11 @@ export default function Navbar() {
 
                       <div className="col-span-full my-1 border-t border-line" />
                       <Link to="/#fitur" onClick={closeMenus} className={dropdownLinkClass}>Fitur SongoSains</Link>
-                      <Link to="/tentang" onClick={closeMenus} className={dropdownLinkClass}>Tentang Kami</Link>
                     </div>
                   )}
+                  <NavLink to="/tentang" onClick={closeMenus} className={navLinkClass}>
+                    Tentang Kami
+                  </NavLink>
                 </div>
               </div>
 
