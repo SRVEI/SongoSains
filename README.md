@@ -175,9 +175,19 @@ echo "VITE_API_BASE_URL=https://alamat-backend.example.com" > .env.local
 npm run dev
 ```
 
-Saat deploy lewat GitHub Actions, tambahkan repository variable `VITE_API_BASE_URL` di **Settings → Secrets and variables → Actions → Variables**; workflow `pages.yml` meneruskannya ke proses build. Backend Laravel perlu di-deploy terpisah (mis. Render memakai `render.yaml`) dan `config/cors.php` sudah mengizinkan semua origin (`allowed_origins => ['*']`).
+Saat deploy lewat GitHub Actions, workflow `pages.yml` meneruskan repository variable `VITE_API_BASE_URL` (**Settings → Secrets and variables → Actions → Variables**) ke proses build. Bila variabel itu kosong, build memakai URL Render bawaan `https://songosains-api.onrender.com` dari `render.yaml`. Isi variabel hanya bila backend dipindah ke alamat lain. `config/cors.php` sudah mengizinkan semua origin (`allowed_origins => ['*']`).
 
-Tanpa `VITE_API_BASE_URL`, halaman akun menampilkan pesan bahwa layanan akun belum tersambung, bukan pesan `Permintaan Gagal (405)` yang membingungkan.
+### Deploy backend ke Render
+
+GitHub Pages tidak bisa menjalankan PHP, jadi backend Laravel perlu satu layanan web terpisah. Repo ini sudah menyediakan Blueprint-nya di `render.yaml`:
+
+1. Buka https://dashboard.render.com/blueprint lalu pilih **New Blueprint Instance** dan hubungkan repo `SRVEI/SongoSains`.
+2. Render membaca `render.yaml`: layanan `songosains-api` (Docker, free plan) dari `backend/Dockerfile`. Isi `ADMIN_ACCOUNT_PASSWORD` saat diminta — nilai inilah kata sandi dua akun administrator (`AdminAccountSeeder`); jangan tulis nilainya di repo.
+3. Klik **Apply**. Container menjalankan `backend/docker-entrypoint.sh`: migrasi SQLite lalu seeding katalog, OSN, dan akun administrator (semua idempoten), kemudian `php artisan serve`.
+4. Periksa https://songosains-api.onrender.com/up — harus menjawab 200. Deploy pertama bisa lambat karena free plan *spin down* saat idle; tunggu ±1 menit lalu coba login lagi.
+5. Setelah backend hidup ± merge perubahan frontend, login di https://srvei.github.io/SongoSains/masuk langsung menembak backend tersebut. Cukup jalankan ulang workflow Pages bila URL backend berubah.
+
+Tanpa backend yang hidup, halaman akun menampilkan pesan bahwa layanan akun belum tersambung, bukan pesan error generik yang membingungkan.
 
 ## Kredit dan lisensi
 

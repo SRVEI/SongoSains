@@ -21,5 +21,9 @@ services:
         value: sqlite
       - key: LOG_CHANNEL
         value: stderr
+      # Kata sandi dua akun administrator (AdminAccountSeeder). Diisi saat
+      # Blueprint diterapkan, tidak disimpan di repositori.
+      - key: ADMIN_ACCOUNT_PASSWORD
+        sync: false
       # Data persisten (SQLite). Free plan perlu disk, gunakan default
       # filesystem container untuk skala kecil / demo.
