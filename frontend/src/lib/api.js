@@ -61,6 +61,8 @@ export function fetchCatalog() {
   return catalogRequest;
 }
 
+let cache = null;
+
 export function useCatalog() {
   const [catalog, setCatalog] = useState(cache);
 
