@@ -1,9 +1,7 @@
 name: Auto-merge PR kymoura09
 
-# pull_request_target: PR dari fork tetap mendapat token tulis.
-# Jangan tambahkan checkout atau menjalankan kode dari PR di workflow ini.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
@@ -15,8 +13,7 @@ jobs:
   auto-merge:
     if: >
       github.event.pull_request.draft == false &&
-      (github.event.pull_request.head.repo.full_name == github.repository ||
-      github.event.pull_request.head.repo.owner.login == 'kymoura09') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.base.ref == 'main' &&
       github.event.pull_request.user.login == 'kymoura09'
     runs-on: ubuntu-latest
