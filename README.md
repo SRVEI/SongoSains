@@ -203,6 +203,19 @@ Endpoint API:
 
 Setup backend membutuhkan PHP 8.2+, Composer, Node.js, dan MySQL/MariaDB atau SQLite. Script setup mengaktifkan routing API, mengekspor silabus OSN, menjalankan migrasi, serta mengisi data katalog dan OSN.
 
+### Akun administrator
+
+Isi `ADMIN_ACCOUNT_PASSWORD` di `backend/.env` (jangan di-commit), lalu jalankan seeder:
+
+    cd backend && php artisan db:seed --class=AdminAccountSeeder --force
+
+Seeder membuat atau menyegarkan dua akun administrator berikut dengan kata sandi yang sama:
+
+- `bagas.saujana@gmail.com`
+- `kymoura09@gmail.com`
+
+Keduanya mendapat `role = admin`, `role_status = active`, dan `aktif = true` sehingga dapat mengakses pengelolaan permintaan peran.
+
 Menjalankan test backend:
 
     cd backend && php artisan test
