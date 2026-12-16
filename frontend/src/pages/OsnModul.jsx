@@ -22,6 +22,84 @@ const TABS = [
   { id: "game", label: "Mini Games" },
 ];
 
+function KonsepIntiCard({ poin, nomor, terbuka, onToggle, idPanel }) {
+  const adaDetail = Boolean(poin.detail?.trim() || poin.contohSoal?.soal?.trim());
+
+  return (
+    <li className="rounded-2xl border border-line bg-raised p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-green text-sm font-medium text-ink">
+          {nomor}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg font-medium">{poin.istilah}</h3>
+          <p className="mt-1 text-sm leading-6">{poin.isi}</p>
+
+          {adaDetail && (
+            <>
+              <button
+                type="button"
+                aria-expanded={terbuka}
+                aria-controls={idPanel}
+                onClick={onToggle}
+                className="mt-3 inline-flex items-center gap-2 rounded-full border border-cyan/50 bg-cyan/10 px-3 py-1.5 text-sm text-cyan transition-colors hover:bg-cyan/20"
+              >
+                {terbuka ? "Tutup penjelasan" : "Buka penjelasan lengkap"}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className={`h-4 w-4 transition-transform ${terbuka ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              {terbuka && (
+                <div id={idPanel} className="mt-4 space-y-4 border-t border-line pt-4">
+                  {poin.detail?.trim() && (
+                    <div>
+                      <h4 className="text-sm font-medium uppercase tracking-wide text-green">
+                        Penjelasan lengkap
+                      </h4>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-7 text-white/85">
+                        {poin.detail}
+                      </p>
+                    </div>
+                  )}
+
+                  {poin.contohSoal?.soal?.trim() && (
+                    <div className="rounded-xl border border-line bg-surface p-4">
+                      <p className="text-xs font-medium uppercase tracking-wide text-pink">
+                        Contoh soal
+                      </p>
+                      <p className="mt-1.5 text-sm leading-7">{poin.contohSoal.soal}</p>
+                      {poin.contohSoal.jawaban?.trim() && (
+                        <p className="mt-3 text-sm leading-6">
+                          <span className="font-medium text-green">Jawaban: </span>
+                          {poin.contohSoal.jawaban}
+                        </p>
+                      )}
+                      {poin.contohSoal.pembahasan?.trim() && (
+                        <p className="mt-2 whitespace-pre-line text-sm leading-7 text-white/80">
+                          <span className="font-medium text-cyan">Pembahasan: </span>
+                          {poin.contohSoal.pembahasan}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export default function OsnModul() {
   const { jenjang, bidang, modul: slug } = useParams();
   const dataJenjang = getOsn(jenjang);
@@ -32,13 +110,15 @@ export default function OsnModul() {
   const [tab, setTab] = useState("materi");
   const [suaraVideo, setSuaraVideo] = useState(true);
   const [subtitelVideo, setSubtitelVideo] = useState(true);
+  const [konsepTerbuka, setKonsepTerbuka] = useState({});
 
   usePageTitle(modul ? `${modul.judul} — OSN ${dataJenjang?.nama}` : null);
 
   // Kembali ke tab materi saat pindah bab.
   useEffect(() => {
     setTab("materi");
-  }, [slug]);
+    setKonsepTerbuka({});
+  }, [slug, jenjang, bidang]);
 
   if (!dataJenjang || !meta || !silabus || !modul) return <NotFound />;
 
@@ -115,22 +195,28 @@ export default function OsnModul() {
             <div>
               <h2 className="text-2xl font-medium">Konsep inti</h2>
               <p className="mt-1 text-sm">
-                Pelajari istilah dan penjelasannya. Konsep ini juga dipakai pada mini games.
+                Pelajari istilah dan penjelasannya. Buka tiap konsep untuk membaca uraian lengkap
+                beserta contoh soal dan pembahasannya; konsep ini juga dipakai pada mini games.
               </p>
               <ol className="mt-5 grid gap-4 md:grid-cols-2">
-                {(modul.poin ?? []).map((poin, i) => (
-                  <li key={poin.istilah} className="rounded-2xl border border-line bg-raised p-5">
-                    <div className="flex items-start gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-green text-sm font-medium">
-                        {i + 1}
-                      </span>
-                      <div>
-                        <h3 className="text-lg font-medium">{poin.istilah}</h3>
-                        <p className="mt-1 text-sm">{poin.isi}</p>
-                      </div>
-                    </div>
-                  </li>
-                ))}
+                {(modul.poin ?? []).map((poin, i) => {
+                  const idPanel = `konsep-${slug}-${i}`;
+                  return (
+                    <KonsepIntiCard
+                      key={poin.istilah}
+                      poin={poin}
+                      nomor={i + 1}
+                      idPanel={idPanel}
+                      terbuka={Boolean(konsepTerbuka[i])}
+                      onToggle={() =>
+                        setKonsepTerbuka((sebelumnya) => ({
+                          ...sebelumnya,
+                          [i]: !sebelumnya[i],
+                        }))
+                      }
+                    />
+                  );
+                })}
               </ol>
             </div>
 

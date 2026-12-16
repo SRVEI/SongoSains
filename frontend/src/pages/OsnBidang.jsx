@@ -37,7 +37,13 @@ export default function OsnBidang() {
       [
         modul.judul,
         modul.ringkas,
-        ...(modul.poin ?? []).flatMap((p) => [p.istilah, p.isi]),
+        ...(modul.poin ?? []).flatMap((p) => [
+          p.istilah,
+          p.isi,
+          p.detail,
+          p.contohSoal?.soal,
+          p.contohSoal?.pembahasan,
+        ]),
         ...(modul.rumus ?? []).flatMap((r) => [r.nama, r.rumus, r.ket]),
       ].join(" "),
       query

@@ -5,39 +5,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { silabusSmp } from "../src/data/osn-smp.js";
-import { silabusSmaIpa } from "../src/data/osn-sma-ipa.js";
-import { silabusSmaIps } from "../src/data/osn-sma-ips.js";
-import { silabusSmaAstronomi } from "../src/data/osn-sma-astronomi.js";
-import { silabusSmaBiologi } from "../src/data/osn-sma-biologi.js";
-import { presetOsn } from "../src/data/osn-preset.js";
-import { narasiOsn } from "../src/data/osn-narasi.js";
+import { osnSilabus } from "../src/data/osn-silabus.js";
 
 const sini = dirname(fileURLToPath(import.meta.url));
 const target = resolve(sini, "../../backend/database/seeders/osn-content.json");
 
-const isi = {
-  // Preset AR/3D unik per bab diterapkan juga ke backend agar API
-  // menyajikan visual yang sama dengan data lokal.
-  smp: terapkanPreset(silabusSmp, "smp"),
-  sma: terapkanPreset(
-    { ...silabusSmaIpa, ...silabusSmaIps, ...silabusSmaBiologi, ...silabusSmaAstronomi },
-    "sma"
-  ),
-};
-
-function terapkanPreset(bidangs, jenjang) {
-  return Object.fromEntries(
-    Object.entries(bidangs).map(([bidang, daftar]) => [
-      bidang,
-      daftar.map((modul) => ({
-        ...modul,
-        ...(narasiOsn[jenjang]?.[bidang]?.[modul.slug] ?? {}),
-        ar: modul.model3d ? modul.ar : (presetOsn[jenjang]?.[bidang]?.[modul.slug] ?? modul.ar),
-      })),
-    ])
-  );
-}
+// osnSilabus sudah menggabungkan silabus mentah, narasi, preset AR/3D unik,
+// serta penjelasan lengkap dan contoh soal pada setiap konsep inti.
+const isi = osnSilabus;
 
 mkdirSync(dirname(target), { recursive: true });
 writeFileSync(target, JSON.stringify(isi, null, 2));
