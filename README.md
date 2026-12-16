@@ -13,11 +13,11 @@ Web belajar sains SMP/SMA dengan video animasi, model 3D interaktif, kuis, dan p
 Fitur yang sudah ada:
 
 - Katalog berjenjang dengan pencarian materi.
-- Katalog OSN SMP (Matematika, IPA, IPS) dan OSN SMA (9 bidang). Setiap bidang berisi bab silabus lengkap, konsep inti, rumus, animasi konsep, rekomendasi video animasi, visual AR/3D, tryout dengan pembahasan, dan tiga mini games (Kuis Kilat, Cocokkan Konsep, Kartu Konsep). Konten tersaji dari data lokal di `src/data/osn-*.js` dan juga dari API `/api/osn`.
+- Katalog OSN SMP (Matematika, IPA, IPS) dan OSN SMA (9 bidang). Setiap bidang berisi bab silabus lengkap, konsep inti yang bisa dibuka menjadi penjelasan rinci beserta contoh soal dan pembahasan, rumus, animasi konsep, rekomendasi video animasi, visual AR/3D, tryout dengan pembahasan, dan tiga mini games (Kuis Kilat, Cocokkan Konsep, Kartu Konsep). Konten tersaji dari data lokal di `src/data/osn-*.js` dan juga dari API `/api/osn`.
 
 ## Memperbarui konten OSN di backend
 
-Konten OSN di `frontend/src/data/osn-*.js` adalah sumber kebenaran, termasuk silabus Biologi dan Astronomi SMA. Setelah mengubah konten, ekspor ke backend lalu seed ulang:
+Konten OSN di `frontend/src/data/osn-*.js` adalah sumber kebenaran, termasuk silabus Biologi dan Astronomi SMA. Penjelasan lengkap dan contoh soal tiap konsep inti berada di `frontend/src/data/osn-detail/` dan digabungkan otomatis saat modul dimuat. Setelah mengubah konten, ekspor ke backend lalu seed ulang:
 
     cd frontend && node scripts/export-osn.mjs
     cd ../backend && php artisan db:seed --class=OsnSeeder --force

@@ -6,6 +6,7 @@ import { silabusSmaAstronomi } from "./osn-sma-astronomi.js";
 import { silabusSmaBiologi } from "./osn-sma-biologi.js";
 import { narasiOsn } from "./osn-narasi.js";
 import { presetUntuk } from "./osn-preset.js";
+import { detailOsn } from "./osn-detail/index.js";
 
 // Narasi, subtitle, dialog "Kok Bisa", dan hotspot AR/3D per modul.
 // Modul tanpa isi tambahan tetap mendapat penjelasan hotspot default
@@ -14,11 +15,27 @@ import { presetUntuk } from "./osn-preset.js";
 // AR/3D dengan visual unik per bab (osn-preset.js) agar tidak semua modul
 // memakai grafik/peta generik yang sama. Modul dengan model .glb tetap
 // memakai modelnya, preset hanya mengganti visual prosedural.
+// Sisipkan penjelasan lengkap + contoh soal ke setiap konsep inti berdasarkan
+// istilahnya, agar kartu konsep bisa dibuka menjadi uraian yang detail.
+function lengkapiPoin(jenjang, bidang, modul) {
+  const detailModul = detailOsn[jenjang]?.[bidang]?.[modul.slug];
+  if (!detailModul || !Array.isArray(modul.poin)) return modul;
+
+  return {
+    ...modul,
+    poin: modul.poin.map((poin) => {
+      const detail = detailModul[poin.istilah];
+      return detail ? { ...poin, ...detail } : poin;
+    }),
+  };
+}
+
 function lengkapiModul(silabus, jenjang, bidang) {
   return silabus.map((modul) => {
     const ekstra = narasiOsn[jenjang]?.[bidang]?.[modul.slug] ?? {};
     const preset = presetUntuk(jenjang, bidang, modul.slug);
-    return { ...modul, ...ekstra, ...(preset && !modul.model3d ? { ar: preset } : {}) };
+    const lengkap = lengkapiPoin(jenjang, bidang, modul);
+    return { ...lengkap, ...ekstra, ...(preset && !modul.model3d ? { ar: preset } : {}) };
   });
 }
 
@@ -52,6 +69,21 @@ function gabungkanModul(modul, lokal) {
       hasil[bidang] = lokal[bidang];
     }
   });
+
+  // Server lama mungkin belum menyimpan detail konsep; lengkapi dari data lokal
+  // agar tombol "Buka penjelasan lengkap" tetap berisi uraian dan contoh soal.
+  if (Array.isArray(hasil.poin) && Array.isArray(lokal?.poin)) {
+    const petaLokal = new Map(lokal.poin.map((poin) => [poin.istilah, poin]));
+    hasil.poin = hasil.poin.map((poin) => {
+      const lokalPoin = petaLokal.get(poin.istilah);
+      if (!lokalPoin) return poin;
+      return {
+        ...poin,
+        detail: poin.detail || lokalPoin.detail,
+        contohSoal: poin.contohSoal || lokalPoin.contohSoal,
+      };
+    });
+  }
 
   return hasil;
 }

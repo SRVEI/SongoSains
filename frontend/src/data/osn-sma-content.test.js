@@ -36,6 +36,25 @@ test("setiap modul OSN di semua bidang memenuhi kelengkapan materi minimum", () 
         assert.ok(modul.video?.trim(), `${label} memerlukan rekomendasi video`);
         assert.ok(modul.ar, `${label} memerlukan preset AR/3D`);
 
+        for (const poin of modul.poin) {
+          assert.ok(
+            poin.detail?.trim() && poin.detail.trim().length >= 350,
+            `${label}/${poin.istilah} memerlukan penjelasan lengkap minimal 350 karakter`
+          );
+          assert.ok(
+            poin.contohSoal?.soal?.trim(),
+            `${label}/${poin.istilah} memerlukan contoh soal`
+          );
+          assert.ok(
+            poin.contohSoal?.jawaban?.trim(),
+            `${label}/${poin.istilah} memerlukan jawaban contoh soal`
+          );
+          assert.ok(
+            poin.contohSoal?.pembahasan?.trim(),
+            `${label}/${poin.istilah} memerlukan pembahasan contoh soal`
+          );
+        }
+
         for (const soal of modul.tryout) {
           assert.ok(Number.isInteger(soal.jawaban), `${label} memiliki indeks jawaban`);
           assert.ok(soal.jawaban >= 0 && soal.jawaban < soal.pilihan.length);
