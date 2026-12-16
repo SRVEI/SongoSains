@@ -4,219 +4,217 @@ import { useAuth } from "../lib/auth.jsx";
 import { labelStatusPeran, perluAjukanPeran } from "../lib/peran.js";
 import Logo from "./Logo.jsx";
 
-const linkClass = "block py-2 hover:underline underline-offset-4";
+const navLinkClass = ({ isActive }) =>
+  `rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+    isActive ? "bg-raised text-green" : "text-white/80 hover:bg-raised hover:text-white"
+  }`;
+
+const dropdownLinkClass =
+  "block rounded-xl px-4 py-2.5 text-sm text-white/85 transition-colors hover:bg-green hover:text-ink";
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
-  const [katalogOpen, setKatalogOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const [profilOpen, setProfilOpen] = useState(false);
   const navRef = useRef(null);
   const { pathname, hash } = useLocation();
-  const { user, keluar } = useAuth();
+  const { user, memuat, keluar } = useAuth();
 
-  const close = () => {
-    setOpen(false);
-    setKatalogOpen(false);
+  const closeMenus = () => {
+    setMobileOpen(false);
+    setExploreOpen(false);
     setProfilOpen(false);
   };
 
   async function handleKeluar() {
     await keluar();
-    close();
+    closeMenus();
   }
 
-  // Tutup menu setelah pindah halaman atau pindah anchor.
   useEffect(() => {
-    close();
+    closeMenus();
   }, [pathname, hash]);
 
-  // Tutup menu mobile/dropdown saat klik di luar atau tekan Escape.
   useEffect(() => {
-    if (!open && !katalogOpen && !profilOpen) return;
+    if (!mobileOpen && !exploreOpen && !profilOpen) return undefined;
 
-    const onPointerDown = (event) => {
-      if (navRef.current && !navRef.current.contains(event.target)) close();
+    const handlePointerDown = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) closeMenus();
     };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") close();
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") closeMenus();
     };
 
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, katalogOpen, profilOpen]);
+  }, [mobileOpen, exploreOpen, profilOpen]);
 
   return (
-    <nav ref={navRef} className="fixed top-0 left-0 z-50 w-full bg-ink border-b border-line">
-      <div className="container-page flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center py-4">
-        <div className="flex items-center justify-between lg:justify-self-start">
-          <Link to="/" onClick={close} aria-label="SongoSains">
-            <Logo />
-          </Link>
-          <button
-            className="lg:hidden w-8 h-8"
-            aria-label="Menu"
-            aria-expanded={open}
-            aria-controls="menu-utama"
-            onClick={() => setOpen(!open)}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-8 h-8">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d={open ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}
-              />
-            </svg>
-          </button>
-        </div>
+    <nav
+      ref={navRef}
+      aria-label="Navigasi utama"
+      className="fixed left-0 top-0 z-50 w-full border-b border-line bg-ink/95 shadow-lg shadow-black/10 backdrop-blur-xl"
+    >
+      <div className="container-page relative flex min-h-[76px] items-center justify-between gap-4 py-3">
+        <Link to="/" onClick={closeMenus} aria-label="SongoSains - Beranda" className="shrink-0">
+          <Logo />
+        </Link>
 
-        <ul id="menu-utama" className={`${open ? "flex" : "hidden"} lg:flex flex-col lg:flex-row lg:items-center lg:justify-center gap-1 lg:gap-6 xl:gap-8 mt-4 lg:mt-0 text-base xl:text-lg`}>
-          <li>
-            <NavLink to="/" end onClick={close} className={linkClass}>Beranda</NavLink>
-          </li>
-          <li className="relative">
+        {!user ? (
+          <div className="flex items-center gap-2 sm:gap-3">
+            {memuat ? (
+              <span className="text-sm text-white/55" role="status">Memuat akun...</span>
+            ) : (
+              <>
+                <Link
+                  to="/masuk"
+                  className="rounded-xl px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-raised hover:text-white"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  to="/daftar"
+                  className="rounded-xl bg-green px-4 py-2 text-sm font-semibold text-ink transition-colors hover:brightness-110"
+                >
+                  Daftar
+                </Link>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
             <button
               type="button"
-              className={`${linkClass} flex items-center gap-1`}
-              aria-expanded={katalogOpen}
-              aria-controls="menu-jenjang"
-              onClick={() => setKatalogOpen(!katalogOpen)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-white transition-colors hover:bg-raised lg:hidden"
+              aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="menu-aplikasi"
+              onClick={() => setMobileOpen((value) => !value)}
             >
-              Jenjang
-              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M6 9l6 6 6-6" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d={mobileOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"}
+                />
               </svg>
             </button>
-            {katalogOpen && (
-              <ul id="menu-jenjang" className="text-center lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:text-center lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#ff4bd8]">
-                <li><Link to="/katalog/smp" onClick={close} className={linkClass}>SMP</Link></li>
-                <li>
-                  <Link to="/osn/smp" onClick={close} className={`${linkClass} text-base opacity-80`}>
-                    OSN SMP
-                  </Link>
-                </li>
-                <li><Link to="/katalog/sma" onClick={close} className={linkClass}>SMA</Link></li>
-                <li>
-                  <Link to="/osn/sma" onClick={close} className={`${linkClass} text-base opacity-80`}>
-                    OSN SMA
-                  </Link>
-                </li>
-              </ul>
-            )}
-          </li>
-          <li>
-            <Link to="/#fitur" onClick={close} className={linkClass}>Fitur</Link>
-          </li>
-          <li>
-            <NavLink to="/cari" onClick={close} className={linkClass}>Cari</NavLink>
-          </li>
-          <li>
-            <NavLink to="/tentang" onClick={close} className={linkClass}>Tentang Kami</NavLink>
-          </li>
 
-          <li className="lg:hidden border-t border-line/20 mt-2 pt-4">
-            {user ? (
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="flex flex-wrap items-center gap-2">
-                  Hai, <span className="font-medium">{user.name}</span>
-                  <span className="rounded-full border border-cyan/50 bg-cyan/10 px-2 py-0.5 text-xs text-cyan">
-                    {labelStatusPeran(user)}
-                  </span>
-                </span>
-                <span className="flex items-center gap-4">
-                  <Link to="/profil" onClick={close} className="underline underline-offset-4">
-                    Profil
-                  </Link>
-                  {user.role === "admin" && (
-                    <Link to="/profil#admin-peran" onClick={close} className="underline underline-offset-4">
-                      Kelola peran
-                    </Link>
-                  )}
-                  {perluAjukanPeran(user) && (
-                    <Link to="/minta-peran" onClick={close} className="underline underline-offset-4">
-                      Ajukan peran
-                    </Link>
-                  )}
-                  <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
-                    Keluar
+            <div
+              id="menu-aplikasi"
+              className={`${mobileOpen ? "flex" : "hidden"} absolute left-0 right-0 top-full max-h-[calc(100vh-76px)] flex-col gap-4 overflow-y-auto border-b border-line bg-ink px-5 py-5 shadow-xl shadow-black/20 lg:static lg:flex lg:max-h-none lg:flex-1 lg:flex-row lg:items-center lg:justify-between lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+            >
+              <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
+                <NavLink to="/" end onClick={closeMenus} className={navLinkClass}>
+                  Beranda
+                </NavLink>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors lg:w-auto ${
+                      exploreOpen ? "bg-raised text-green" : "text-white/80 hover:bg-raised hover:text-white"
+                    }`}
+                    aria-expanded={exploreOpen}
+                    aria-controls="menu-jelajahi"
+                    onClick={() => setExploreOpen((value) => !value)}
+                  >
+                    Jelajahi
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 transition-transform ${exploreOpen ? "rotate-180" : ""}`} aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                   </button>
-                </span>
-              </div>
-            ) : (
-              <Link to="/masuk" onClick={close} className="underline underline-offset-4">
-                Masuk
-              </Link>
-            )}
-            <Link to="/katalog/smp" onClick={close} className="btn-primary w-full mt-4">
-              Mulai Belajar
-            </Link>
-          </li>
-        </ul>
 
-        <div className="hidden xl:flex lg:justify-self-end items-center gap-5">
-          {user ? (
-            <div className="relative">
-              <button
-                type="button"
-                className="flex items-center gap-2"
-                aria-expanded={profilOpen}
-                aria-controls="menu-profil"
-                aria-haspopup="menu"
-                onClick={() => setProfilOpen(!profilOpen)}
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green font-semibold text-ink" aria-hidden="true">
-                  {(user.name ?? "?").trim().charAt(0).toUpperCase() || "?"}
-                </span>
-                <span className="max-w-32 truncate font-medium">{user.name}</span>
-                <span className="rounded-full border border-cyan/50 bg-cyan/10 px-2 py-0.5 text-xs text-cyan">
-                  {labelStatusPeran(user)}
-                </span>
-                <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${profilOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-              {profilOpen && (
-                <ul id="menu-profil" role="menu" className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-line bg-raised p-3 shadow-[0_5px_0_0_#ff4bd8]">
-                  <li>
-                    <Link to="/profil" role="menuitem" onClick={close} className={linkClass}>
+                  {exploreOpen && (
+                    <div
+                      id="menu-jelajahi"
+                      className="mt-2 grid gap-1 rounded-2xl border border-line bg-raised p-2 shadow-xl shadow-black/20 sm:grid-cols-2 lg:absolute lg:left-0 lg:top-full lg:z-50 lg:mt-3 lg:w-[340px]"
+                    >
+                      <Link to="/cari" onClick={closeMenus} className={dropdownLinkClass}>
+                        <span className="flex items-center gap-3">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m16 16 4 4" strokeLinecap="round" />
+                          </svg>
+                          Cari materi
+                        </span>
+                      </Link>
+                      <div className="hidden sm:block" aria-hidden="true" />
+
+                      <div className="col-span-full px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-white/45">
+                        Katalog jenjang
+                      </div>
+                      <Link to="/katalog/smp" onClick={closeMenus} className={dropdownLinkClass}>SMP</Link>
+                      <Link to="/katalog/sma" onClick={closeMenus} className={dropdownLinkClass}>SMA</Link>
+
+                      <div className="col-span-full px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-white/45">
+                        Olimpiade sains nasional
+                      </div>
+                      <Link to="/osn/smp" onClick={closeMenus} className={dropdownLinkClass}>OSN SMP</Link>
+                      <Link to="/osn/sma" onClick={closeMenus} className={dropdownLinkClass}>OSN SMA</Link>
+
+                      <div className="col-span-full my-1 border-t border-line" />
+                      <Link to="/#fitur" onClick={closeMenus} className={dropdownLinkClass}>Fitur SongoSains</Link>
+                      <Link to="/tentang" onClick={closeMenus} className={dropdownLinkClass}>Tentang Kami</Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="relative flex flex-col gap-3 border-t border-line pt-4 lg:flex-row lg:items-center lg:gap-4 lg:border-0 lg:pt-0">
+                <button
+                  type="button"
+                  className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-raised"
+                  aria-expanded={profilOpen}
+                  aria-controls="menu-profil"
+                  aria-haspopup="menu"
+                  onClick={() => setProfilOpen((value) => !value)}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green font-semibold text-ink" aria-hidden="true">
+                    {(user.name ?? "?").trim().charAt(0).toUpperCase() || "?"}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block max-w-40 truncate text-sm font-medium text-white">{user.name}</span>
+                    <span className="block text-xs text-cyan">{labelStatusPeran(user)}</span>
+                  </span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 text-white/70 transition-transform ${profilOpen ? "rotate-180" : ""}`} aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+
+                {profilOpen && (
+                  <div
+                    id="menu-profil"
+                    role="menu"
+                    className="grid gap-1 rounded-2xl border border-line bg-raised p-2 shadow-xl shadow-black/20 lg:absolute lg:right-0 lg:top-full lg:z-50 lg:mt-2 lg:w-60"
+                  >
+                    <Link to="/profil" role="menuitem" onClick={closeMenus} className={dropdownLinkClass}>
                       Profil Saya
                     </Link>
-                  </li>
-                  {perluAjukanPeran(user) && (
-                    <li>
-                      <Link to="/minta-peran" role="menuitem" onClick={close} className={linkClass}>
+                    {perluAjukanPeran(user) && (
+                      <Link to="/minta-peran" role="menuitem" onClick={closeMenus} className={dropdownLinkClass}>
                         Ajukan Peran
                       </Link>
-                    </li>
-                  )}
-                  {user.role === "admin" && (
-                    <li>
-                      <Link to="/profil#admin-peran" role="menuitem" onClick={close} className={linkClass}>
+                    )}
+                    {user.role === "admin" && (
+                      <Link to="/profil#admin-peran" role="menuitem" onClick={closeMenus} className={dropdownLinkClass}>
                         Kelola Permintaan Peran
                       </Link>
-                    </li>
-                  )}
-                  <li className="mt-2 border-t border-line/40 pt-2">
-                    <button type="button" role="menuitem" onClick={handleKeluar} className={linkClass}>
+                    )}
+                    <div className="my-1 border-t border-line" />
+                    <button type="button" role="menuitem" onClick={handleKeluar} className={`w-full text-left ${dropdownLinkClass}`}>
                       Keluar
                     </button>
-                  </li>
-                </ul>
-              )}
+                  </div>
+                )}
+              </div>
             </div>
-          ) : (
-            <Link to="/masuk" className="underline underline-offset-4">
-              Masuk
-            </Link>
-          )}
-          <Link to="/katalog/smp" onClick={close} className="btn-secondary px-5 py-2 text-base">
-            Mulai Belajar
-          </Link>
-        </div>
+          </>
+        )}
       </div>
     </nav>
   );
