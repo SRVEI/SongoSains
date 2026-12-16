@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../lib/auth.jsx";
+import { labelPeran } from "../lib/peran.js";
 import Logo from "./Logo.jsx";
 
 const linkClass = "block py-2 hover:underline underline-offset-4";
@@ -118,7 +119,12 @@ export default function Navbar() {
           <li className="lg:hidden border-t border-line/20 mt-2 pt-4">
             {user ? (
               <div className="flex items-center justify-between gap-4">
-                <span>Hai, <span className="font-medium">{user.name}</span></span>
+                <span className="flex flex-wrap items-center gap-2">
+                  Hai, <span className="font-medium">{user.name}</span>
+                  <span className="rounded-full border border-cyan/50 bg-cyan/10 px-2 py-0.5 text-xs text-cyan">
+                    {labelPeran(user.role)}
+                  </span>
+                </span>
                 <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
                   Keluar
                 </button>
@@ -138,13 +144,21 @@ export default function Navbar() {
         <div className="hidden xl:flex items-center gap-5">
           {user ? (
             <>
-              <span>Hai, <span className="font-medium">{user.name}</span></span>
+              <span className="flex items-center gap-2">
+                Hai, <span className="font-medium">{user.name}</span>
+                <span className="rounded-full border border-cyan/50 bg-cyan/10 px-2 py-0.5 text-xs text-cyan">
+                  {labelPeran(user.role)}
+                </span>
+              </span>
               <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
                 Keluar
               </button>
             </>
           ) : (
-            <Link to="/masuk" className="underline underline-offset-4">Masuk</Link>
+            <>
+              <Link to="/masuk" className="underline underline-offset-4">Masuk</Link>
+              <Link to="/daftar" className="underline underline-offset-4">Daftar</Link>
+            </>
           )}
           <Link to="/katalog/smp" onClick={close} className="btn-secondary px-5 py-2 text-base">
             Mulai Belajar

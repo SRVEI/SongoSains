@@ -17,6 +17,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'role' => ['nullable', 'string', 'in:student,teacher'],
             'device_name' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -24,6 +25,7 @@ class AuthController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
+            'role' => $data['role'] ?? 'student',
         ]);
 
         $token = $user->createToken($data['device_name'] ?? 'web')->plainTextToken;
@@ -37,6 +39,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            'role' => ['nullable', 'string', 'in:student,teacher'],
             'device_name' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -51,6 +54,14 @@ class AuthController extends Controller
         if (! $user->aktif) {
             throw ValidationException::withMessages([
                 'email' => 'Akun ini dinonaktifkan. Hubungi pengelola situs.',
+            ]);
+        }
+
+        // Jika peran dipilih di formulir masuk, pastikan sesuai dengan akun.
+        if (isset($data['role']) && $data['role'] !== $user->role) {
+            $label = $user->role === 'teacher' ? 'Guru' : 'Siswa';
+            throw ValidationException::withMessages([
+                'role' => "Akun ini terdaftar sebagai {$label}. Pilih peran yang sesuai.",
             ]);
         }
 

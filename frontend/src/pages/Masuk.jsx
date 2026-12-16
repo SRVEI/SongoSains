@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import RoleSelector from "../components/RoleSelector.jsx";
 import { useAuth } from "../lib/auth.jsx";
+import { labelPeran, PERAN_DEFAULT } from "../lib/peran.js";
 import usePageTitle from "../lib/usePageTitle.js";
 
 const inputClass =
-  "w-full rounded-2xl border border-line bg-raised px-5 py-3 text-lg outline-none";
+  "w-full rounded-2xl border border-line bg-raised px-5 py-3 text-lg outline-none transition-colors focus:border-cyan";
+
+const errorClass =
+  "rounded-2xl border border-red-500/60 bg-red-500/10 px-4 py-3 text-red-200";
 
 export default function Masuk() {
   usePageTitle("Masuk");
@@ -13,6 +18,7 @@ export default function Masuk() {
   const location = useLocation();
   const dari = location.state?.dari ?? "/";
 
+  const [peran, setPeran] = useState(location.state?.peran ?? PERAN_DEFAULT);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -23,7 +29,7 @@ export default function Masuk() {
     setError("");
     setLoading(true);
     try {
-      await masuk(email.trim(), password);
+      await masuk(email.trim(), password, peran);
       navigate(dari, { replace: true });
     } catch (err) {
       setError(err.message);
@@ -39,62 +45,119 @@ export default function Masuk() {
   if (user) {
     return (
       <section className="container-page py-16 text-center">
-        <h1 className="text-3xl font-medium">Kamu sudah masuk</h1>
-        <p className="mt-3">Sesi aktif sebagai {user.name}.</p>
-        <Link to="/" className="btn-primary mt-8">Kembali ke beranda</Link>
+        <h1 className="greenhead inline-block text-3xl font-medium">Kamu sudah masuk</h1>
+        <p className="mt-4">
+          Sesi aktif sebagai <span className="font-medium">{user.name}</span>
+        </p>
+        <p className="mt-2">
+          <span className="inline-flex rounded-full border border-cyan/50 bg-cyan/10 px-3 py-0.5 text-sm text-cyan">
+            Akun {labelPeran(user.role)}
+          </span>
+        </p>
+        <Link to="/" className="btn-primary mt-8">
+          Kembali ke beranda
+        </Link>
       </section>
     );
   }
 
   return (
     <section className="container-page py-10">
-      <div className="max-w-lg mx-auto rounded-[45px] border border-line bg-surface p-8 sm:p-10 shadow-[0_5px_0_0_#38e8ff]">
-        <h1 className="greenhead inline-block text-3xl font-medium">Masuk</h1>
-        <p className="mt-4 mb-8">
-          Skor kuis dan tryout akan disinkronkan ke akunmu agar bisa diakses lintas perangkat.
-        </p>
-
-        <form onSubmit={onSubmit} className="space-y-5">
+      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_5px_0_0_#38e8ff] lg:grid-cols-[0.9fr_1.1fr]">
+        <aside className="hidden flex-col justify-between gap-8 border-r border-line bg-raised p-10 lg:flex">
           <div>
-            <label htmlFor="email" className="block mb-2 font-medium">Email</label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block mb-2 font-medium">Kata sandi</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-
-          {error && (
-            <p role="alert" className="rounded-2xl border border-red-600 bg-red-50 px-4 py-3">
-              {error}
+            <span className="inline-flex rounded-full border border-cyan/50 bg-cyan/10 px-3 py-1 text-sm text-cyan">
+              Akun SongoSains
+            </span>
+            <h2 className="mt-6 text-3xl font-medium leading-tight">
+              Satu pintu untuk <span className="text-green">siswa</span> dan{" "}
+              <span className="text-green">guru</span>.
+            </h2>
+            <p className="mt-4 leading-7 text-white/70">
+              Masuk sesuai peranmu agar pengalaman belajar dan skor tersimpan rapi di akun yang tepat.
             </p>
-          )}
+          </div>
+          <ul className="space-y-3 text-sm text-white/70">
+            <li className="flex items-start gap-2">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-green" />
+              Skor kuis dan tryout tersinkron lintas perangkat.
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" />
+              Profil terpisah untuk siswa dan guru.
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-pink" />
+              Materi OSN dan kurikulum tetap bisa diakses.
+            </li>
+          </ul>
+        </aside>
 
-          <button type="submit" className="btn-primary w-full disabled:opacity-60" disabled={loading}>
-            {loading ? "Memproses..." : "Masuk"}
-          </button>
-        </form>
+        <div className="p-7 sm:p-10">
+          <h1 className="greenhead inline-block text-3xl font-medium">Masuk</h1>
+          <p className="mt-4 mb-8 text-white/70">
+            Pilih peran, lalu masuk dengan email dan kata sandi akunmu.
+          </p>
 
-        <p className="mt-6">
-          Belum punya akun?{" "}
-          <Link to="/daftar" className="underline underline-offset-4">Daftar di sini</Link>
-        </p>
+          <form onSubmit={onSubmit} className="space-y-5">
+            <RoleSelector
+              value={peran}
+              onChange={setPeran}
+              disabled={loading}
+              label="Masuk sebagai"
+            />
+
+            <div>
+              <label htmlFor="email" className="mb-2 block font-medium">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="mb-2 block font-medium">
+                Kata sandi
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            {error && (
+              <p role="alert" className={errorClass}>
+                {error}
+              </p>
+            )}
+
+            <button type="submit" className="btn-primary w-full disabled:opacity-60" disabled={loading}>
+              {loading ? "Memproses..." : `Masuk sebagai ${labelPeran(peran)}`}
+            </button>
+          </form>
+
+          <p className="mt-6 text-white/70">
+            Belum punya akun?{" "}
+            <Link
+              to="/daftar"
+              state={{ peran }}
+              className="text-white underline underline-offset-4 hover:text-cyan"
+            >
+              Daftar di sini
+            </Link>
+          </p>
+        </div>
       </div>
     </section>
   );

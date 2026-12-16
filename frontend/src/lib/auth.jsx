@@ -77,10 +77,10 @@ export function AuthProvider({ children }) {
     };
   }, [user?.id]);
 
-  async function masuk(email, password) {
+  async function masuk(email, password, role = "student") {
     const data = await apiFetch("/api/login", {
       method: "POST",
-      body: { email, password },
+      body: { email, password, role, device_name: "web" },
       token: null,
     });
     setToken(data.token);
@@ -91,7 +91,7 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  async function daftar(nama, email, password, konfirmasi) {
+  async function daftar(nama, email, password, konfirmasi, role = "student") {
     const data = await apiFetch("/api/register", {
       method: "POST",
       body: {
@@ -99,6 +99,7 @@ export function AuthProvider({ children }) {
         email,
         password,
         password_confirmation: konfirmasi,
+        role,
         device_name: "web",
       },
       token: null,
