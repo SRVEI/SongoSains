@@ -1,5 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { apiFetch, getToken, setToken } from "./api.js";
+import {
+  adalahTokenLokal,
+  backendTidakTersedia,
+  cariPenggunaLokal,
+  daftarLokal,
+  masukLokal,
+  PREFIX_TOKEN_LOKAL,
+  tokenLokal,
+} from "./authLokal.js";
 import { setPemilikSkor, sinkronkanSkor } from "./scores.js";
 
 const AuthContext = createContext(null);
@@ -27,9 +36,24 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!getToken()) {
+    const token = getToken();
+    if (!token) {
       setPemilikSkor(null);
       return;
+    }
+    // Sesi mode lokal: profil dibaca dari penyimpanan perangkat, backend
+    // tidak dihubungi (bisa saja sedang mati).
+    if (adalahTokenLokal(token)) {
+      const pengguna = cariPenggunaLokal(token.slice(PREFIX_TOKEN_LOKAL.length));
+      if (pengguna) {
+        setPemilikSkor(pengguna.id);
+        setUser(pengguna);
+      } else {
+        setToken(null);
+        setPemilikSkor(null);
+      }
+      setMemuat(false);
+      return undefined;
     }
     let active = true;
     apiFetch("/api/me")
@@ -60,6 +84,9 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!user) return undefined;
+    // Skor sesi lokal disimpan di perangkat saja; tidak ada backend untuk
+    // disinkronkan, jadi lewati agar tidak memicu error sesi berakhir.
+    if (adalahTokenLokal(getToken())) return undefined;
     let active = true;
     sinkronkanSkor(user.id).catch((error) => {
       if (!active) return;
@@ -78,11 +105,26 @@ export function AuthProvider({ children }) {
   }, [user?.id]);
 
   async function masuk(email, password) {
-    const data = await apiFetch("/api/login", {
-      method: "POST",
-      body: { email, password, device_name: "web" },
-      token: null,
-    });
+    let data;
+    try {
+      data = await apiFetch("/api/login", {
+        method: "POST",
+        body: { email, password, device_name: "web" },
+        token: null,
+      });
+    } catch (error) {
+      // Backend tidak terjangkau (mis. tunnel mati): lanjutkan dengan akun
+      // lokal di perangkat ini. Kredensial salah dari backend tetap
+      // ditampilkan apa adanya, tidak jatuh ke mode lokal.
+      if (!backendTidakTersedia(error)) throw error;
+      const pengguna = await masukLokal(email, password);
+      setToken(tokenLokal(pengguna.id));
+      setPemilikSkor(pengguna.id);
+      setAuthError("");
+      setSyncError("");
+      setUser(pengguna);
+      return pengguna;
+    }
     setToken(data.token);
     setPemilikSkor(data.user.id);
     setAuthError("");
@@ -92,17 +134,29 @@ export function AuthProvider({ children }) {
   }
 
   async function daftar(nama, email, password, konfirmasi) {
-    const data = await apiFetch("/api/register", {
-      method: "POST",
-      body: {
-        name: nama,
-        email,
-        password,
-        password_confirmation: konfirmasi,
-        device_name: "web",
-      },
-      token: null,
-    });
+    let data;
+    try {
+      data = await apiFetch("/api/register", {
+        method: "POST",
+        body: {
+          name: nama,
+          email,
+          password,
+          password_confirmation: konfirmasi,
+          device_name: "web",
+        },
+        token: null,
+      });
+    } catch (error) {
+      if (!backendTidakTersedia(error)) throw error;
+      const pengguna = await daftarLokal(nama, email, password);
+      setToken(tokenLokal(pengguna.id));
+      setPemilikSkor(pengguna.id);
+      setAuthError("");
+      setSyncError("");
+      setUser(pengguna);
+      return pengguna;
+    }
     setToken(data.token);
     setPemilikSkor(data.user.id);
     setAuthError("");
@@ -113,7 +167,8 @@ export function AuthProvider({ children }) {
 
   async function keluar() {
     try {
-      if (getToken()) await apiFetch("/api/logout", { method: "POST" });
+      const token = getToken();
+      if (token && !adalahTokenLokal(token)) await apiFetch("/api/logout", { method: "POST" });
     } catch {
       // Token mungkin sudah kedaluwarsa; tetap bersihkan sesi lokal.
     } finally {

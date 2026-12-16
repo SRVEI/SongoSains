@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth.jsx";
-import { apiFetch } from "../lib/api.js";
+import { apiFetch, getToken } from "../lib/api.js";
+import {
+  adalahTokenLokal,
+  backendTidakTersedia,
+  daftarPermintaanLokal,
+  ubahPermintaanLokal,
+} from "../lib/authLokal.js";
 import { labelPeran, labelStatusPeran, perluAjukanPeran } from "../lib/peran.js";
 import usePageTitle from "../lib/usePageTitle.js";
 
@@ -23,15 +29,23 @@ function PanelAdminPeran() {
   const [error, setError] = useState("");
   const [sukses, setSukses] = useState("");
   const [diproses, setDiproses] = useState("");
+  const [modeLokal, setModeLokal] = useState(false);
 
   const muat = useCallback(async () => {
     setMemuat(true);
     setError("");
     try {
       const data = await apiFetch("/api/role-requests?status=pending");
+      setModeLokal(false);
       setDaftar(data.role_requests ?? data.data ?? []);
     } catch (err) {
-      setError(err.message);
+      if (backendTidakTersedia(err)) {
+        // Backend mati: tampilkan permintaan yang tersimpan di perangkat ini.
+        setModeLokal(true);
+        setDaftar(daftarPermintaanLokal("pending"));
+      } else {
+        setError(err.message);
+      }
     } finally {
       setMemuat(false);
     }
@@ -45,7 +59,22 @@ function PanelAdminPeran() {
     setDiproses(String(permintaan.id));
     setError("");
     setSukses("");
+
+    const prosesLokal = async () => {
+      ubahPermintaanLokal(permintaan.id, status);
+      setSukses(
+        status === "approved"
+          ? `Peran ${labelPeran(permintaan.role)} untuk ${permintaan.name} disetujui.`
+          : `Permintaan ${permintaan.name} ditolak.`
+      );
+      await muat();
+    };
+
     try {
+      if (modeLokal || adalahTokenLokal(getToken())) {
+        await prosesLokal();
+        return;
+      }
       const data = await apiFetch(`/api/role-requests/${permintaan.id}`, {
         method: "PATCH",
         body: { status },
@@ -58,7 +87,11 @@ function PanelAdminPeran() {
       );
       await muat();
     } catch (err) {
-      setError(err.message);
+      if (backendTidakTersedia(err)) {
+        await prosesLokal();
+      } else {
+        setError(err.message);
+      }
     } finally {
       setDiproses("");
     }
@@ -78,6 +111,12 @@ function PanelAdminPeran() {
         Setujui untuk langsung menerapkan peran, nama sekolah, dan NPSN ke akun pemohon; tolak bila
         datanya tidak valid. Pemohon dihubungi lewat kontak chat yang mereka cantumkan.
       </p>
+      {modeLokal && (
+        <p role="status" className="mt-3 rounded-2xl border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-pink">
+          Server sedang tidak terjangkau — kamu memakai mode lokal. Permintaan dan persetujuan
+          tersimpan di perangkat ini saja.
+        </p>
+      )}
 
       {sukses && (
         <p role="status" className="mt-4 rounded-2xl border border-green/50 bg-green/10 px-4 py-3 text-sm text-green">
@@ -201,6 +240,10 @@ export default function Profil() {
             <BarisData label="Nama sekolah" nilai={user.school_name} />
             <BarisData label="NPSN sekolah" nilai={user.school_npsn} />
             <BarisData label="Status akun" nilai={user.aktif === false ? "Nonaktif" : "Aktif"} />
+            <BarisData
+              label="Sumber akun"
+              nilai={adalahTokenLokal(getToken()) ? "Lokal — perangkat ini" : "Server SongoSains"}
+            />
           </div>
         </div>
 

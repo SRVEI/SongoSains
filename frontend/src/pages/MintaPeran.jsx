@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import RoleSelector from "../components/RoleSelector.jsx";
 import { apiFetch } from "../lib/api.js";
+import { backendTidakTersedia, simpanPermintaanLokal } from "../lib/authLokal.js";
 import { useAuth } from "../lib/auth.jsx";
 import { labelPeran, PERAN_DEFAULT } from "../lib/peran.js";
 import usePageTitle from "../lib/usePageTitle.js";
@@ -55,7 +56,28 @@ export default function MintaPeran() {
       setKontak("");
       setPesan("");
     } catch (err) {
-      setError(err.message);
+      if (!backendTidakTersedia(err)) {
+        setError(err.message);
+        return;
+      }
+      // Backend tidak terjangkau: simpan permintaan di perangkat ini agar
+      // tetap bisa diproses admin dari mode lokal.
+      try {
+        simpanPermintaanLokal({
+          name: nama.trim(),
+          email: email.trim(),
+          role: peran,
+          school_name: sekolah.trim(),
+          school_npsn: peran === "teacher" ? npsn.trim() : null,
+          chat_contact: kontak.trim(),
+          message: pesan.trim() || null,
+        });
+        setSukses("Server sedang tidak terjangkau. Permintaan peran tersimpan di perangkat ini dan bisa diproses admin dari mode lokal.");
+        setKontak("");
+        setPesan("");
+      } catch (err2) {
+        setError(err2.message);
+      }
     } finally {
       setLoading(false);
     }
