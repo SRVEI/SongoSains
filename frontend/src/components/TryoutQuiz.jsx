@@ -9,7 +9,8 @@ import GambarKonsep from "./GambarKonsep.jsx";
 // ilustrasi; soal isian singkat diperiksa terpisah ("#tryout-isian").
 
 function KonteksSoal({ soal, bidang, judulModul }) {
-  if (!soal.konteks && !soal.gambar) return null;
+  const cerita = soal.cerita || soal.konteks;
+  if (!cerita && !soal.gambar && !soal.kasus) return null;
   return (
     <div className="mb-4">
       {soal.kasus && (
@@ -18,7 +19,7 @@ function KonteksSoal({ soal, bidang, judulModul }) {
           {soal.level ? ` · ${soal.level}` : ""}
         </p>
       )}
-      {soal.konteks && <p className="text-base leading-7 text-white/85">{soal.konteks}</p>}
+      {cerita && <p className="text-base leading-7 text-white/85">{cerita}</p>}
       {soal.gambar && (
         <GambarKonsep
           bidang={bidang}

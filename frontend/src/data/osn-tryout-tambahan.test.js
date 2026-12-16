@@ -63,6 +63,31 @@ test("soal tambahan benar-benar terpasang pada modul silabus", () => {
   assert.ok(total >= 96, `total soal tambahan terpasang harus >= 96, aktual ${total}`);
 });
 
+test("setiap soal tryout diawali cerita dan soal tambahan diawali konteks kasusnya", () => {
+  for (const jenjang of ["smp", "sma"]) {
+    for (const [bidang, daftar] of Object.entries(osnSilabus[jenjang])) {
+      for (const modul of daftar) {
+        for (const soal of modul.tryout ?? []) {
+          assert.ok(
+            soal.cerita?.trim().length >= 100,
+            `${jenjang}/${bidang}/${modul.slug} soal tryout harus diawali cerita studi kasus`
+          );
+        }
+        for (const soal of modul.soalTambahan ?? []) {
+          const sumber = (tryoutTambahan[jenjang][bidang] ?? []).find(
+            (item) => item.kasus === soal.kasus && item.modul === soal.modul
+          );
+          assert.ok(sumber, `${jenjang}/${bidang}/${modul.slug} soal tambahan tidak ditemukan di bank`);
+          assert.ok(
+            soal.tanya.startsWith(sumber.konteks),
+            `${jenjang}/${bidang}/${modul.slug} soal tambahan harus diawali cerita kasusnya`
+          );
+        }
+      }
+    }
+  }
+});
+
 test("pencocok jawaban isian menerima format angka Indonesia", () => {
   assert.equal(cocokJawaban("66800", { kunci: "66800" }), true);
   assert.equal(cocokJawaban("66.800", { kunci: "66800" }), true);
