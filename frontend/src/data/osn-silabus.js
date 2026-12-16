@@ -7,7 +7,8 @@ import { silabusSmaBiologi } from "./osn-sma-biologi.js";
 import { narasiOsn } from "./osn-narasi.js";
 import { presetUntuk } from "./osn-preset.js";
 import { detailOsn } from "./osn-detail/index.js";
-import { buatCeritaPembuka, soalTambahanUntuk } from "./osn-tryout-tambahan.js";
+import { soalTambahanUntuk } from "./osn-tryout-tambahan.js";
+import { soalModelLombaUntuk } from "./osn-tryout-model-lomba.js";
 
 // Narasi, subtitle, dialog "Kok Bisa", dan hotspot AR/3D per modul.
 // Modul tanpa isi tambahan tetap mendapat penjelasan hotspot default
@@ -36,21 +37,25 @@ function lengkapiModul(silabus, jenjang, bidang) {
     const ekstra = narasiOsn[jenjang]?.[bidang]?.[modul.slug] ?? {};
     const preset = presetUntuk(jenjang, bidang, modul.slug);
     const lengkap = lengkapiPoin(jenjang, bidang, modul);
-    // Setiap soal tryout diawali cerita studi kasus terlebih dahulu.
+    // Soal tryout ditulis apa adanya mengikuti model soal lomba: stimulus
+    // hanya bila soal memang membutuhkannya dan terintegrasi dengan data
+    // soal — tidak lagi disisipi cerita pembuka generik yang tidak terkait
+    // isi soal (model lama yang tidak menyerupai naskah lomba).
     const hasil = { ...lengkap, ...ekstra, ...(preset && !modul.model3d ? { ar: preset } : {}) };
-    if (Array.isArray(hasil.tryout)) {
-      hasil.tryout = hasil.tryout.map((soal, i) => ({
-        ...soal,
-        cerita: soal.cerita ?? buatCeritaPembuka(bidang, hasil.judul ?? modul.judul, i),
-      }));
-    }
     // Soal tambahan: konteks cerita digabung ke awal teks soal.
     const soalTambahan = soalTambahanUntuk(jenjang, bidang, modul.slug).map((soal) => ({
       ...soal,
       tanya: `${soal.konteks} ${soal.tanya}`,
       konteks: undefined,
     }));
-    return { ...hasil, ...(soalTambahan.length ? { soalTambahan } : {}) };
+    // Soal latihan model lomba (stimulus bersama, Benar/Salah, pilihan
+    // jamak, uraian, pemrograman) dari osn-tryout-model-lomba.js.
+    const soalModelLomba = soalModelLombaUntuk(jenjang, bidang, modul.slug);
+    return {
+      ...hasil,
+      ...(soalTambahan.length ? { soalTambahan } : {}),
+      ...(soalModelLomba.length ? { soalModelLomba } : {}),
+    };
   });
 }
 
@@ -69,6 +74,7 @@ function gabungkanModul(modul, lokal) {
     "rumus",
     "tryout",
     "soalTambahan",
+    "soalModelLomba",
     "video",
     "ar",
     "model3d",
@@ -99,18 +105,6 @@ function gabungkanModul(modul, lokal) {
         contohSoal: poin.contohSoal || lokalPoin.contohSoal,
       };
     });
-  }
-
-  // Soal tryout dari API mungkin belum membawa cerita pembuka; isi dari
-  // data lokal (atau templat bidang) agar setiap soal tetap diawali cerita.
-  if (Array.isArray(hasil.tryout)) {
-    hasil.tryout = hasil.tryout.map((soal, i) => ({
-      ...soal,
-      cerita:
-        soal.cerita ||
-        lokal?.tryout?.[i]?.cerita ||
-        buatCeritaPembuka("matematika", hasil.judul, i),
-    }));
   }
 
   return hasil;
@@ -202,7 +196,7 @@ export function statistikModul(modul) {
   return {
     poin: modul?.poin?.length ?? 0,
     rumus: modul?.rumus?.length ?? 0,
-    tryout: modul?.tryout?.length ?? 0,
+    tryout: (modul?.tryout?.length ?? 0) + (modul?.soalTambahan?.length ?? 0) + (modul?.soalModelLomba?.length ?? 0),
     video: Boolean(modul?.video),
     ar: Boolean(modul?.ar || modul?.model3d),
   };
