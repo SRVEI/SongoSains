@@ -22,7 +22,7 @@ Konten OSN di `frontend/src/data/osn-*.js` adalah sumber kebenaran, termasuk sil
     cd frontend && node scripts/export-osn.mjs
     cd ../backend && php artisan db:seed --class=OsnSeeder --force
 - Skor terbaik kuis, tryout, dan mini games disimpan di browser, lalu disinkronkan ke akun saat pengguna masuk.
-- Akun pengguna (Laravel Sanctum) dengan peran `student` (siswa) atau `teacher` (guru). Peran dipilih di halaman Masuk/Daftar dan ditampilkan di bilah navigasi.
+- Akun pengguna (Laravel Sanctum) dengan pendaftaran publik. Akun baru berstatus menunggu peran; peran `student` (siswa) atau `teacher` (guru) diberikan admin setelah permintaan lewat kontak chat. Pengguna dengan peran Guru wajib mengisi nama sekolah dan NPSN, sedangkan Siswa cukup nama sekolah.
 
 ## Fitur
 
@@ -82,6 +82,9 @@ Untuk build produksi: `npm run build`, lalu `npm run preview`.
 | `/materi/:jenjang/:mapel/:slug` | Simulasi, video, dan model 3D satu materi |
 | `/cari` | Pencarian materi |
 | `/tentang` | Tentang Kami |
+| `/masuk` | Masuk ke akun; tersedia tautan daftar bagi pengguna baru |
+| `/daftar` | Pendaftaran akun dasar (publik) |
+| `/minta-peran` | Pengajuan peran Siswa/Guru beserta data sekolah ke admin lewat kontak chat |
 
 ## Teknologi
 
@@ -190,10 +193,10 @@ Endpoint API:
 - `GET /api/katalog/{smp|sma}` — satu jenjang.
 - `GET /api/osn` — seluruh konten silabus OSN (SMP 3 bidang, SMA 9 bidang, 71 modul).
 - `GET /api/osn/{smp|sma}` — silabus OSN satu jenjang.
-- `POST /api/register` - daftar akun, mengembalikan token. Field opsional `role` berisi `student` atau `teacher` (default `student`).
-- `POST /api/login` - masuk, mengembalikan token. Jika field `role` dikirim, nilainya harus sesuai dengan peran akun. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
-- `POST /api/role-requests` - mengajukan permintaan akun/peran (`role`: `student` atau `teacher`) ke admin beserta `chat_contact` (kontak chat yang bisa dihubungi admin) dan `message` opsional. Pengguna mengirimnya lewat halaman **Minta Akun** (`/minta-peran`); permintaan tersimpan berstatus `pending`.
-- `GET /api/role-requests` dan `PATCH /api/role-requests/{id}` - khusus admin (`role = admin`) untuk melihat dan memperbarui status permintaan (`pending`, `approved`, `rejected`).
+- `POST /api/register` - pendaftaran publik. Hanya membuat akun dasar (nama, email, kata sandi) dan mengembalikan token; akun baru berstatus `role_status = pending` sampai peran disetujui admin.
+- `POST /api/login` - masuk dengan email dan kata sandi, mengembalikan token. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
+- `POST /api/role-requests` - mengajukan permintaan peran (`role`: `student` atau `teacher`) untuk email yang sudah terdaftar. Wajib mengisi `school_name` dan `chat_contact`; `school_npsn` wajib untuk peran Guru. `message` opsional. Pengguna mengirimnya lewat halaman **Minta Peran** (`/minta-peran`); permintaan tersimpan berstatus `pending`.
+- `GET /api/role-requests` dan `PATCH /api/role-requests/{id}` - khusus admin (`role = admin`) untuk melihat dan memperbarui status permintaan (`pending`, `approved`, `rejected`). Status `approved` langsung menerapkan peran dan data sekolah ke akun terkait; `rejected` menandai peran ditolak.
 - `GET /api/me` — profil pemilik token (`Authorization: Bearer <token>`).
 - `POST /api/logout` — mencabut token yang sedang dipakai.
 - `GET /api/progres` dan `PUT /api/progres` — membaca dan menyimpan skor milik pemilik token.

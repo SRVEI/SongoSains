@@ -10,6 +10,8 @@ class RoleRequest extends Model
         'name',
         'email',
         'role',
+        'school_name',
+        'school_npsn',
         'chat_contact',
         'message',
         'status',

@@ -27,11 +27,32 @@ class AuthApiTest extends TestCase
     {
         $response = $this->postJson('/api/register', $this->dataDaftar());
 
-        $response->assertCreated();
-        $response->assertJsonPath('user.email', 'siswa@example.com');
+        $response->assertCreated()
+            ->assertJsonPath('user.email', 'siswa@example.com')
+            ->assertJsonPath('user.role_status', 'pending')
+            ->assertJsonPath('user.role', 'student');
         $this->assertNotEmpty($response->json('token'));
         $this->assertSame(1, User::count());
         $this->assertArrayNotHasKey('password', $response->json('user'));
+    }
+
+    public function test_daftar_publik_tidak_langsung_memberi_peran_guru(): void
+    {
+        // Pendaftaran publik hanya membuat akun dasar. Field role yang masih
+        // dikirim klien lama tidak boleh langsung mengaktifkan peran guru.
+        $response = $this->postJson('/api/register', $this->dataDaftar([
+            'role' => 'teacher',
+        ]));
+
+        $response->assertCreated()
+            ->assertJsonPath('user.role', 'student')
+            ->assertJsonPath('user.role_status', 'pending');
+
+        $user = User::where('email', 'siswa@example.com')->first();
+        $this->assertSame('student', $user->role);
+        $this->assertSame('pending', $user->role_status);
+        $this->assertNull($user->school_name);
+        $this->assertNull($user->school_npsn);
     }
 
     public function test_daftar_validasi_email_ganda_dan_konfirmasi(): void
@@ -68,6 +89,23 @@ class AuthApiTest extends TestCase
             ->getJson('/api/me')
             ->assertOk()
             ->assertJsonPath('user.email', 'siswa@example.com');
+    }
+
+    public function test_login_tidak_lagi_memilih_peran(): void
+    {
+        User::factory()->create([
+            'email' => 'guru@example.com',
+            'password' => Hash::make('rahasia123'),
+            'role' => 'teacher',
+            'role_status' => 'active',
+        ]);
+
+        // Klien lama mungkin masih mengirim role; login tetap memakai peran akun.
+        $this->postJson('/api/login', [
+            'email' => 'guru@example.com',
+            'password' => 'rahasia123',
+            'role' => 'student',
+        ])->assertOk()->assertJsonPath('user.role', 'teacher');
     }
 
     public function test_login_dengan_kata_sandi_salah_ditolak(): void
@@ -120,47 +158,5 @@ class AuthApiTest extends TestCase
 
         $this->postJson('/api/register', $this->dataDaftar())->assertCreated();
         $this->assertTrue(User::where('email', 'siswa@example.com')->first()->aktif);
-    }
-
-    public function test_daftar_menyimpan_peran_siswa_atau_guru(): void
-    {
-        $this->postJson('/api/register', $this->dataDaftar())->assertCreated();
-
-        $guru = $this->postJson('/api/register', $this->dataDaftar([
-            'email' => 'guru@example.com',
-            'role' => 'teacher',
-        ]));
-
-        $guru->assertCreated()->assertJsonPath('user.role', 'teacher');
-        $this->assertSame('student', User::where('email', 'siswa@example.com')->first()->role);
-        $this->assertSame('teacher', User::where('email', 'guru@example.com')->first()->role);
-    }
-
-    public function test_peran_tidak_dikenal_ditolak(): void
-    {
-        $this->postJson('/api/register', $this->dataDaftar(['role' => 'admin']))
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('role');
-    }
-
-    public function test_login_memeriksa_kesesuaian_peran(): void
-    {
-        User::factory()->create([
-            'email' => 'guru@example.com',
-            'password' => Hash::make('rahasia123'),
-            'role' => 'teacher',
-        ]);
-
-        $this->postJson('/api/login', [
-            'email' => 'guru@example.com',
-            'password' => 'rahasia123',
-            'role' => 'student',
-        ])->assertStatus(422)->assertJsonValidationErrors('role');
-
-        $this->postJson('/api/login', [
-            'email' => 'guru@example.com',
-            'password' => 'rahasia123',
-            'role' => 'teacher',
-        ])->assertOk()->assertJsonPath('user.role', 'teacher');
     }
 }

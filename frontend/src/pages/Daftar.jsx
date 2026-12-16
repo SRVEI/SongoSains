@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import RoleSelector from "../components/RoleSelector.jsx";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth.jsx";
-import { labelPeran, PERAN_DEFAULT } from "../lib/peran.js";
+import { labelStatusPeran, perluAjukanPeran } from "../lib/peran.js";
 import usePageTitle from "../lib/usePageTitle.js";
 
 const inputClass =
@@ -15,9 +14,7 @@ export default function Daftar() {
   usePageTitle("Daftar");
   const { user, memuat, daftar } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
-  const [peran, setPeran] = useState(location.state?.peran ?? PERAN_DEFAULT);
   const [nama, setNama] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,8 +33,13 @@ export default function Daftar() {
 
     setLoading(true);
     try {
-      await daftar(nama.trim(), email.trim(), password, konfirmasi, peran);
-      navigate("/", { replace: true });
+      await daftar(nama.trim(), email.trim(), password, konfirmasi);
+      // Akun dasar sudah dibuat. Lanjutkan ke formulir permintaan peran
+      // yang akan diteruskan ke admin lewat kontak chat.
+      navigate("/minta-peran", {
+        replace: true,
+        state: { nama: nama.trim(), email: email.trim(), dariDaftar: true },
+      });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -58,9 +60,18 @@ export default function Daftar() {
         </p>
         <p className="mt-2">
           <span className="inline-flex rounded-full border border-cyan/50 bg-cyan/10 px-3 py-0.5 text-sm text-cyan">
-            Akun {labelPeran(user.role)}
+            {labelStatusPeran(user)}
           </span>
         </p>
+        {perluAjukanPeran(user) && (
+          <p className="mt-4 text-white/70">
+            Peranmu belum aktif.{" "}
+            <Link to="/minta-peran" className="text-white underline underline-offset-4 hover:text-cyan">
+              Ajukan peran ke admin lewat kontak chat
+            </Link>
+            .
+          </p>
+        )}
         <Link to="/" className="btn-primary mt-8">
           Kembali ke beranda
         </Link>
@@ -74,37 +85,46 @@ export default function Daftar() {
         <aside className="hidden flex-col justify-between gap-8 border-r border-line bg-raised p-10 lg:flex">
           <div>
             <span className="inline-flex rounded-full border border-green/50 bg-green/10 px-3 py-1 text-sm text-green">
-              Buat akun gratis
+              Pendaftaran publik
             </span>
             <h2 className="mt-6 text-3xl font-medium leading-tight">
-              Pilih peranmu, mulai <span className="text-green">belajar</span> atau{" "}
-              <span className="text-cyan">mengajar</span>.
+              Buat akun dasar, lalu pilih <span className="text-green">peranmu</span> lewat admin.
             </h2>
             <p className="mt-4 leading-7 text-white/70">
-              Akun siswa dan guru menggunakan alur yang sama, dengan peran yang tersimpan di profil.
+              Siapa pun bisa mendaftar. Setelah akun dibuat, ajukan peran Siswa atau Guru melalui
+              kontak chat admin agar peran dan data sekolahmu diverifikasi.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <p className="font-medium text-green">Siswa</p>
-              <p className="mt-1 text-white/60">Latihan soal, tryout, dan progres belajar.</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <p className="font-medium text-cyan">Guru</p>
-              <p className="mt-1 text-white/60">Akses materi dan referensi kelas.</p>
-            </div>
-          </div>
+          <ol className="space-y-4 text-sm text-white/70">
+            <li className="flex gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-green">
+                1
+              </span>
+              Isi nama, email, dan kata sandi untuk membuat akun.
+            </li>
+            <li className="flex gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-cyan">
+                2
+              </span>
+              Ajukan peran Siswa atau Guru beserta nama sekolah.
+            </li>
+            <li className="flex gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-pink">
+                3
+              </span>
+              Khusus Guru, lengkapi NPSN sekolah. Admin akan menghubungimu lewat chat.
+            </li>
+          </ol>
         </aside>
 
         <div className="p-7 sm:p-10">
           <h1 className="greenhead inline-block text-3xl font-medium">Daftar</h1>
           <p className="mt-4 mb-8 text-white/70">
-            Buat akun untuk menyinkronkan skor kuis dan tryout lintas perangkat.
+            Buat akun untuk menyinkronkan skor kuis dan tryout lintas perangkat. Peran akun diatur
+            admin melalui kontak chat.
           </p>
 
           <form onSubmit={onSubmit} className="space-y-5">
-            <RoleSelector value={peran} onChange={setPeran} disabled={loading} label="Daftar sebagai" />
-
             <div>
               <label htmlFor="nama" className="mb-2 block font-medium">
                 Nama
@@ -172,29 +192,18 @@ export default function Daftar() {
             )}
 
             <button type="submit" className="btn-primary w-full disabled:opacity-60" disabled={loading}>
-              {loading ? "Memproses..." : `Daftar sebagai ${labelPeran(peran)}`}
+              {loading ? "Memproses..." : "Daftar sekarang"}
             </button>
           </form>
 
           <p className="mt-6 text-white/70">
             Sudah punya akun?{" "}
-            <Link
-              to="/masuk"
-              state={{ peran }}
-              className="text-white underline underline-offset-4 hover:text-cyan"
-            >
+            <Link to="/masuk" className="text-white underline underline-offset-4 hover:text-cyan">
               Masuk di sini
             </Link>
           </p>
-          <p className="mt-2 text-white/70">
-            Butuh akun {labelPeran(peran)} dari admin?{" "}
-            <Link
-              to="/minta-peran"
-              state={{ peran, nama, email }}
-              className="text-white underline underline-offset-4 hover:text-cyan"
-            >
-              Minta lewat kontak chat
-            </Link>
+          <p className="mt-2 text-sm text-white/50">
+            Setelah mendaftar, kamu akan diarahkan ke formulir permintaan peran ke admin.
           </p>
         </div>
       </div>

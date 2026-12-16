@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import RoleSelector from "../components/RoleSelector.jsx";
 import { apiFetch } from "../lib/api.js";
+import { useAuth } from "../lib/auth.jsx";
 import { labelPeran, PERAN_DEFAULT } from "../lib/peran.js";
 import usePageTitle from "../lib/usePageTitle.js";
 
@@ -9,12 +10,16 @@ const inputClass =
   "w-full rounded-2xl border border-line bg-raised px-5 py-3 text-lg outline-none transition-colors focus:border-cyan";
 
 export default function MintaPeran() {
-  usePageTitle("Minta Akun");
+  usePageTitle("Minta Peran");
   const location = useLocation();
+  const { user } = useAuth();
+  const dariDaftar = Boolean(location.state?.dariDaftar);
 
-  const [peran, setPeran] = useState(location.state?.peran ?? "teacher");
-  const [nama, setNama] = useState(location.state?.nama ?? "");
-  const [email, setEmail] = useState(location.state?.email ?? "");
+  const [peran, setPeran] = useState(location.state?.peran ?? PERAN_DEFAULT);
+  const [nama, setNama] = useState(location.state?.nama ?? user?.name ?? "");
+  const [email, setEmail] = useState(location.state?.email ?? user?.email ?? "");
+  const [sekolah, setSekolah] = useState(user?.school_name ?? "");
+  const [npsn, setNpsn] = useState(user?.school_npsn ?? "");
   const [kontak, setKontak] = useState("");
   const [pesan, setPesan] = useState("");
   const [error, setError] = useState("");
@@ -25,6 +30,12 @@ export default function MintaPeran() {
     event.preventDefault();
     setError("");
     setSukses("");
+
+    if (peran === "teacher" && !npsn.trim()) {
+      setError("NPSN sekolah wajib diisi untuk peran Guru.");
+      return;
+    }
+
     setLoading(true);
     try {
       const data = await apiFetch("/api/role-requests", {
@@ -34,11 +45,13 @@ export default function MintaPeran() {
           name: nama.trim(),
           email: email.trim(),
           role: peran,
+          school_name: sekolah.trim(),
+          school_npsn: peran === "teacher" ? npsn.trim() : null,
           chat_contact: kontak.trim(),
           message: pesan.trim() || null,
         },
       });
-      setSukses(data.message || "Permintaan terkirim. Admin akan menghubungi kamu lewat kontak chat.");
+      setSukses(data.message || "Permintaan peran terkirim. Admin akan menghubungi kamu lewat kontak chat.");
       setKontak("");
       setPesan("");
     } catch (err) {
@@ -54,38 +67,58 @@ export default function MintaPeran() {
         <aside className="hidden flex-col justify-between gap-8 border-r border-line bg-raised p-10 lg:flex">
           <div>
             <span className="inline-flex rounded-full border border-pink/50 bg-pink/10 px-3 py-1 text-sm text-pink">
-              Bantuan admin
+              Verifikasi peran
             </span>
             <h2 className="mt-6 text-3xl font-medium leading-tight">
-              Minta akun <span className="text-green">Siswa</span> atau{" "}
+              Ajukan peran <span className="text-green">Siswa</span> atau{" "}
               <span className="text-cyan">Guru</span> ke admin.
             </h2>
             <p className="mt-4 leading-7 text-white/70">
-              Isi data dan kontak chat aktif. Admin akan menghubungimu lewat kontak tersebut untuk
-              membantu pembuatan atau perubahan peran akun.
+              Pendaftaran akun bersifat publik dan global. Peran aktif diberikan admin setelah kamu
+              mengirim permintaan melalui kontak chat.
             </p>
           </div>
           <ul className="space-y-3 text-sm text-white/70">
             <li className="flex items-start gap-2">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-green" />
-              Cocok jika akunmu sudah ada tetapi perannya perlu diubah.
+              Nama sekolah wajib diisi untuk semua peran.
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" />
-              Tulis kontak WhatsApp atau Telegram yang bisa dihubungi.
+              Khusus Guru, NPSN sekolah juga wajib diisi.
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-pink" />
-              Permintaan yang sama tidak perlu dikirim berulang.
+              Tulis kontak WhatsApp atau Telegram yang bisa dihubungi admin.
             </li>
           </ul>
         </aside>
 
         <div className="p-7 sm:p-10">
-          <h1 className="greenhead inline-block text-3xl font-medium">Minta Akun</h1>
-          <p className="mt-4 mb-8 text-white/70">
-            Ajukan permintaan akun {labelPeran(peran)} ke admin beserta kontak chat.
+          <h1 className="greenhead inline-block text-3xl font-medium">Minta Peran</h1>
+          <p className="mt-4 mb-6 text-white/70">
+            Ajukan peran {labelPeran(peran)} untuk akun {email || "yang sudah terdaftar"} beserta
+            nama sekolah dan kontak chat.
           </p>
+
+          {dariDaftar && (
+            <p
+              role="status"
+              className="mb-6 rounded-2xl border border-green/50 bg-green/10 px-4 py-3 text-green"
+            >
+              Akun berhasil dibuat. Sekarang ajukan peranmu agar admin dapat memverifikasi.
+            </p>
+          )}
+
+          {!user && (
+            <p className="mb-6 rounded-2xl border border-line bg-raised px-4 py-3 text-sm text-white/70">
+              Belum punya akun?{" "}
+              <Link to="/daftar" className="text-white underline underline-offset-4 hover:text-cyan">
+                Daftar sekarang
+              </Link>{" "}
+              terlebih dahulu, lalu kembali ke halaman ini.
+            </p>
+          )}
 
           <form onSubmit={onSubmit} className="space-y-5">
             <RoleSelector value={peran} onChange={setPeran} disabled={loading} label="Peran yang diminta" />
@@ -117,7 +150,44 @@ export default function MintaPeran() {
                 onChange={(e) => setEmail(e.target.value)}
                 className={inputClass}
               />
+              <p className="mt-1 text-sm text-white/50">
+                Gunakan email yang sudah terdaftar. Jika belum punya akun, daftar terlebih dahulu.
+              </p>
             </div>
+            <div>
+              <label htmlFor="sekolah" className="mb-2 block font-medium">
+                Nama sekolah
+              </label>
+              <input
+                id="sekolah"
+                type="text"
+                required
+                placeholder="Contoh: SMA Negeri 1 Bandung"
+                value={sekolah}
+                onChange={(e) => setSekolah(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            {peran === "teacher" && (
+              <div>
+                <label htmlFor="npsn" className="mb-2 block font-medium">
+                  NPSN sekolah
+                </label>
+                <input
+                  id="npsn"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  placeholder="Contoh: 20219345"
+                  value={npsn}
+                  onChange={(e) => setNpsn(e.target.value)}
+                  className={inputClass}
+                />
+                <p className="mt-1 text-sm text-white/50">
+                  Wajib untuk peran Guru. NPSN adalah nomor pokok sekolah nasional.
+                </p>
+              </div>
+            )}
             <div>
               <label htmlFor="kontak" className="mb-2 block font-medium">
                 Kontak chat
@@ -172,15 +242,15 @@ export default function MintaPeran() {
           </form>
 
           <p className="mt-6 text-white/70">
-            Sudah punya akun?{" "}
-            <Link to="/masuk" state={{ peran }} className="text-white underline underline-offset-4 hover:text-cyan">
+            Sudah punya akun dan peran aktif?{" "}
+            <Link to="/masuk" className="text-white underline underline-offset-4 hover:text-cyan">
               Masuk di sini
             </Link>
           </p>
           <p className="mt-2 text-white/70">
-            Ingin daftar langsung?{" "}
-            <Link to="/daftar" state={{ peran }} className="text-white underline underline-offset-4 hover:text-cyan">
-              Daftar akun
+            Belum punya akun?{" "}
+            <Link to="/daftar" className="text-white underline underline-offset-4 hover:text-cyan">
+              Daftar sekarang
             </Link>
           </p>
         </div>
