@@ -77,10 +77,10 @@ export function AuthProvider({ children }) {
     };
   }, [user?.id]);
 
-  async function masuk(email, password, role = "student") {
+  async function masuk(email, password) {
     const data = await apiFetch("/api/login", {
       method: "POST",
-      body: { email, password, role, device_name: "web" },
+      body: { email, password, device_name: "web" },
       token: null,
     });
     setToken(data.token);

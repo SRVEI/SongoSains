@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import KataSandiInput from "../components/KataSandiInput.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { labelStatusPeran, perluAjukanPeran } from "../lib/peran.js";
 import usePageTitle from "../lib/usePageTitle.js";
@@ -126,14 +127,12 @@ export default function Masuk() {
               <label htmlFor="password" className="mb-2 block font-medium">
                 Kata sandi
               </label>
-              <input
+              <KataSandiInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={inputClass}
               />
             </div>
 
