@@ -16,16 +16,22 @@ RUN composer install --no-dev --no-scripts --prefer-dist --no-interaction --no-p
 # Salin sisa kode aplikasi.
 COPY . .
 
-# Siapkan runtime: env, key, storage, dan database SQLite.
+# Siapkan runtime: env dan key bawaan, storage, dan file SQLite.
+# Migrasi + seeding dilakukan docker-entrypoint.sh setiap container start.
 RUN cp -n .env.example .env || true \
     && php artisan key:generate --force \
+    && php artisan package:discover --ansi \
     && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     && touch database/database.sqlite \
-    && php artisan migrate --force \
     && composer dump-autoload --optimize \
     && chown -R www-data:www-data storage bootstrap/cache database
 
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 EXPOSE 8000
+
+ENTRYPOINT ["docker-entrypoint.sh"]
 
 # Server PHP bawaan cukup untuk skala kecil; `APP_PORT` mengikuti Render.
 CMD ["sh", "-c", "php artisan serve --host=0.0.0.0 --port=${PORT:-8000}"]
