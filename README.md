@@ -187,7 +187,7 @@ Endpoint API:
 
 - `GET /api/katalog` — semua jenjang.
 - `GET /api/katalog/{smp|sma}` — satu jenjang.
-- `GET /api/osn` — seluruh konten silabus OSN (SMP 3 bidang, SMA 9 bidang, 59 modul).
+- `GET /api/osn` — seluruh konten silabus OSN (SMP 3 bidang, SMA 9 bidang, 71 modul).
 - `GET /api/osn/{smp|sma}` — silabus OSN satu jenjang.
 - `POST /api/register` — daftar akun, mengembalikan token.
 - `POST /api/login` — masuk, mengembalikan token. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
