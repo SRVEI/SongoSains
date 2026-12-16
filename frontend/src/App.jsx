@@ -14,6 +14,7 @@ import OsnModul from "./pages/OsnModul.jsx";
 import Masuk from "./pages/Masuk.jsx";
 import Daftar from "./pages/Daftar.jsx";
 import MintaPeran from "./pages/MintaPeran.jsx";
+import Profil from "./pages/Profil.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { useAuth } from "./lib/auth.jsx";
 
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/masuk" element={<Masuk />} />
           <Route path="/daftar" element={<Daftar />} />
           <Route path="/minta-peran" element={<MintaPeran />} />
+          <Route path="/profil" element={<Profil />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

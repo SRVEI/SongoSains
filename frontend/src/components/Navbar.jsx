@@ -15,6 +15,7 @@ const dropdownLinkClass =
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [profilOpen, setProfilOpen] = useState(false);
   const navRef = useRef(null);
   const { pathname, hash } = useLocation();
   const { user, memuat, keluar } = useAuth();
@@ -22,6 +23,7 @@ export default function Navbar() {
   const closeMenus = () => {
     setMobileOpen(false);
     setExploreOpen(false);
+    setProfilOpen(false);
   };
 
   async function handleKeluar() {
@@ -34,7 +36,7 @@ export default function Navbar() {
   }, [pathname, hash]);
 
   useEffect(() => {
-    if (!mobileOpen && !exploreOpen) return undefined;
+    if (!mobileOpen && !exploreOpen && !profilOpen) return undefined;
 
     const handlePointerDown = (event) => {
       if (navRef.current && !navRef.current.contains(event.target)) closeMenus();
@@ -49,7 +51,7 @@ export default function Navbar() {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [mobileOpen, exploreOpen]);
+  }, [mobileOpen, exploreOpen, profilOpen]);
 
   return (
     <nav
@@ -163,23 +165,52 @@ export default function Navbar() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-line pt-4 lg:flex-row lg:items-center lg:gap-4 lg:border-0 lg:pt-0">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">{user.name}</p>
-                  <p className="text-xs text-white/55">{labelStatusPeran(user)}</p>
-                </div>
-                {perluAjukanPeran(user) && (
-                  <Link to="/minta-peran" onClick={closeMenus} className="text-sm text-cyan hover:underline underline-offset-4">
-                    Ajukan peran
-                  </Link>
-                )}
+              <div className="relative flex flex-col gap-3 border-t border-line pt-4 lg:flex-row lg:items-center lg:gap-4 lg:border-0 lg:pt-0">
                 <button
                   type="button"
-                  onClick={handleKeluar}
-                  className="rounded-xl border border-line px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:border-red-400/50 hover:bg-red-500/10 hover:text-white"
+                  className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-raised"
+                  aria-expanded={profilOpen}
+                  aria-controls="menu-profil"
+                  aria-haspopup="menu"
+                  onClick={() => setProfilOpen((value) => !value)}
                 >
-                  Keluar
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green font-semibold text-ink" aria-hidden="true">
+                    {(user.name ?? "?").trim().charAt(0).toUpperCase() || "?"}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block max-w-40 truncate text-sm font-medium text-white">{user.name}</span>
+                    <span className="block text-xs text-cyan">{labelStatusPeran(user)}</span>
+                  </span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 text-white/70 transition-transform ${profilOpen ? "rotate-180" : ""}`} aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </button>
+
+                {profilOpen && (
+                  <div
+                    id="menu-profil"
+                    role="menu"
+                    className="grid gap-1 rounded-2xl border border-line bg-raised p-2 shadow-xl shadow-black/20 lg:absolute lg:right-0 lg:top-full lg:z-50 lg:mt-2 lg:w-60"
+                  >
+                    <Link to="/profil" role="menuitem" onClick={closeMenus} className={dropdownLinkClass}>
+                      Profil Saya
+                    </Link>
+                    {perluAjukanPeran(user) && (
+                      <Link to="/minta-peran" role="menuitem" onClick={closeMenus} className={dropdownLinkClass}>
+                        Ajukan Peran
+                      </Link>
+                    )}
+                    {user.role === "admin" && (
+                      <Link to="/profil#admin-peran" role="menuitem" onClick={closeMenus} className={dropdownLinkClass}>
+                        Kelola Permintaan Peran
+                      </Link>
+                    )}
+                    <div className="my-1 border-t border-line" />
+                    <button type="button" role="menuitem" onClick={handleKeluar} className={`w-full text-left ${dropdownLinkClass}`}>
+                      Keluar
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </>
