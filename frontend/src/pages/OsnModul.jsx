@@ -7,6 +7,7 @@ import ConceptAnimation from "../components/ConceptAnimation.jsx";
 import VideoNarasi from "../components/VideoNarasi.jsx";
 import KokBisaDialog from "../components/KokBisaDialog.jsx";
 import MiniGames from "../components/MiniGames.jsx";
+import GambarKonsep from "../components/GambarKonsep.jsx";
 import TryoutQuiz from "../components/TryoutQuiz.jsx";
 import NotFound from "./NotFound.jsx";
 
@@ -22,7 +23,7 @@ const TABS = [
   { id: "game", label: "Mini Games" },
 ];
 
-function KonsepIntiCard({ poin, nomor, terbuka, onToggle, idPanel }) {
+function KonsepIntiCard({ poin, nomor, terbuka, onToggle, idPanel, bidang, judulModul }) {
   const adaDetail = Boolean(poin.detail?.trim() || poin.contohSoal?.soal?.trim());
 
   return (
@@ -67,6 +68,13 @@ function KonsepIntiCard({ poin, nomor, terbuka, onToggle, idPanel }) {
                       <p className="mt-2 whitespace-pre-line text-sm leading-7 text-white/85">
                         {poin.detail}
                       </p>
+                      <GambarKonsep
+                        bidang={bidang}
+                        istilah={poin.istilah}
+                        judul={judulModul}
+                        konteks="penjelasan"
+                        className="mt-3"
+                      />
                     </div>
                   )}
 
@@ -76,6 +84,13 @@ function KonsepIntiCard({ poin, nomor, terbuka, onToggle, idPanel }) {
                         Contoh soal
                       </p>
                       <p className="mt-1.5 text-sm leading-7">{poin.contohSoal.soal}</p>
+                      <GambarKonsep
+                        bidang={bidang}
+                        istilah={poin.istilah}
+                        judul={judulModul}
+                        konteks="soal"
+                        className="mt-3"
+                      />
                       {poin.contohSoal.jawaban?.trim() && (
                         <p className="mt-3 text-sm leading-6">
                           <span className="font-medium text-green">Jawaban: </span>
@@ -207,6 +222,8 @@ export default function OsnModul() {
                       poin={poin}
                       nomor={i + 1}
                       idPanel={idPanel}
+                      bidang={bidang}
+                      judulModul={modul.judul}
                       terbuka={Boolean(konsepTerbuka[i])}
                       onToggle={() =>
                         setKonsepTerbuka((sebelumnya) => ({

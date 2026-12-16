@@ -9,6 +9,7 @@ const linkClass = "block py-2 hover:underline underline-offset-4";
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [katalogOpen, setKatalogOpen] = useState(false);
+  const [profilOpen, setProfilOpen] = useState(false);
   const navRef = useRef(null);
   const { pathname, hash } = useLocation();
   const { user, keluar } = useAuth();
@@ -16,6 +17,7 @@ export default function Navbar() {
   const close = () => {
     setOpen(false);
     setKatalogOpen(false);
+    setProfilOpen(false);
   };
 
   async function handleKeluar() {
@@ -30,7 +32,7 @@ export default function Navbar() {
 
   // Tutup menu mobile/dropdown saat klik di luar atau tekan Escape.
   useEffect(() => {
-    if (!open && !katalogOpen) return;
+    if (!open && !katalogOpen && !profilOpen) return;
 
     const onPointerDown = (event) => {
       if (navRef.current && !navRef.current.contains(event.target)) close();
@@ -45,7 +47,7 @@ export default function Navbar() {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, katalogOpen]);
+  }, [open, katalogOpen, profilOpen]);
 
   return (
     <nav ref={navRef} className="fixed top-0 left-0 z-50 w-full bg-ink border-b border-line">
@@ -126,6 +128,14 @@ export default function Navbar() {
                   </span>
                 </span>
                 <span className="flex items-center gap-4">
+                  <Link to="/profil" onClick={close} className="underline underline-offset-4">
+                    Profil
+                  </Link>
+                  {user.role === "admin" && (
+                    <Link to="/profil#admin-peran" onClick={close} className="underline underline-offset-4">
+                      Kelola peran
+                    </Link>
+                  )}
                   {perluAjukanPeran(user) && (
                     <Link to="/minta-peran" onClick={close} className="underline underline-offset-4">
                       Ajukan peran
@@ -149,22 +159,55 @@ export default function Navbar() {
 
         <div className="hidden xl:flex lg:justify-self-end items-center gap-5">
           {user ? (
-            <>
-              <span className="flex items-center gap-2">
-                Hai, <span className="font-medium">{user.name}</span>
+            <div className="relative">
+              <button
+                type="button"
+                className="flex items-center gap-2"
+                aria-expanded={profilOpen}
+                aria-controls="menu-profil"
+                aria-haspopup="menu"
+                onClick={() => setProfilOpen(!profilOpen)}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green font-semibold text-ink" aria-hidden="true">
+                  {(user.name ?? "?").trim().charAt(0).toUpperCase() || "?"}
+                </span>
+                <span className="max-w-32 truncate font-medium">{user.name}</span>
                 <span className="rounded-full border border-cyan/50 bg-cyan/10 px-2 py-0.5 text-xs text-cyan">
                   {labelStatusPeran(user)}
                 </span>
-              </span>
-              {perluAjukanPeran(user) && (
-                <Link to="/minta-peran" className="underline underline-offset-4">
-                  Ajukan peran
-                </Link>
-              )}
-              <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
-                Keluar
+                <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${profilOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
               </button>
-            </>
+              {profilOpen && (
+                <ul id="menu-profil" role="menu" className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-line bg-raised p-3 shadow-[0_5px_0_0_#ff4bd8]">
+                  <li>
+                    <Link to="/profil" role="menuitem" onClick={close} className={linkClass}>
+                      Profil Saya
+                    </Link>
+                  </li>
+                  {perluAjukanPeran(user) && (
+                    <li>
+                      <Link to="/minta-peran" role="menuitem" onClick={close} className={linkClass}>
+                        Ajukan Peran
+                      </Link>
+                    </li>
+                  )}
+                  {user.role === "admin" && (
+                    <li>
+                      <Link to="/profil#admin-peran" role="menuitem" onClick={close} className={linkClass}>
+                        Kelola Permintaan Peran
+                      </Link>
+                    </li>
+                  )}
+                  <li className="mt-2 border-t border-line/40 pt-2">
+                    <button type="button" role="menuitem" onClick={handleKeluar} className={linkClass}>
+                      Keluar
+                    </button>
+                  </li>
+                </ul>
+              )}
+            </div>
           ) : (
             <Link to="/masuk" className="underline underline-offset-4">
               Masuk
