@@ -22,7 +22,7 @@ Konten OSN di `frontend/src/data/osn-*.js` adalah sumber kebenaran, termasuk sil
     cd frontend && node scripts/export-osn.mjs
     cd ../backend && php artisan db:seed --class=OsnSeeder --force
 - Skor terbaik kuis, tryout, dan mini games disimpan di browser, lalu disinkronkan ke akun saat pengguna masuk.
-- Akun pengguna (Laravel Sanctum).
+- Akun pengguna (Laravel Sanctum) dengan peran `student` (siswa) atau `teacher` (guru). Peran dipilih di halaman Masuk/Daftar dan ditampilkan di bilah navigasi.
 
 ## Fitur
 
@@ -189,8 +189,8 @@ Endpoint API:
 - `GET /api/katalog/{smp|sma}` — satu jenjang.
 - `GET /api/osn` — seluruh konten silabus OSN (SMP 3 bidang, SMA 9 bidang, 71 modul).
 - `GET /api/osn/{smp|sma}` — silabus OSN satu jenjang.
-- `POST /api/register` — daftar akun, mengembalikan token.
-- `POST /api/login` — masuk, mengembalikan token. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
+- `POST /api/register` - daftar akun, mengembalikan token. Field opsional `role` berisi `student` atau `teacher` (default `student`).
+- `POST /api/login` - masuk, mengembalikan token. Jika field `role` dikirim, nilainya harus sesuai dengan peran akun. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
 - `GET /api/me` — profil pemilik token (`Authorization: Bearer <token>`).
 - `POST /api/logout` — mencabut token yang sedang dipakai.
 - `GET /api/progres` dan `PUT /api/progres` — membaca dan menyimpan skor milik pemilik token.
