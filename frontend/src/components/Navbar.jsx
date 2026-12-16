@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../lib/auth.jsx";
 import Logo from "./Logo.jsx";
 
 const linkClass = "block py-2 hover:underline underline-offset-4";
@@ -7,20 +8,58 @@ const linkClass = "block py-2 hover:underline underline-offset-4";
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [katalogOpen, setKatalogOpen] = useState(false);
+  const navRef = useRef(null);
+  const { pathname, hash } = useLocation();
+  const { user, keluar } = useAuth();
 
   const close = () => {
     setOpen(false);
     setKatalogOpen(false);
   };
 
+  async function handleKeluar() {
+    await keluar();
+    close();
+  }
+
+  // Tutup menu setelah pindah halaman atau pindah anchor.
+  useEffect(() => {
+    close();
+  }, [pathname, hash]);
+
+  // Tutup menu mobile/dropdown saat klik di luar atau tekan Escape.
+  useEffect(() => {
+    if (!open && !katalogOpen) return;
+
+    const onPointerDown = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) close();
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") close();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, katalogOpen]);
+
   return (
-    <nav className="fixed top-0 left-0 z-50 w-full bg-ink border-b border-line">
+    <nav ref={navRef} className="fixed top-0 left-0 z-50 w-full bg-ink border-b border-line">
       <div className="container-page flex flex-col lg:flex-row lg:items-center lg:justify-between py-4">
         <div className="flex items-center justify-between">
           <Link to="/" onClick={close} aria-label="SongoSains">
             <Logo />
           </Link>
-          <button className="lg:hidden w-8 h-8" aria-label="Menu" onClick={() => setOpen(!open)}>
+          <button
+            className="lg:hidden w-8 h-8"
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="menu-utama"
+            onClick={() => setOpen(!open)}
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-8 h-8">
               <path
                 strokeLinecap="round"
@@ -32,7 +71,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        <ul className={`${open ? "flex" : "hidden"} lg:flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-6 xl:gap-8 mt-4 lg:mt-0 text-base xl:text-lg`}>
+        <ul id="menu-utama" className={`${open ? "flex" : "hidden"} lg:flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-6 xl:gap-8 mt-4 lg:mt-0 text-base xl:text-lg`}>
           <li>
             <NavLink to="/" end onClick={close} className={linkClass}>Beranda</NavLink>
           </li>
@@ -41,6 +80,7 @@ export default function Navbar() {
               type="button"
               className={`${linkClass} flex items-center gap-1`}
               aria-expanded={katalogOpen}
+              aria-controls="menu-jenjang"
               onClick={() => setKatalogOpen(!katalogOpen)}
             >
               Jenjang
@@ -49,9 +89,19 @@ export default function Navbar() {
               </svg>
             </button>
             {katalogOpen && (
-              <ul className="pl-4 lg:pl-0 lg:absolute lg:top-full lg:left-0 lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#38e8ff]">
+              <ul id="menu-jenjang" className="pl-4 lg:pl-0 lg:absolute lg:top-full lg:left-0 lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#38e8ff]">
                 <li><Link to="/katalog/smp" onClick={close} className={linkClass}>SMP</Link></li>
+                <li>
+                  <Link to="/osn/smp" onClick={close} className={`${linkClass} pl-4 text-base`}>
+                    OSN SMP
+                  </Link>
+                </li>
                 <li><Link to="/katalog/sma" onClick={close} className={linkClass}>SMA</Link></li>
+                <li>
+                  <Link to="/osn/sma" onClick={close} className={`${linkClass} pl-4 text-base`}>
+                    OSN SMA
+                  </Link>
+                </li>
               </ul>
             )}
           </li>
@@ -64,11 +114,42 @@ export default function Navbar() {
           <li>
             <NavLink to="/tentang" onClick={close} className={linkClass}>Tentang Kami</NavLink>
           </li>
+
+          <li className="lg:hidden border-t border-line/20 mt-2 pt-4">
+            {user ? (
+              <div className="flex items-center justify-between gap-4">
+                <span>Hai, <span className="font-medium">{user.name}</span></span>
+                <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
+                  Keluar
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-5">
+                <Link to="/masuk" onClick={close} className="underline underline-offset-4">Masuk</Link>
+                <Link to="/daftar" onClick={close} className="underline underline-offset-4">Daftar</Link>
+              </div>
+            )}
+            <Link to="/katalog/smp" onClick={close} className="btn-primary w-full mt-4">
+              Mulai Belajar
+            </Link>
+          </li>
         </ul>
 
-        <Link to="/katalog/smp" onClick={close} className="hidden xl:inline-flex btn-secondary">
-          Mulai Belajar
-        </Link>
+        <div className="hidden xl:flex items-center gap-5">
+          {user ? (
+            <>
+              <span>Hai, <span className="font-medium">{user.name}</span></span>
+              <button type="button" onClick={handleKeluar} className="underline underline-offset-4">
+                Keluar
+              </button>
+            </>
+          ) : (
+            <Link to="/masuk" className="underline underline-offset-4">Masuk</Link>
+          )}
+          <Link to="/katalog/smp" onClick={close} className="btn-secondary px-5 py-2 text-base">
+            Mulai Belajar
+          </Link>
+        </div>
       </div>
     </nav>
   );
