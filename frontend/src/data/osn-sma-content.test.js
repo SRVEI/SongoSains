@@ -21,6 +21,31 @@ const modulWajib = {
   ],
 };
 
+test("setiap modul OSN di semua bidang memenuhi kelengkapan materi minimum", () => {
+  for (const jenjang of ["smp", "sma"]) {
+    for (const [bidang, daftar] of Object.entries(osnSilabus[jenjang])) {
+      assert.ok(daftar.length > 0, `Bidang ${jenjang}/${bidang} harus memiliki modul`);
+
+      for (const modul of daftar) {
+        const label = `${jenjang}/${bidang}/${modul.slug}`;
+        assert.ok(modul.ringkas?.trim(), `${label} memerlukan ringkasan`);
+        assert.ok(modul.poin?.length >= 5, `${label} memerlukan minimal 5 konsep`);
+        assert.ok(modul.rumus?.length >= 3, `${label} memerlukan minimal 3 rumus`);
+        assert.ok(modul.tryout?.length >= 3, `${label} memerlukan minimal 3 soal`);
+        assert.ok(modul.narasi?.trim(), `${label} memerlukan narasi video`);
+        assert.ok(modul.video?.trim(), `${label} memerlukan rekomendasi video`);
+        assert.ok(modul.ar, `${label} memerlukan preset AR/3D`);
+
+        for (const soal of modul.tryout) {
+          assert.ok(Number.isInteger(soal.jawaban), `${label} memiliki indeks jawaban`);
+          assert.ok(soal.jawaban >= 0 && soal.jawaban < soal.pilihan.length);
+          assert.ok(soal.bahas?.trim(), `${label} memiliki pembahasan soal`);
+        }
+      }
+    }
+  }
+});
+
 test("silabus Biologi dan Astronomi SMA berisi materi lengkap untuk setiap bab", () => {
   for (const [bidang, slugs] of Object.entries(modulWajib)) {
     const modulBidang = osnSilabus.sma[bidang];

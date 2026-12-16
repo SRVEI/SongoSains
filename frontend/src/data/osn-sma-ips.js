@@ -22,6 +22,14 @@ export const silabusSmaIps = {
           istilah: "Struktur pasar dan kegagalan pasar",
           isi: "Persaingan sempurna, monopolistik, oligopoli, dan monopoli berbeda dalam kekuatan harga, hambatan masuk, dan efisiensi; kegagalan pasar muncul akibat eksternalitas, barang publik, informasi asimetris, dan kekuatan monopoli.",
         },
+        {
+          istilah: "Teori produksi dan biaya",
+          isi: "Produksi jangka pendek tunduk pada hukum hasil marjinal yang menurun, sedangkan jangka panjang ditentukan oleh skala hasil (increasing, constant, atau decreasing returns to scale). Struktur biaya memisahkan biaya tetap dan variabel serta membedakan biaya rata-rata (AC) dan biaya marjinal (MC).",
+        },
+        {
+          istilah: "Kesejahteraan pasar dan intervensi pemerintah",
+          isi: "Surplus konsumen dan produsen mengukur manfaat perdagangan. Intervensi seperti pajak, subsidi, harga eceran tertinggi atau terendah, dan kuota mengubah keseimbangan serta dapat menimbulkan deadweight loss. Analisis OSN menuntut perbandingan kesejahteraan sebelum dan sesudah intervensi.",
+        },
       ],
       rumus: [
         {
@@ -33,6 +41,16 @@ export const silabusSmaIps = {
           nama: "Kondisi optimum konsumen",
           rumus: "MUx/Px = MUy/Py dan Px·X + Py·Y = I",
           ket: "Utilitas maksimum tercapai saat utilitas marjinal per rupiah sama untuk semua barang dan seluruh pendapatan I terpakai.",
+        },
+        {
+          nama: "Laba ekonomi",
+          rumus: "π = TR - TC = P·Q - TC",
+          ket: "Laba maksimum dicapai saat penerimaan marjinal sama dengan biaya marjinal (MR = MC).",
+        },
+        {
+          nama: "Surplus konsumen pada permintaan linear",
+          rumus: "CS = ½ × (P_maks - P*) × Q*",
+          ket: "Selisih antara harga maksimum yang mau dibayar konsumen dan harga keseimbangan P* dikalikan kuantitas keseimbangan Q*.",
         },
       ],
       tryout: [
@@ -96,6 +114,14 @@ export const silabusSmaIps = {
           istilah: "Model AD-AS dan multiplier",
           isi: "Keseimbangan makro terjadi pada perpotongan permintaan agregat dan penawaran agregat; perubahan belanja otonom diperbesar oleh efek pengganda yang besarnya dipengaruhi kecenderungan mengonsumsi marjinal dan kebocoran.",
         },
+        {
+          istilah: "Uang, perbankan, dan kebijakan moneter",
+          isi: "Jumlah uang beredar (M1, M2) dipengaruhi operasi pasar terbuka, suku bunga diskonto, dan rasio cadangan wajib. Bank sentral menjaga stabilitas nilai rupiah dan inflasi melalui instrumen tersebut serta koordinasi dengan kebijakan fiskal.",
+        },
+        {
+          istilah: "Siklus ekonomi dan kesenjangan output",
+          isi: "Perekonomian berfluktuasi antara ekspansi, puncak, resesi, dan pemulihan. Output gap mengukur selisih PDB aktual terhadap PDB potensial; pengangguran siklikal dan tekanan inflasi bergerak mengikuti fase siklus ekonomi.",
+        },
       ],
       rumus: [
         {
@@ -107,6 +133,16 @@ export const silabusSmaIps = {
           nama: "Pengganda pengeluaran sederhana",
           rumus: "k = 1 / (1 - MPC) = 1 / MPS",
           ket: "MPC kecenderungan mengonsumsi marjinal, MPS kecenderungan menabung marjinal. Perubahan output ΔY = k × ΔA.",
+        },
+        {
+          nama: "PDB riil dan deflator PDB",
+          rumus: "PDB riil = (PDB nominal / Deflator PDB) × 100",
+          ket: "Deflator PDB = (PDB nominal / PDB riil) × 100; dipakai untuk memisahkan perubahan harga dari perubahan kuantitas.",
+        },
+        {
+          nama: "Persamaan kuantitas uang",
+          rumus: "M × V = P × T",
+          ket: "M jumlah uang beredar, V perputaran uang, P tingkat harga, T volume transaksi. Dalam jangka panjang pertumbuhan uang berlebihan mendorong inflasi.",
         },
       ],
       tryout: [
@@ -165,6 +201,14 @@ export const silabusSmaIps = {
           istilah: "Laporan keuangan dasar",
           isi: "Neraca, laporan laba rugi, dan arus kas memberikan informasi posisi, kinerja, dan likuiditas; rasio keuangan digunakan untuk menilai profitabilitas, solvabilitas, dan efisiensi perusahaan.",
         },
+        {
+          istilah: "Bunga majemuk dan anuitas",
+          isi: "Nilai uang berubah karena bunga majemuk dan inflasi. Anuitas mengubah rangkaian pembayaran sama besar menjadi nilai kini atau nilai akhir; prinsip ini dipakai untuk menghitung cicilan kredit, tabungan pensiun, dan imbal hasil investasi.",
+        },
+        {
+          istilah: "Pasar modal dan lembaga keuangan",
+          isi: "Saham, obligasi, dan reksa dana memfasilitasi aliran dana dari penabung ke pelaku usaha. Harga aset mencerminkan ekspektasi arus kas dan risiko; bank, asuransi, dan pasar modal diawasi untuk menjaga stabilitas sistem keuangan.",
+        },
       ],
       rumus: [
         {
@@ -176,6 +220,16 @@ export const silabusSmaIps = {
           nama: "Rasio lancar (current ratio)",
           rumus: "Current Ratio = Aset Lancar / Liabilitas Jangka Pendek",
           ket: "Mengukur kemampuan memenuhi kewajiban jangka pendek; nilai terlalu rendah menandakan risiko likuiditas.",
+        },
+        {
+          nama: "Bunga majemuk",
+          rumus: "FV = PV × (1 + r)^n",
+          ket: "FV nilai akhir, PV nilai kini, r suku bunga per periode, n jumlah periode. Jika bunga dimajemukkan m kali per tahun, r dibagi m dan n dikali m.",
+        },
+        {
+          nama: "Nilai bersih sekarang (NPV)",
+          rumus: "NPV = Σ (CF_t / (1 + r)^t) - C0",
+          ket: "CF_t arus kas periode t, C0 investasi awal, r tingkat diskonto. Proyek layak dilanjutkan bila NPV positif.",
         },
       ],
       tryout: [
@@ -239,6 +293,14 @@ export const silabusSmaIps = {
           istilah: "Proteksi dan integrasi ekonomi",
           isi: "Tarif, kuota, dan subsidi melindungi produsen domestik tetapi menimbulkan distorsi dan kerugian kesejahteraan; integrasi seperti kawasan perdagangan bebas menurunkan hambatan antaranggota namun bisa menciptakan trade creation/diversion.",
         },
+        {
+          istilah: "Kurs dan paritas daya beli",
+          isi: "Nilai tukar nominal menyatakan harga mata uang asing dalam rupiah, sedangkan nilai tukar riil memperhitungkan perbedaan tingkat harga. Paritas daya beli (PPP) menjelaskan kecenderungan kurs jangka panjang menuju kesamaan daya beli antarnegara.",
+        },
+        {
+          istilah: "Kebijakan perdagangan dan integrasi ekonomi",
+          isi: "Tarif, kuota, subsidi ekspor, dan standar teknis memengaruhi volume serta kesejahteraan perdagangan. Integrasi seperti FTA, customs union, dan pasar bersama menurunkan hambatan antarnegara, tetapi dapat menimbulkan trade diversion.",
+        },
       ],
       rumus: [
         {
@@ -250,6 +312,16 @@ export const silabusSmaIps = {
           nama: "Syarat perdagangan (terms of trade)",
           rumus: "TOT = (Indeks Harga Ekspor / Indeks Harga Impor) × 100",
           ket: "TOT naik berarti nilai ekspor relatif membaik terhadap impor, sehingga daya beli ekspor meningkat.",
+        },
+        {
+          nama: "Paritas daya beli (PPP)",
+          rumus: "E_PPP = P_domestik / P_asing",
+          ket: "Kurs teoretis ketika satu unit mata uang memiliki daya beli yang sama di kedua negara; dalam praktik sering ditulis E = P/P*.",
+        },
+        {
+          nama: "Harga domestik dengan tarif ad valorem",
+          rumus: "P_d = P_w × (1 + t)",
+          ket: "P_w harga dunia, t tarif dalam desimal. Tarif menaikkan harga bagi konsumen, melindungi produsen domestik, dan mengurangi surplus konsumen.",
         },
       ],
       tryout: [
@@ -318,6 +390,14 @@ export const silabusSmaIps = {
           istilah: "Pembangunan berkelanjutan",
           isi: "Pembangunan berkelanjutan menyeimbangkan tujuan ekonomi, sosial, dan lingkungan agar kebutuhan kini terpenuhi tanpa mengorbankan kemampuan generasi mendatang, termasuk pengelolaan sumber daya dan eksternalitas lingkungan.",
         },
+        {
+          istilah: "Teori pertumbuhan dan sumber pertumbuhan",
+          isi: "Model Harrod-Domar menekankan tabungan dan rasio modal-output, sedangkan model Solow menambahkan tenaga kerja dan kemajuan teknologi sebagai sumber pertumbuhan jangka panjang. Pertumbuhan ekonomi diperlukan, tetapi belum cukup untuk pembangunan yang inklusif.",
+        },
+        {
+          istilah: "Indeks pembangunan manusia dan capaian sosial",
+          isi: "IPM menggabungkan dimensi kesehatan (umur harapan hidup), pendidikan (harapan dan rata-rata lama sekolah), serta standar hidup layak (pendapatan per kapita PPP). Indikator kemiskinan multidimensi melengkapi gambaran kesejahteraan.",
+        },
       ],
       rumus: [
         {
@@ -329,6 +409,16 @@ export const silabusSmaIps = {
           nama: "PDB per kapita",
           rumus: "PDB per kapita = PDB riil / Jumlah penduduk",
           ket: "Indikator kasar rata-rata output per orang; tidak menangkap distribusi pendapatan dan kualitas lingkungan.",
+        },
+        {
+          nama: "Model pertumbuhan Harrod-Domar",
+          rumus: "g = s / k",
+          ket: "g laju pertumbuhan ekonomi, s tingkat tabungan, k rasio modal-output inkremental (ICOR). Semakin tinggi efisiensi modal, semakin besar pertumbuhan.",
+        },
+        {
+          nama: "Indeks Pembangunan Manusia (IPM)",
+          rumus: "IPM = (I_kesehatan × I_pendidikan × I_pendapatan)^(1/3)",
+          ket: "Setiap dimensi dinormalisasi ke rentang 0-1 lalu dirata-ratakan secara geometris; nilainya dikali 100 untuk skala 0-100.",
         },
       ],
       tryout: [
@@ -397,6 +487,14 @@ export const silabusSmaIps = {
           istilah: "Evaluasi dampak dan trade-off",
           isi: "Setiap kebijakan memiliki biaya peluang dan efek distribusi; evaluasi yang baik membandingkan manfaat, risiko, dan kelompok yang terdampak dalam jangka pendek maupun panjang.",
         },
+        {
+          istilah: "Kerangka analisis biaya-manfaat dan marjinal",
+          isi: "Keputusan ekonomi dievaluasi dengan membandingkan manfaat dan biaya marjinal, bukan rata-rata. Analisis biaya-manfaat serta perhitungan opportunity cost dipakai untuk menilai kelayakan proyek atau kebijakan.",
+        },
+        {
+          istilah: "Validitas data dan komunikasi rekomendasi",
+          isi: "Kesimpulan harus memisahkan fakta, asumsi, dan opini serta mempertimbangkan keterbatasan data. Rekomendasi kebijakan yang baik disertai kriteria keberhasilan, indikator terukur, dan penilaian risiko implementasi.",
+        },
       ],
       rumus: [
         {
@@ -408,6 +506,16 @@ export const silabusSmaIps = {
           nama: "Tingkat pengangguran terbuka",
           rumus: "TPT = (Jumlah penganggur / Angkatan kerja) × 100%",
           ket: "Angkatan kerja adalah penduduk bekerja plus penganggur yang aktif mencari kerja.",
+        },
+        {
+          nama: "Nilai bersih sekarang (NPV) proyek",
+          rumus: "NPV = Σ (B_t - C_t) / (1 + r)^t",
+          ket: "B_t manfaat dan C_t biaya pada periode t, r tingkat diskonto sosial. Proyek layak bila NPV > 0.",
+        },
+        {
+          nama: "Rasio manfaat-biaya (BCR)",
+          rumus: "BCR = Σ (B_t / (1 + r)^t) / Σ (C_t / (1 + r)^t)",
+          ket: "BCR > 1 menunjukkan manfaat terdiskonto melebihi biaya terdiskonto; semakin besar nilainya semakin layak proyek.",
         },
       ],
       tryout: [
@@ -473,6 +581,14 @@ export const silabusSmaIps = {
           istilah: "Kebencanaan geologi",
           isi: "Gempa, letusan gunung api, dan gerakan massa dipengaruhi kondisi geologi lokal; mitigasi memerlukan pemahaman sumber, jalur, dan karakter material Bumi.",
         },
+        {
+          istilah: "Batuan beku, sedimen, dan metamorf",
+          isi: "Batuan beku diklasifikasikan berdasarkan komposisi mineral dan tekstur (faneritik atau afanitik), batuan sedimen berdasarkan ukuran butir dan asal (klastik, kimia, organik), sedangkan batuan metamorf berdasarkan jenis metamorfisme (kontak atau regional) dan tekstur foliasi.",
+        },
+        {
+          istilah: "Stratigrafi dan skala waktu geologi",
+          isi: "Prinsip superposisi, horizontalitas awal, kesinambungan lateral, dan biostratigrafi menyusun urutan lapisan. Eon, era, periode, dan kala membagi sejarah Bumi dari Hadean hingga Kuarter; batas waktu ditandai perubahan fosil dan peristiwa global.",
+        },
       ],
       rumus: [
         {
@@ -484,6 +600,16 @@ export const silabusSmaIps = {
           nama: "Gradien geotermal",
           rumus: "G = ΔT / Δz",
           ket: "Perubahan suhu per satuan kedalaman; rata-rata kerak benua sekitar 25-30 °C/km namun bervariasi menurut setting tektonik.",
+        },
+        {
+          nama: "Porositas batuan",
+          rumus: "φ = (V_rongga / V_total) × 100%",
+          ket: "Perbandingan volume ruang kosong terhadap volume total batuan; menentukan kemampuan menyimpan fluida seperti air atau minyak.",
+        },
+        {
+          nama: "Hukum Darcy (aliran air tanah)",
+          rumus: "Q = K × A × (Δh / L)",
+          ket: "Q debit aliran, K konduktivitas hidrolik, A luas penampang, Δh/L gradien hidrolik. Menggambarkan aliran laminar melalui medium berpori.",
         },
       ],
       tryout: [
@@ -542,6 +668,14 @@ export const silabusSmaIps = {
           istilah: "Sistem cuaca dan front",
           isi: "Pertemuan massa udara berbeda sifat memunculkan front dingin, hangat, atau oklusi; sistem tropis seperti siklon tropis memperoleh energi dari pelepasan panas laten di atas laut hangat.",
         },
+        {
+          istilah: "Radiasi dan neraca energi atmosfer",
+          isi: "Atmosfer memanas terutama dari permukaan bumi melalui radiasi inframerah, konduksi, dan konveksi. Neraca radiasi menentukan suhu rata-rata Bumi dan menjadi dasar pemahaman efek rumah kaca serta perubahan iklim.",
+        },
+        {
+          istilah: "Stabilitas atmosfer dan cuaca ekstrem",
+          isi: "Udara yang naik mendingin mengikuti lapse rate; stabilitas atmosfer menentukan apakah awan tumbuh vertikal. Ketidakstabilan memicu badai konvektif, sedangkan interaksi monsun, El Niño-La Niña, dan siklon tropis membentuk pola cuaca ekstrem di Indonesia.",
+        },
       ],
       rumus: [
         {
@@ -553,6 +687,16 @@ export const silabusSmaIps = {
           nama: "Laju susut adiabatik kering (DALR)",
           rumus: "Γd ≈ 9,8 °C/km",
           ket: "Parsel udara kering tak jenuh mendingin sekitar 9,8 °C tiap naik 1 km; dibandingkan dengan laju lapse lingkungan untuk menilai kestabilan.",
+        },
+        {
+          nama: "Parameter Coriolis",
+          rumus: "f = 2Ω sin φ",
+          ket: "Ω kecepatan sudut rotasi Bumi (7,29 × 10^-5 rad/s), φ lintang. Menentukan pembelokan angin dan arus laut; nol di ekuator.",
+        },
+        {
+          nama: "Persamaan hidrostatik atmosfer",
+          rumus: "dp/dz = -ρ g",
+          ket: "Tekanan berkurang terhadap ketinggian sesuai densitas udara ρ dan gravitasi g; dasar perhitungan tekanan dan ketinggian atmosfer.",
         },
       ],
       tryout: [
@@ -616,6 +760,14 @@ export const silabusSmaIps = {
           istilah: "Interaksi laut-atmosfer",
           isi: "Pertukaran panas dan uap air antara laut dan atmosfer memengaruhi cuaca-iklim; fenomena ENSO (El Nino/La Nina) mengubah pola suhu permukaan laut Pasifik dan berdampak pada presipitasi regional.",
         },
+        {
+          istilah: "Topografi dasar laut dan sedimen",
+          isi: "Relief dasar laut meliputi paparan benua, lereng benua, palung, punggungan tengah samudra, dan dataran abisal. Sedimen laut berasal dari daratan, vulkanisme, dan sisa organisme; laju pengendapannya mencerminkan kedalaman serta arus.",
+        },
+        {
+          istilah: "Kimia air laut dan siklus karbon",
+          isi: "Salinitas, pH, dan gas terlarut menentukan kehidupan laut. Laut menyerap karbon dioksida atmosfer dan mengangkutnya ke laut dalam melalui pompa biologis serta sirkulasi termohalin; pengasaman laut mengganggu organisme bercangkang.",
+        },
       ],
       rumus: [
         {
@@ -627,6 +779,16 @@ export const silabusSmaIps = {
           nama: "Salinitas praktis (konsep)",
           rumus: "S ≈ (massa garam terlarut / massa air laut) × 1000‰",
           ket: "Salinitas rata-rata laut ~35‰. Naik jika evaporasi tinggi atau pembentukan es laut, turun karena presipitasi dan limpasan sungai.",
+        },
+        {
+          nama: "Tekanan hidrostatik laut",
+          rumus: "p = ρ × g × h",
+          ket: "Tekanan bertambah sekitar 1 atm setiap kenaikan kedalaman 10 meter karena densitas air laut sekitar 1.025 kg/m³.",
+        },
+        {
+          nama: "Periode gelombang",
+          rumus: "T = λ / c",
+          ket: "T periode, λ panjang gelombang, c kecepatan rambat. Untuk gelombang laut dalam berlaku c = √(gλ / 2π).",
         },
       ],
       tryout: [
@@ -695,6 +857,14 @@ export const silabusSmaIps = {
           istilah: "Metode survei geofisika",
           isi: "Metode seismik, gravitasi, magnetik, dan geolistrik saling melengkapi untuk mengidentifikasi struktur, reservoir, atau patahan; interpretasi memerlukan model fisis dan kontrol geologi.",
         },
+        {
+          istilah: "Seismologi dan karakterisasi gempa",
+          isi: "Gelombang P (longitudinal) lebih cepat daripada gelombang S (transversal), dan hanya P yang merambat melalui cairan sehingga struktur inti Bumi dapat disimpulkan. Magnitudo mengukur energi gempa, sedangkan intensitas menggambarkan dampak di permukaan.",
+        },
+        {
+          istilah: "Gaya berat, isostasi, dan metode geolistrik",
+          isi: "Anomali gaya berat mencerminkan perbedaan densitas batuan dan keadaan isostasi kerak. Survei gravitasi, magnetik, seismik, dan resistivitas listrik digunakan untuk memetakan struktur bawah permukaan, geotermal, dan sumber daya.",
+        },
       ],
       rumus: [
         {
@@ -706,6 +876,16 @@ export const silabusSmaIps = {
           nama: "Hukum gravitasi Newton (dasar anomali)",
           rumus: "g = G M / r^2",
           ket: "Percepatan gravitasi bergantung massa M dan jarak r; variasi lokal g menunjukkan kontras densitas bawah permukaan.",
+        },
+        {
+          nama: "Magnitudo momen gempa",
+          rumus: "M_w = (2/3) log10(M_0) - 10,7",
+          ket: "M0 momen seismik dalam dyne·cm. Skala magnitudo momen lebih akurat untuk gempa besar dibandingkan skala Richter.",
+        },
+        {
+          nama: "Hukum Snell pada gelombang seismik",
+          rumus: "sin i1 / V1 = sin i2 / V2",
+          ket: "i sudut datang terhadap normal, V kecepatan gelombang pada lapisan. Menjelaskan pembiasan dan pemantulan gelombang di batas lapisan.",
         },
       ],
       tryout: [
@@ -769,12 +949,30 @@ export const silabusSmaIps = {
           istilah: "Evolusi dan lingkungan purba",
           isi: "Perubahan morfologi fosil merekam evolusi dan kepunahan; asosiasi fosil dan sedimen dipakai merekonstruksi paleolingkungan seperti laut dangkal, delta, atau darat.",
         },
+        {
+          istilah: "Tafonomi dan lingkungan pengendapan",
+          isi: "Tafonomi mempelajari proses dari kematian organisme hingga menjadi fosil: pembusukan, transportasi, penguburan, dan mineralisasi. Lingkungan pengendapan berenergi rendah dan minim oksigen lebih mendukung keawetan fosil.",
+        },
+        {
+          istilah: "Fosil dan rekonstruksi evolusi",
+          isi: "Fosil tidak hanya tulang, tetapi juga jejak kaki, kotoran, dan cetakan. Perbandingan morfologi fosil dengan organisme modern membantu merekonstruksi hubungan kekerabatan, evolusi, dan peristiwa kepunahan massal.",
+        },
       ],
       rumus: [
         {
           nama: "Penentuan umur absolut radiometrik",
           rumus: "t = (T1/2 / ln 2) × ln(1 + D/P)",
           ket: "D jumlah isotop anak, P isotop induk tersisa, T1/2 waktu paruh. Digunakan bila sistem tertutup sejak mineral terbentuk.",
+        },
+        {
+          nama: "Laju sedimentasi",
+          rumus: "Laju = tebal lapisan / selang waktu",
+          ket: "Dinyatakan dalam mm/tahun atau m/juta tahun; membantu memperkirakan lama pengendapan suatu formasi.",
+        },
+        {
+          nama: "Kesamaan fauna Jaccard (korelasi biostratigrafi)",
+          rumus: "J = c / (a + b - c)",
+          ket: "a jumlah spesies lokasi A, b jumlah spesies lokasi B, c spesies yang sama. Nilai mendekati 1 menunjukkan umur dan lingkungan pengendapan yang mirip.",
         },
       ],
       tryout: [
@@ -843,6 +1041,14 @@ export const silabusSmaIps = {
           istilah: "Eksplorasi dan penginderaan planet",
           isi: "Data wahana, spektrum, dan kawah tumbukan digunakan menafsirkan komposisi, umur permukaan relatif, dan proses geologi planet lain tanpa sampel langsung yang melimpah.",
         },
+        {
+          istilah: "Atmosfer, iklim, dan magnetosfer planet",
+          isi: "Atmosfer planet terbentuk dari gas yang tertahan gravitasi dan keluaran vulkanik; planet kecil seperti Mars dan Merkurius lebih mudah kehilangan atmosfer. Efek rumah kaca, albedo, dan jarak dari Matahari menentukan suhu permukaan, sedangkan medan magnet melindungi atmosfer dari angin matahari.",
+        },
+        {
+          istilah: "Metode deteksi eksoplanet dan eksplorasi",
+          isi: "Eksoplanet dideteksi melalui transit (penurunan cahaya bintang), kecepatan radial (pergeseran Doppler), microlensing, dan pencitraan langsung. Misi luar angkasa dan rover mempelajari geologi, air, dan potensi kehidupan di Mars, Europa, dan Titan.",
+        },
       ],
       rumus: [
         {
@@ -854,6 +1060,16 @@ export const silabusSmaIps = {
           nama: "Kecepatan lepas",
           rumus: "v_esc = √(2GM/R)",
           ket: "Kecepatan minimum lepas dari pengaruh gravitasi benda bermassa M dan jari-jari R; menentukan kemampuan planet mempertahankan atmosfer.",
+        },
+        {
+          nama: "Kedalaman transit eksoplanet",
+          rumus: "ΔF / F ≈ (R_p / R_*)²",
+          ket: "R_p jari-jari planet, R_* jari-jari bintang. Semakin besar planet relatif terhadap bintangnya, semakin dalam penurunan kecerlangan saat transit.",
+        },
+        {
+          nama: "Hukum Titius-Bode (empiris)",
+          rumus: "a ≈ 0,4 + 0,3 × 2^n AU",
+          ket: "n = -∞, 0, 1, 2, ... memberikan jarak orbit planet Tata Surya secara pendekatan. Ini pola empiris, bukan hukum fisika yang diturunkan dari dinamika.",
         },
       ],
       tryout: [
@@ -919,6 +1135,14 @@ export const silabusSmaIps = {
           istilah: "Biogeografi fisik",
           isi: "Persebaran bioma dipengaruhi iklim, tanah, dan relief; perubahan kondisi fisik dapat menggeser batas ekosistem dan keanekaragaman hayati.",
         },
+        {
+          istilah: "Pedosfer dan proses pembentukan tanah",
+          isi: "Tanah terbentuk dari pelapukan batuan induk yang dipengaruhi iklim, organisme, topografi, dan waktu. Profil tanah terdiri atas horizon O, A, B, C, dan R; tekstur, struktur, pH, serta bahan organik menentukan kesuburannya.",
+        },
+        {
+          istilah: "Bentukan lahan dan tenaga geologi",
+          isi: "Tenaga endogen (tektonik dan vulkanisme) membentuk struktur relief, sedangkan tenaga eksogen (pelapukan, erosi, transportasi, sedimentasi) meratakan dan membentuk bentang lahan fluvial, karst, aeolian, dan glasial.",
+        },
       ],
       rumus: [
         {
@@ -930,6 +1154,16 @@ export const silabusSmaIps = {
           nama: "Lapse rate suhu (rata-rata troposfer)",
           rumus: "ΔT ≈ -6,5 °C per 1 km kenaikan",
           ket: "Suhu udara rata-rata turun sekitar 0,65 °C per 100 m pada atmosfer standar; variasi lokal dipengaruhi kelembapan dan kondisi cuaca.",
+        },
+        {
+          nama: "Gradien sungai",
+          rumus: "S = Δh / L",
+          ket: "Δh beda tinggi antara dua titik, L jarak horizontal. Gradien besar menandakan aliran cepat dan erosi kuat dari hulu ke hilir.",
+        },
+        {
+          nama: "Indeks ariditas de Martonne",
+          rumus: "I = P / (T + 10)",
+          ket: "P curah hujan tahunan (mm), T suhu rata-rata tahunan (°C). Nilai kecil menunjukkan iklim kering; dipakai mengklasifikasikan zona iklim.",
         },
       ],
       tryout: [
@@ -988,6 +1222,14 @@ export const silabusSmaIps = {
           istilah: "Aktivitas ekonomi dalam ruang",
           isi: "Lokasi kegiatan pertanian, industri, dan jasa dipengaruhi akses bahan baku, pasar, transportasi, dan aglomerasi; teori lokasi membantu menjelaskan pola pusat pertumbuhan.",
         },
+        {
+          istilah: "Teori interaksi spasial dan pusat pertumbuhan",
+          isi: "Interaksi antarwilayah dipengaruhi jarak, jumlah penduduk, dan aksesibilitas; model gravitasi dan teori tempat pusat (Christaller) menjelaskan hierarki kota dan jangkauan layanan. Pusat pertumbuhan menyebarkan dampak positif ke wilayah sekitarnya.",
+        },
+        {
+          istilah: "Urbanisasi dan dinamika sosial ruang",
+          isi: "Urbanisasi terjadi melalui pertumbuhan alami, migrasi desa-kota, dan reklasifikasi wilayah. Dampaknya meliputi perubahan guna lahan, kepadatan, kemacetan, dan munculnya permukiman kumuh bila tidak diimbangi penyediaan infrastruktur.",
+        },
       ],
       rumus: [
         {
@@ -999,6 +1241,16 @@ export const silabusSmaIps = {
           nama: "Rasio ketergantungan",
           rumus: "DR = ((P0-14 + P65+) / P15-64) × 100",
           ket: "Persentase penduduk usia nonproduktif terhadap usia produktif; semakin tinggi berarti beban ekonomi lebih besar.",
+        },
+        {
+          nama: "Model gravitasi interaksi",
+          rumus: "I_AB = k × (P_A × P_B) / d_AB²",
+          ket: "P jumlah penduduk, d jarak antarpusat, k konstanta. Interaksi makin kuat bila penduduk besar dan jarak dekat.",
+        },
+        {
+          nama: "Proyeksi penduduk geometris",
+          rumus: "P_t = P_0 × (1 + r)^t",
+          ket: "P_t penduduk tahun t, P_0 penduduk awal, r laju pertumbuhan tahunan, t jumlah tahun.",
         },
       ],
       tryout: [
@@ -1057,12 +1309,30 @@ export const silabusSmaIps = {
           istilah: "Analisis kawasan",
           isi: "Membandingkan kawasan (misalnya Asia Tenggara, Eropa) menuntut sintesis faktor fisik, demografi, ekonomi, dan geopolitik untuk menjelaskan karakter serta isu regional.",
         },
+        {
+          istilah: "Wilayah formal, fungsional, dan nodal",
+          isi: "Wilayah formal memiliki keseragaman ciri (administrasi, iklim), wilayah fungsional dicirikan keterkaitan antarbagian (hinterland kota), dan wilayah nodal berpusat pada simpul aktivitas. Delimitasi wilayah dipilih sesuai tujuan analisis.",
+        },
+        {
+          istilah: "Pusat pertumbuhan dan ketimpangan wilayah",
+          isi: "Pertumbuhan yang tidak merata membentuk wilayah inti dan pinggiran. Teori kutub pertumbuhan, trickle-down effect, dan analisis disparitas dipakai untuk menilai kebijakan pemerataan antarkawasan.",
+        },
       ],
       rumus: [
         {
           nama: "Indeks lokasi (Location Quotient) sederhana",
           rumus: "LQ = (si/S) / (ni/N)",
           ket: "si sektor i di wilayah, S total wilayah, ni sektor i nasional, N total nasional. LQ > 1 menunjukkan sektor basis/unggulan relatif.",
+        },
+        {
+          nama: "Kepadatan ekonomi regional",
+          rumus: "Kepadatan ekonomi = PDRB / luas wilayah",
+          ket: "Menunjukkan konsentrasi aktivitas ekonomi per satuan luas; berguna membandingkan wilayah inti dan pinggiran.",
+        },
+        {
+          nama: "Laju pertumbuhan PDRB",
+          rumus: "g = ((PDRB_t - PDRB_t-1) / PDRB_t-1) × 100%",
+          ket: "Dihitung atas dasar harga konstan agar tidak terpengaruh inflasi.",
         },
       ],
       tryout: [
@@ -1121,6 +1391,14 @@ export const silabusSmaIps = {
           istilah: "Aplikasi pemetaan",
           isi: "SIG-PJ digunakan untuk pemetaan tutupan lahan, bahaya bencana, kesesuaian lahan, dan perencanaan jaringan; akurasi hasil bergantung pada kualitas data dan validasi lapangan.",
         },
+        {
+          istilah: "Resolusi citra dan sistem penginderaan",
+          isi: "Citra penginderaan jauh dibedakan berdasarkan resolusi spasial (objek terkecil yang tampak), spektral (jumlah dan lebar saluran), radiometrik (kepekaan nilai digital), dan temporal (frekuensi perekaman). Sensor aktif memancarkan energi sendiri seperti radar dan LiDAR, sedangkan sensor pasif merekam pantulan atau pancaran objek.",
+        },
+        {
+          istilah: "Klasifikasi dan kualitas data spasial",
+          isi: "Interpretasi visual memakai unsur rona, bentuk, ukuran, pola, tekstur, bayangan, dan situs; klasifikasi digital menggunakan algoritma terbimbing atau tak terbimbing. Akurasi hasil dinilai dengan matriks kesalahan, overall accuracy, dan koefisien kappa.",
+        },
       ],
       rumus: [
         {
@@ -1132,6 +1410,16 @@ export const silabusSmaIps = {
           nama: "NDVI (indeks vegetasi)",
           rumus: "NDVI = (NIR - Red) / (NIR + Red)",
           ket: "NIR pantulan inframerah dekat, Red pantulan merah. Nilai mendekati 1 menandakan vegetasi rapat/sehat, mendekati 0 atau negatif untuk non-vegetasi/air.",
+        },
+        {
+          nama: "Overall accuracy (akurasi keseluruhan)",
+          rumus: "OA = (Σ diagonal matriks konfusi / total sampel) × 100%",
+          ket: "Menghitung proporsi sampel yang terklasifikasi benar; belum memperhitungkan kesepakatan yang terjadi secara kebetulan.",
+        },
+        {
+          nama: "Koefisien kappa",
+          rumus: "κ = (OA - P_e) / (1 - P_e)",
+          ket: "P_e proporsi kesepakatan yang diharapkan secara kebetulan. Nilai κ > 0,8 umumnya menunjukkan kesesuaian sangat baik.",
         },
       ],
       tryout: [
@@ -1190,12 +1478,30 @@ export const silabusSmaIps = {
           istilah: "Pengelolaan sumber daya berkelanjutan",
           isi: "Pendekatan daya dukung dan jejak ekologis menilai keseimbangan konsumsi dengan kapasitas regenerasi; konservasi dan restorasi diperlukan untuk menjaga keberlanjutan.",
         },
+        {
+          istilah: "Daya dukung, jejak ekologis, dan AMDAL",
+          isi: "Daya dukung adalah kemampuan lingkungan menopang aktivitas manusia secara berkelanjutan. Jejak ekologis membandingkan konsumsi sumber daya dengan kapasitas bioproduktif Bumi; AMDAL dan UKL-UPL menilai dampak penting rencana usaha sebelum berjalan.",
+        },
+        {
+          istilah: "Pengelolaan sampah, air, dan adaptasi iklim",
+          isi: "Pengelolaan sampah berkelanjutan menerapkan prinsip 3R (reduce, reuse, recycle) dan pengolahan berjenjang. Perlindungan daerah aliran sungai, konservasi lahan, serta adaptasi berbasis ekosistem seperti mangrove dan restorasi gambut mengurangi risiko bencana hidrometeorologi.",
+        },
       ],
       rumus: [
         {
           nama: "Erosi tanah (USLE bentuk umum)",
           rumus: "A = R × K × LS × C × P",
           ket: "A kehilangan tanah, R erosivitas hujan, K erodibilitas tanah, LS faktor panjang-kemiringan lereng, C pengelolaan tanaman, P praktik konservasi.",
+        },
+        {
+          nama: "Daya dukung lahan",
+          rumus: "DD = luas lahan produktif / kebutuhan lahan per kapita",
+          ket: "Menghasilkan perkiraan jumlah penduduk yang dapat didukung secara berkelanjutan oleh suatu wilayah.",
+        },
+        {
+          nama: "Jejak ekologis",
+          rumus: "EF = konsumsi sumber daya / produktivitas biologis",
+          ket: "Dinyatakan dalam gha per kapita lalu dibandingkan dengan biocapacity. Jika EF melebihi kapasitas, terjadi defisit ekologis.",
         },
       ],
       tryout: [
@@ -1259,12 +1565,30 @@ export const silabusSmaIps = {
           istilah: "Dampak spasial pembangunan",
           isi: "Pembangunan infrastruktur memicu perubahan tutupan lahan, aksesibilitas, dan nilai tanah; analisis dampak spasial membantu mengantisipasi urban sprawl, banjir, dan ketimpangan wilayah.",
         },
+        {
+          istilah: "Tata ruang nasional dan hierarki rencana",
+          isi: "Penataan ruang disusun berjenjang dari RTRW nasional, provinsi, hingga kabupaten/kota, dilengkapi rencana detail tata ruang (RDTR). Rencana memuat struktur ruang (pusat pelayanan dan jaringan infrastruktur) serta pola ruang (kawasan lindung dan budi daya).",
+        },
+        {
+          istilah: "Konflik ruang, partisipasi, dan pengawasan",
+          isi: "Konflik pemanfaatan ruang muncul ketika klaim berbagai sektor bertumpang tindih; penyelesaiannya memerlukan data spasial, mediasi, dan penegakan hukum. Partisipasi masyarakat, konsultasi publik, dan sistem informasi spasial meningkatkan legitimasi serta pengawasan rencana.",
+        },
       ],
       rumus: [
         {
           nama: "Skor kesesuaian lahan (overlay berbobot)",
           rumus: "S = Σ (wi × xi)",
           ket: "wi bobot parameter ke-i, xi skor kelas parameter. Nilai S lebih tinggi menunjukkan kesesuaian lebih baik sesuai kriteria yang ditetapkan.",
+        },
+        {
+          nama: "Kebutuhan lahan permukiman",
+          rumus: "Kebutuhan lahan = jumlah penduduk / kepadatan bersih rencana",
+          ket: "Kepadatan bersih dinyatakan dalam jiwa per hektare; hasilnya menjadi dasar alokasi ruang permukiman dalam rencana tata ruang.",
+        },
+        {
+          nama: "Kebutuhan ruang terbuka hijau (RTH)",
+          rumus: "Kebutuhan RTH = 30% × luas wilayah",
+          ket: "Sesuai UU Penataan Ruang, minimal 30% wilayah kota dialokasikan untuk RTH, terdiri atas 20% RTH publik dan 10% RTH privat.",
         },
       ],
       tryout: [
