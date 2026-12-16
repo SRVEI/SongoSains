@@ -9,7 +9,7 @@ const fitur = [
   { judul: "Video Animasi", isi: "Konsep sains dijelaskan lewat animasi singkat yang mudah diikuti." },
   { judul: "Model 3D Interaktif", isi: "Putar, zoom, dan amati model 3D langsung di browser." },
   { judul: "Simulasi Interaktif", isi: "Jalankan algoritma langkah demi langkah dan lihat prosesnya bergerak." },
-  { judul: "Terstruktur", isi: "Mapel, kelas, lalu materi, tersusun rapi per jenjang SMP dan SMA." },
+  { judul: "Terstruktur", isi: "Mapel lalu materi, tersusun rapi per jenjang SMP dan SMA." },
   { judul: "Cari Cepat", isi: "Temukan materi dari kata kunci, tanpa perlu menelusuri katalog satu per satu." },
   { judul: "Kuis Singkat", isi: "Uji pemahaman dengan soal pilihan ganda di akhir setiap materi." },
 ];
@@ -35,7 +35,7 @@ export default function Home() {
           </h1>
           <p className="mt-6 mb-8 text-lg leading-7">
             SongoSains Project menyajikan materi SMP dan SMA dalam bentuk video animasi dan
-            model 3D interaktif, tersusun per mapel, kelas, dan materi.
+            model 3D interaktif, tersusun per mapel dan materi.
           </p>
           <form onSubmit={cari} className="mb-6 flex flex-col sm:flex-row gap-3 max-w-md mx-auto md:mx-0">
           <input
@@ -84,7 +84,7 @@ export default function Home() {
               <Link
                 key={j.jenjang}
                 to={`/katalog/${j.jenjang}`}
-                className={`${styles[i % 2]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#38e8ff] block`}
+                className={`${styles[i % 2]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#7dd3fc] block`}
               >
                 <h3 className="flex flex-col items-start text-3xl font-medium">
                   <span className="whitehead">{j.nama}</span>
@@ -99,7 +99,7 @@ export default function Home() {
       </section>
 
       <section className="container-page mt-16">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[45px] border border-line bg-green p-8 shadow-[0_5px_0_0_#38e8ff] md:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[45px] border border-line bg-green p-8 shadow-[0_5px_0_0_#7dd3fc] md:p-10">
           <div>
             <h2 className="text-2xl font-medium">Persiapan Olimpiade Sains Nasional</h2>
             <p className="mt-3 max-w-2xl">
@@ -131,7 +131,7 @@ export default function Home() {
         </div>
       </section>
     <section className="container-page mt-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-surface border border-line rounded-[45px] p-8 md:p-10 shadow-[0_5px_0_0_#38e8ff]">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-surface border border-line rounded-[45px] p-8 md:p-10 shadow-[0_5px_0_0_#7dd3fc]">
           {[[stat.mapel, "Mata pelajaran"], [stat.materi, "Materi"], [stat.model3d, "Model 3D"], [stat.simulasi, "Simulasi"]].map(([n, l]) => (
             <div key={l} className="text-center">
               <p className="text-4xl md:text-5xl font-medium">{n}</p>

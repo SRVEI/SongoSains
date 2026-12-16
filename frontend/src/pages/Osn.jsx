@@ -2,9 +2,10 @@ import { Link, useParams } from "react-router-dom";
 import { daftarOsn, getOsn } from "../data/osn.js";
 import { getSilabus, statistikSilabus, useOsnSilabus } from "../data/osn-silabus.js";
 import usePageTitle from "../lib/usePageTitle.js";
+import SilabusResmi from "../components/SilabusResmi.jsx";
 import NotFound from "./NotFound.jsx";
 
-const warnaKartu = ["bg-surface", "bg-green"];
+const warnaKartu = ["bg-surface text-white", "bg-green text-ink"];
 
 function KartuBidang({ bidang, index, jenjang }) {
   // Konten bisa datang dari backend setelah komponen terpasang, jadi ikuti pembaruan.
@@ -17,12 +18,12 @@ function KartuBidang({ bidang, index, jenjang }) {
   return (
     <Link
       to={`/osn/${jenjang}/${bidang.slug}`}
-      className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#38e8ff] transition-transform hover:-translate-y-1`}
+      className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#7dd3fc] transition-transform hover:-translate-y-1`}
       aria-label={`Buka katalog OSN ${bidang.nama}`}
     >
       <div className="flex items-start justify-between gap-4">
         <p className="text-sm font-medium uppercase tracking-wide">Bidang OSN</p>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised font-medium">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised font-medium text-white">
           {index + 1}
         </span>
       </div>
@@ -32,7 +33,7 @@ function KartuBidang({ bidang, index, jenjang }) {
         {bidang.cakupan.map((topik) => (
           <li
             key={topik}
-            className="rounded-full border border-line/30 bg-raised/80 px-3 py-1 text-sm"
+            className="rounded-full border border-line bg-raised px-3 py-1 text-sm text-white"
           >
             {topik}
           </li>
@@ -82,7 +83,9 @@ function DaftarBidang({ data }) {
         ))}
       </div>
 
-      <p className="mt-10 max-w-3xl text-sm">
+      <SilabusResmi jenjang={data.jenjang} bidang={data.bidang} />
+
+        <p className="mt-10 max-w-3xl text-sm">
         Daftar bidang mengikuti cabang OSN terbaru. Juknis resmi Puspresnas dapat berubah setiap
         tahun, jadi selalu periksa panduan OSN sebelum mendaftar.
       </p>
@@ -108,7 +111,7 @@ function PilihJenjang() {
           <Link
             key={data.jenjang}
             to={`/osn/${data.jenjang}`}
-            className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#38e8ff] transition-transform hover:-translate-y-1 md:p-10`}
+            className={`${warnaKartu[index % warnaKartu.length]} flex h-full flex-col rounded-[45px] border border-line p-8 shadow-[0_5px_0_0_#7dd3fc] transition-transform hover:-translate-y-1 md:p-10`}
           >
             <p className="text-sm font-medium uppercase tracking-wide">Jenjang</p>
             <h2 className="mt-2 text-3xl font-medium">OSN {data.nama}</h2>
@@ -118,7 +121,7 @@ function PilihJenjang() {
               {data.bidang.map((bidang) => (
                 <li
                   key={bidang.slug}
-                  className="rounded-full border border-line/30 bg-raised/80 px-3 py-1 text-sm"
+                  className="rounded-full border border-line bg-raised px-3 py-1 text-sm text-white"
                 >
                   {bidang.nama}
                 </li>

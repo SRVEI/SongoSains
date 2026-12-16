@@ -48,8 +48,8 @@ export default function Navbar() {
 
   return (
     <nav ref={navRef} className="fixed top-0 left-0 z-50 w-full bg-ink border-b border-line">
-      <div className="container-page flex flex-col lg:flex-row lg:items-center lg:justify-between py-4">
-        <div className="flex items-center justify-between">
+      <div className="container-page flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center py-4">
+        <div className="flex items-center justify-between lg:justify-self-start">
           <Link to="/" onClick={close} aria-label="SongoSains">
             <Logo />
           </Link>
@@ -71,7 +71,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        <ul id="menu-utama" className={`${open ? "flex" : "hidden"} lg:flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-6 xl:gap-8 mt-4 lg:mt-0 text-base xl:text-lg`}>
+        <ul id="menu-utama" className={`${open ? "flex" : "hidden"} lg:flex flex-col lg:flex-row lg:items-center lg:justify-center gap-1 lg:gap-6 xl:gap-8 mt-4 lg:mt-0 text-base xl:text-lg`}>
           <li>
             <NavLink to="/" end onClick={close} className={linkClass}>Beranda</NavLink>
           </li>
@@ -89,16 +89,16 @@ export default function Navbar() {
               </svg>
             </button>
             {katalogOpen && (
-              <ul id="menu-jenjang" className="pl-4 lg:pl-0 lg:absolute lg:top-full lg:left-0 lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#38e8ff]">
+              <ul id="menu-jenjang" className="text-center lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:text-center lg:w-44 lg:bg-raised lg:border lg:border-line lg:rounded-2xl lg:p-3 lg:shadow-[0_5px_0_0_#7dd3fc]">
                 <li><Link to="/katalog/smp" onClick={close} className={linkClass}>SMP</Link></li>
                 <li>
-                  <Link to="/osn/smp" onClick={close} className={`${linkClass} pl-4 text-base`}>
+                  <Link to="/osn/smp" onClick={close} className={`${linkClass} text-base opacity-80`}>
                     OSN SMP
                   </Link>
                 </li>
                 <li><Link to="/katalog/sma" onClick={close} className={linkClass}>SMA</Link></li>
                 <li>
-                  <Link to="/osn/sma" onClick={close} className={`${linkClass} pl-4 text-base`}>
+                  <Link to="/osn/sma" onClick={close} className={`${linkClass} text-base opacity-80`}>
                     OSN SMA
                   </Link>
                 </li>
@@ -135,7 +135,7 @@ export default function Navbar() {
           </li>
         </ul>
 
-        <div className="hidden xl:flex items-center gap-5">
+        <div className="hidden xl:flex lg:justify-self-end items-center gap-5">
           {user ? (
             <>
               <span>Hai, <span className="font-medium">{user.name}</span></span>

@@ -5,7 +5,7 @@ import { hitungStatistik } from "../lib/stats.js";
 const nilai = [
   { judul: "Visual dulu", isi: "Konsep abstrak lebih mudah dipahami saat bisa dilihat bergerak, diputar, dan dicoba sendiri." },
   { judul: "Gratis dan terbuka", isi: "Semua materi bisa diakses tanpa akun. Kode proyek terbuka untuk dipelajari dan dikembangkan." },
-  { judul: "Sesuai kurikulum", isi: "Materi disusun per jenjang, mapel, dan kelas agar mudah dicocokkan dengan pelajaran di sekolah." },
+  { judul: "Sesuai kurikulum", isi: "Materi disusun per jenjang dan mapel agar mudah dicocokkan dengan pelajaran di sekolah." },
   { judul: "Ringan di perangkat", isi: "Berjalan di browser tanpa instalasi, termasuk di ponsel dengan layar kecil." },
 ];
 
@@ -56,7 +56,7 @@ export default function Tentang() {
           {nilai.map((n, i) => (
             <div
               key={n.judul}
-              className={`${i % 3 === 1 ? "bg-green text-ink" : i % 3 === 2 ? "bg-raised text-white" : "bg-surface"} rounded-[45px] p-8 md:p-10 border border-line shadow-[0_5px_0_0_#38e8ff]`}
+              className={`${i % 3 === 1 ? "bg-green text-ink" : i % 3 === 2 ? "bg-raised text-white" : "bg-surface"} rounded-[45px] p-8 md:p-10 border border-line shadow-[0_5px_0_0_#7dd3fc]`}
             >
               <h3 className="text-2xl font-medium">{n.judul}</h3>
               <p className="mt-4 text-lg leading-7">{n.isi}</p>
