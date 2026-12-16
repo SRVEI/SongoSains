@@ -191,6 +191,8 @@ Endpoint API:
 - `GET /api/osn/{smp|sma}` — silabus OSN satu jenjang.
 - `POST /api/register` - daftar akun, mengembalikan token. Field opsional `role` berisi `student` atau `teacher` (default `student`).
 - `POST /api/login` - masuk, mengembalikan token. Jika field `role` dikirim, nilainya harus sesuai dengan peran akun. Akun dengan kolom `aktif = false` ditolak dengan pesan khusus.
+- `POST /api/role-requests` - mengajukan permintaan akun/peran (`role`: `student` atau `teacher`) ke admin beserta `chat_contact` (kontak chat yang bisa dihubungi admin) dan `message` opsional. Pengguna mengirimnya lewat halaman **Minta Akun** (`/minta-peran`); permintaan tersimpan berstatus `pending`.
+- `GET /api/role-requests` dan `PATCH /api/role-requests/{id}` - khusus admin (`role = admin`) untuk melihat dan memperbarui status permintaan (`pending`, `approved`, `rejected`).
 - `GET /api/me` — profil pemilik token (`Authorization: Bearer <token>`).
 - `POST /api/logout` — mencabut token yang sedang dipakai.
 - `GET /api/progres` dan `PUT /api/progres` — membaca dan menyimpan skor milik pemilik token.
