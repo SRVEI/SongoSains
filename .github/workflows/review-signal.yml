@@ -1,0 +1,16 @@
+name: Review PR
+
+# Hanya penanda ada review baru. Merge dilakukan oleh auto-merge.yml,
+# karena token untuk review pada PR dari fork hanya bisa membaca.
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  signal:
+    if: github.event.review.state == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Review diterima"
