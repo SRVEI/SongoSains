@@ -63,14 +63,18 @@ test("soal tambahan benar-benar terpasang pada modul silabus", () => {
   assert.ok(total >= 96, `total soal tambahan terpasang harus >= 96, aktual ${total}`);
 });
 
-test("setiap soal tryout diawali cerita dan soal tambahan diawali konteks kasusnya", () => {
+test("tryout tidak lagi disisipi cerita generik tak terkait, dan soal tambahan diawali konteks kasusnya", () => {
   for (const jenjang of ["smp", "sma"]) {
     for (const [bidang, daftar] of Object.entries(osnSilabus[jenjang])) {
       for (const modul of daftar) {
         for (const soal of modul.tryout ?? []) {
+          // Model lama menyisipkan cerita pembuka templat bidang yang sama
+          // untuk semua soal (sering tidak nyambung dengan isinya). Soal
+          // lomba sesungguhnya hanya berstimulus bila data memang dipakai
+          // soal itu sendiri — jadi field cerita tidak boleh diinjeksi.
           assert.ok(
-            soal.cerita?.trim().length >= 100,
-            `${jenjang}/${bidang}/${modul.slug} soal tryout harus diawali cerita studi kasus`
+            !soal.cerita?.trim(),
+            `${jenjang}/${bidang}/${modul.slug} soal tryout tidak boleh membawa cerita generik tempelan: ${soal.tanya}`
           );
         }
         for (const soal of modul.soalTambahan ?? []) {

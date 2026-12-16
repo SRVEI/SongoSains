@@ -163,7 +163,7 @@ export default function Navbar() {
                   className="mt-2 grid gap-1 rounded-2xl border border-line bg-raised p-2 shadow-xl shadow-black/20 lg:absolute lg:left-0 lg:top-full lg:z-50 lg:mt-3 lg:w-80"
                 >
                   <div className="px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-white/45">
-                    Soal per tingkat OSN
+                    Soal per tingkat OSN — khusus akun terdaftar
                   </div>
                   <Link to="/soal/osn-k" onClick={closeMenus} className={fiturLinkClass}>
                     <span>

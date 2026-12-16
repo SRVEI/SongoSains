@@ -179,7 +179,10 @@ export default function OsnModul() {
               {modul.rumus?.length ?? 0} rumus
             </span>
             <span className="rounded-full border border-line/30 bg-surface px-3 py-0.5">
-              {(modul.tryout?.length ?? 0) + (modul.soalTambahan?.length ?? 0)} soal tryout
+              {(modul.tryout?.length ?? 0) +
+                (modul.soalTambahan?.length ?? 0) +
+                (modul.soalModelLomba?.length ?? 0)}{" "}
+              soal tryout
             </span>
             <span className="rounded-full border border-line/30 bg-surface px-3 py-0.5">
               {modul.model3d ? "AR/3D anatomi" : `AR/3D ${modul.ar ?? "konsep"}`}
@@ -198,8 +201,11 @@ export default function OsnModul() {
             aria-pressed={tab === item.id}
           >
             {item.label}
-            {item.id === "tryout" && (modul.tryout?.length || modul.soalTambahan?.length)
-              ? ` (${(modul.tryout?.length ?? 0) + (modul.soalTambahan?.length ?? 0)})`
+            {item.id === "tryout" &&
+            (modul.tryout?.length || modul.soalTambahan?.length || modul.soalModelLomba?.length)
+              ? ` (${(modul.tryout?.length ?? 0) +
+                  (modul.soalTambahan?.length ?? 0) +
+                  (modul.soalModelLomba?.length ?? 0)})`
               : ""}
             {item.id === "materi" && modul.poin?.length ? ` (${modul.poin.length})` : ""}
           </button>
@@ -346,8 +352,17 @@ export default function OsnModul() {
             tryout={[
               ...(modul.tryout ?? []),
               ...(modul.soalTambahan ?? []).filter((soal) => soal.tipe === "pg"),
+              ...(modul.soalModelLomba ?? []).filter((soal) =>
+                ["pg", "pilihanJamak", "benarSalah"].includes(soal.tipe)
+              ),
             ]}
-            isian={(modul.soalTambahan ?? []).filter((soal) => soal.tipe === "isian")}
+            isian={[
+              ...(modul.soalTambahan ?? []).filter((soal) => soal.tipe === "isian"),
+              ...(modul.soalModelLomba ?? []).filter((soal) => soal.tipe === "isian"),
+            ]}
+            uraian={(modul.soalModelLomba ?? []).filter((soal) =>
+              ["uraian", "pemrograman"].includes(soal.tipe)
+            )}
             modulKey={kunci}
             bidang={bidang}
             judulModul={modul.judul}
