@@ -1,4 +1,5 @@
 name: Deploy web ke GitHub Pages
+# Satu-satunya workflow deploy; BASE_PATH wajib /SongoSains/ agar aset termuat.
 
 on:
   push:
