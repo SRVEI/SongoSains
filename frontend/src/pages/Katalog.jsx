@@ -1,41 +1,110 @@
 import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
 import { useCatalog } from "../lib/api.js";
+import { cocok } from "../lib/search.js";
+import usePageTitle from "../lib/usePageTitle.js";
+import SearchInput from "../components/SearchInput.jsx";
 import NotFound from "./NotFound.jsx";
 
 export default function Katalog() {
   const { jenjang } = useParams();
   const catalog = useCatalog();
+  const [query, setQuery] = useState("");
+
+  const data = catalog?.find((j) => j.jenjang === jenjang);
+  usePageTitle(data ? `Katalog ${data.nama}` : null);
 
   if (!catalog) return <p className="container-page py-10">Memuat...</p>;
-
-  const data = catalog.find((j) => j.jenjang === jenjang);
   if (!data) return <NotFound />;
 
   const warna = ["bg-surface", "bg-green text-ink", "bg-raised text-white"];
 
+  const mapelTampil = data.mapel
+    .map((m) => {
+      const semua = m.kelas.flatMap((k) =>
+        k.materi.map((mt) => ({ ...mt, kelasNama: k.nama }))
+      );
+      const hasil = semua.filter(
+        (mt) => cocok(`${mt.judul} ${mt.ringkasan}`, query) || cocok(m.nama, query)
+      );
+      return { ...m, semua, hasil };
+    })
+    .filter((m) => m.hasil.length > 0);
+
+  const jumlahHasil = mapelTampil.reduce((n, m) => n + m.hasil.length, 0);
+
   return (
     <section className="container-page py-8">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-10">
-        <h1 className="greenhead self-start text-4xl font-medium">Katalog {data.nama}</h1>
+      <div className="flex flex-wrap items-center gap-6 mb-8">
+        <h1 className="greenhead text-4xl font-medium">Katalog {data.nama}</h1>
         <p className="max-w-md">{data.deskripsi}</p>
       </div>
-      <div className="grid md:grid-cols-2 gap-8">
-        {data.mapel.map((m, i) => {
-          const jumlah = m.kelas.reduce((n, k) => n + k.materi.length, 0);
-          return (
-            <Link
-              key={m.slug}
-              to={`/katalog/${data.jenjang}/${m.slug}`}
-              className={`${warna[i % 3]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#38e8ff] block`}
-            >
-              <h2 className="flex flex-col items-start text-2xl font-medium">
-                <span className={i % 3 === 0 ? "greenhead" : "whitehead"}>{m.nama}</span>
+
+      <SearchInput
+        value={query}
+        onChange={setQuery}
+        label="Cari materi"
+        placeholder="Contoh: jantung, atom, tata surya..."
+      />
+
+      {mapelTampil.length === 0 ? (
+        <div className="mt-10 rounded-[45px] border border-line bg-surface p-10 text-center">
+          <p className="text-lg">Tidak ada materi yang cocok dengan “{query}”.</p>
+          <button className="btn-secondary mt-6" onClick={() => setQuery("")}>
+            Hapus pencarian
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="grid md:grid-cols-2 gap-8 mt-10">
+            {mapelTampil.map((m, i) => (
+              <Link
+                key={m.slug}
+                to={`/katalog/${data.jenjang}/${m.slug}`}
+                className={`${warna[i % 3]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#38e8ff] block`}
+              >
+                <h2 className="flex flex-col items-start text-2xl font-medium">
+                  <span className={i % 3 === 0 ? "greenhead" : "whitehead"}>{m.nama}</span>
+                </h2>
+                <p className="mt-6">
+                  {m.kelas.length} kelas, {m.semua.length} materi
+                </p>
+              </Link>
+            ))}
+          </div>
+
+          {query.trim() !== "" && (
+            <div className="mt-14">
+              <h2 className="text-2xl font-medium mb-5">
+                Hasil pencarian “{query}” ({jumlahHasil} materi)
               </h2>
-              <p className="mt-6">{m.kelas.length} kelas, {jumlah} materi</p>
-            </Link>
-          );
-        })}
-      </div>
+              <ul className="grid md:grid-cols-2 gap-4">
+                {mapelTampil.flatMap((m) =>
+                  m.hasil.map((mt) => {
+                    const kunci = `${data.jenjang}/${m.slug}/${mt.slug}`;
+                    return (
+                      <li key={kunci}>
+                        <Link
+                          to={`/materi/${data.jenjang}/${m.slug}/${mt.slug}`}
+                          className="flex h-full flex-col justify-between rounded-2xl border border-line bg-raised p-5 hover:bg-green transition-colors"
+                        >
+                          <div>
+                            <p className="text-sm">
+                              {m.nama} · {mt.kelasNama}
+                            </p>
+                            <h3 className="text-xl font-medium mt-1">{mt.judul}</h3>
+                            <p className="mt-2 text-sm">{mt.ringkasan}</p>
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })
+                )}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

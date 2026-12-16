@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Materi extends Model
 {
-    protected $fillable = ['kelas_id', 'slug', 'judul', 'ringkasan', 'video_url', 'model_url'];
+    protected $fillable = ['kelas_id', 'slug', 'judul', 'ringkasan', 'video_url', 'model_url', 'kuis'];
+
+    protected $casts = [
+        'kuis' => 'array',
+    ];
 
     public function kelas(): BelongsTo
     {

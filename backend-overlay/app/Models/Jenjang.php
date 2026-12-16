@@ -11,6 +11,7 @@ class Jenjang extends Model
 
     public function mapels(): HasMany
     {
-        return $this->hasMany(Mapel::class);
+        // Urutan id = urutan pada seeder, sama dengan src/data/catalog.js.
+        return $this->hasMany(Mapel::class)->orderBy('id');
     }
 }

@@ -2,6 +2,10 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../lib/api.js";
 import { useProgress } from "../lib/progress.js";
+import usePageTitle from "../lib/usePageTitle.js";
+import Quiz from "../components/Quiz.jsx";
+import VideoNarasi from "../components/VideoNarasi.jsx";
+import KokBisaDialog from "../components/KokBisaDialog.jsx";
 import NotFound from "./NotFound.jsx";
 
 // Three.js dimuat hanya saat tab 3D dibuka.
@@ -13,6 +17,16 @@ export default function MateriDetail() {
   const catalog = useCatalog();
   const [pilihan, setPilihan] = useState(null);
   const { selesai, toggle } = useProgress();
+  const [suaraVideo, setSuaraVideo] = useState(true);
+  const [subtitelVideo, setSubtitelVideo] = useState(true);
+
+  const j = catalog?.find((x) => x.jenjang === jenjang);
+  const m = j?.mapel.find((x) => x.slug === mapel);
+  const materi = m?.kelas.flatMap((k) => k.materi).find((x) => x.slug === slug);
+  const kelasNama = m?.kelas.find((k) => k.materi.some((x) => x.slug === slug))?.nama ?? "";
+  const kunci = `${jenjang}/${mapel}/${slug}`;
+
+  usePageTitle(materi ? materi.judul : null);
 
   // Tab pilihan dikembalikan ke bawaan saat pindah ke materi lain.
   useEffect(() => {
@@ -20,26 +34,12 @@ export default function MateriDetail() {
   }, [jenjang, mapel, slug]);
 
   if (!catalog) return <p className="container-page py-10">Memuat...</p>;
-
-  const j = catalog.find((x) => x.jenjang === jenjang);
-  const m = j && j.mapel.find((x) => x.slug === mapel);
-  let materi = null;
-  let kelasNama = "";
-  if (m) {
-    for (const k of m.kelas) {
-      const found = k.materi.find((x) => x.slug === slug);
-      if (found) {
-        materi = found;
-        kelasNama = k.nama;
-        break;
-      }
-    }
-  }
   if (!materi) return <NotFound />;
 
-  const awal = materi.simulasi ? "simulasi" : !materi.video && materi.model3d ? "3d" : "video";
+  const awal = materi.simulasi ? "simulasi" : "video";
   const tab = pilihan || awal;
   const setTab = setPilihan;
+  const jumlahKuis = materi.kuis?.length ?? 0;
 
   return (
     <section className="container-page py-8">
@@ -70,6 +70,9 @@ export default function MateriDetail() {
         <button className={tab === "3d" ? "btn-primary" : "btn-secondary"} onClick={() => setTab("3d")}>
           Model 3D
         </button>
+        <button className={tab === "kuis" ? "btn-primary" : "btn-secondary"} onClick={() => setTab("kuis")}>
+          Kuis{jumlahKuis > 0 ? ` (${jumlahKuis})` : ""}
+        </button>
       </div>
 
       <div className="bg-surface rounded-[45px] p-4 sm:p-8 border border-line shadow-[0_5px_0_0_#38e8ff]">
@@ -86,21 +89,43 @@ export default function MateriDetail() {
                 className="w-full h-full rounded-2xl"
                 src={materi.video}
                 title={materi.judul}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
             </div>
           ) : (
-            <p className="p-10 text-center">Video animasi untuk materi ini belum diunggah.</p>
+            <p className="p-10 text-center">Video animasi untuk materi ini belum diunggah. Gunakan narasi di bawah sebagai penggantinya.</p>
           ))}
+          {tab === "video" && materi.narasi && (
+            <div className="mt-5">
+              <VideoNarasi
+                naskah={materi.narasi}
+                judul={`Narasi: ${materi.judul}`}
+                suaraAktif={suaraVideo}
+                onToggleSuara={() => setSuaraVideo((v) => !v)}
+                subtitelAktif={subtitelVideo}
+                onToggleSubtitel={() => setSubtitelVideo((v) => !v)}
+              />
+            </div>
+          )}
+          {tab === "video" && materi.dialog?.length > 0 && (
+            <div className="mt-5">
+              <KokBisaDialog dialog={materi.dialog} judul={materi.dialogJudul ?? "Kok bisa? — studi kasus nyata"} />
+            </div>
+          )}
 
         {tab === "3d" &&
           (materi.model3d ? (
             <Suspense fallback={<p className="p-10 text-center">Memuat viewer 3D...</p>}>
-              <Model3DView url={materi.model3d} label={materi.judul} />
+              <Model3DView url={materi.model3d} label={materi.judul} hotspots={materi.hotspots} />
             </Suspense>
           ) : (
             <p className="p-10 text-center">Model 3D untuk materi ini belum tersedia.</p>
           ))}
+
+        {tab === "kuis" && <Quiz kuis={materi.kuis} materiKey={kunci} />}
       </div>
     </section>
   );
