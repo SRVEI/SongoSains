@@ -157,6 +157,16 @@ export default function Masuk() {
               Daftar di sini
             </Link>
           </p>
+          <p className="mt-2 text-white/70">
+            Perlu akun atau peran khusus?{" "}
+            <Link
+              to="/minta-peran"
+              state={{ peran }}
+              className="text-white underline underline-offset-4 hover:text-cyan"
+            >
+              Minta ke admin lewat chat
+            </Link>
+          </p>
         </div>
       </div>
     </section>

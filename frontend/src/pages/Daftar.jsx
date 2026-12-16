@@ -186,6 +186,16 @@ export default function Daftar() {
               Masuk di sini
             </Link>
           </p>
+          <p className="mt-2 text-white/70">
+            Butuh akun {labelPeran(peran)} dari admin?{" "}
+            <Link
+              to="/minta-peran"
+              state={{ peran, nama, email }}
+              className="text-white underline underline-offset-4 hover:text-cyan"
+            >
+              Minta lewat kontak chat
+            </Link>
+          </p>
         </div>
       </div>
     </section>
