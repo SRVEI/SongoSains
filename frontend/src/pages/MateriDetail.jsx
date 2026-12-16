@@ -75,7 +75,7 @@ export default function MateriDetail() {
         </button>
       </div>
 
-      <div className="bg-surface rounded-[45px] p-4 sm:p-8 border border-line shadow-[0_5px_0_0_#38e8ff]">
+      <div className="bg-surface rounded-[45px] p-4 sm:p-8 border border-line shadow-[0_5px_0_0_#22e6ff]">
         {tab === "simulasi" && materi.simulasi === "sorting" && (
           <Suspense fallback={<p className="p-10 text-center">Memuat simulasi...</p>}>
             <SortVisualizer />

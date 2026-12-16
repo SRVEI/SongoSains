@@ -41,7 +41,7 @@ export default function App() {
       {(authError || syncError) && (
         <div
           role="alert"
-          className="fixed bottom-4 right-4 z-[60] max-w-md rounded-2xl border border-red-700 bg-white p-4 shadow-lg"
+          className="fixed bottom-4 right-4 z-[60] max-w-md rounded-2xl border border-red-500 bg-raised p-4 text-red-200 shadow-lg"
         >
           <p>
             {authError

@@ -1220,7 +1220,7 @@ export default function Concept3D({
     <div ref={overlayRef}>
       <div
         className={`relative h-[420px] md:h-[520px] rounded-2xl overflow-hidden ${
-          modeAr ? "bg-black" : "bg-gradient-to-b from-white to-gray"
+          modeAr ? "bg-black" : "bg-gradient-to-b from-raised to-ink"
         }`}
       >
         <video
@@ -1232,7 +1232,7 @@ export default function Concept3D({
         />
         <div ref={mountRef} className="absolute inset-0" />
         {modeAr && (
-          <span className="absolute left-4 top-4 rounded-full border border-line bg-green px-3 py-1 text-sm font-medium">
+          <span className="absolute left-4 top-4 rounded-full border border-line bg-green px-3 py-1 text-sm font-medium text-ink">
             {arPermukaan ? "AR permukaan · WebXR" : "Overlay kamera · tanpa pelacakan"}
           </span>
         )}

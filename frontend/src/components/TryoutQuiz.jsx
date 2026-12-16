@@ -32,10 +32,10 @@ export default function TryoutQuiz({ tryout = [], modulKey }) {
   function opsiClass(soal, opsi) {
     const dipilih = jawaban[soal] === opsi;
     if (!diperiksa) {
-      return dipilih ? "border-line bg-green" : "border-line bg-raised hover:bg-surface";
+      return dipilih ? "border-line bg-green text-ink" : "border-line bg-raised hover:bg-surface";
     }
-    if (opsi === tryout[soal].jawaban) return "border-line bg-green";
-    if (dipilih) return "border-red-600 bg-red-50";
+    if (opsi === tryout[soal].jawaban) return "border-line bg-green text-ink";
+    if (dipilih) return "border-red-500 bg-red-500/20";
     return "border-line/20 bg-raised opacity-70";
   }
 
@@ -73,7 +73,7 @@ export default function TryoutQuiz({ tryout = [], modulKey }) {
                       <input
                         type="radio"
                         name={`tryout-${i}`}
-                        className="w-4 h-4 accent-black"
+                        className="w-4 h-4 accent-cyan"
                         checked={jawaban[i] === oi}
                         disabled={diperiksa}
                         onChange={() =>
@@ -91,7 +91,7 @@ export default function TryoutQuiz({ tryout = [], modulKey }) {
               {diperiksa && (
                 <div
                   className={`mt-4 rounded-2xl border-2 p-4 ${
-                    benarSoal ? "border-line bg-raised" : "border-red-600 bg-red-50"
+                    benarSoal ? "border-line bg-raised" : "border-red-500 bg-red-500/20"
                   }`}
                 >
                   <p className="font-medium">

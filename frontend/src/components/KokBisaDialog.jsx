@@ -75,10 +75,10 @@ export default function KokBisaDialog({ dialog, judul = "Kok bisa? — studi kas
           return (
             <div key={i} className={`flex ${penasaran ? "justify-start" : "justify-end"}`}>
               <div
-                className={`max-w-[85%] rounded-2xl border border-line px-4 py-2 text-sm leading-relaxed ${aktif ? "bg-green font-medium" : penasaran ? "bg-surface" : "bg-surface/60"
+                className={`max-w-[85%] rounded-2xl border border-line px-4 py-2 text-sm leading-relaxed ${aktif ? "bg-green font-medium text-ink" : penasaran ? "bg-surface" : "bg-surface/60"
                   }`}
               >
-                <p className="text-xs uppercase tracking-wide text-black/50">
+                <p className="text-xs uppercase tracking-wide text-white/50">
                   {penasaran ? "🎵 Penasaran" : "💬 Menjelaskan"}
                 </p>
                 <p className="mt-1">{d.teks}</p>
@@ -88,10 +88,10 @@ export default function KokBisaDialog({ dialog, judul = "Kok bisa? — studi kas
         })}
       </div>
       {!suaraNyala && dukungan && (
-        <p className="mt-3 text-sm text-black/60">Dialog sedang dibisukan — teks tetap tampil.</p>
+        <p className="mt-3 text-sm text-white/60">Dialog sedang dibisukan — teks tetap tampil.</p>
       )}
       {!dukungan && (
-        <p className="mt-3 text-sm text-black/60">Browser ini tidak mendukung suara — dialog tampil sebagai teks.</p>
+        <p className="mt-3 text-sm text-white/60">Browser ini tidak mendukung suara — dialog tampil sebagai teks.</p>
       )}
     </div>
   );

@@ -63,7 +63,7 @@ export default function MintaPeran() {
 
   return (
     <section className="container-page py-10">
-      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_5px_0_0_#38e8ff] lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_5px_0_0_#22e6ff] lg:grid-cols-[0.9fr_1.1fr]">
         <aside className="hidden flex-col justify-between gap-8 border-r border-line bg-raised p-10 lg:flex">
           <div>
             <span className="inline-flex rounded-full border border-pink/50 bg-pink/10 px-3 py-1 text-sm text-pink">

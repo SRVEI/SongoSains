@@ -61,7 +61,7 @@ export default function Katalog() {
               <Link
                 key={m.slug}
                 to={`/katalog/${data.jenjang}/${m.slug}`}
-                className={`${warna[i % 3]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#38e8ff] block`}
+                className={`${warna[i % 3]} rounded-[45px] p-10 border border-line shadow-[0_5px_0_0_#22e6ff] block`}
               >
                 <h2 className="flex flex-col items-start text-2xl font-medium">
                   <span className={i % 3 === 0 ? "greenhead" : "whitehead"}>{m.nama}</span>
@@ -86,7 +86,7 @@ export default function Katalog() {
                       <li key={kunci}>
                         <Link
                           to={`/materi/${data.jenjang}/${m.slug}/${mt.slug}`}
-                          className="flex h-full flex-col justify-between rounded-2xl border border-line bg-raised p-5 hover:bg-green transition-colors"
+                          className="flex h-full flex-col justify-between rounded-2xl border border-line bg-raised p-5 hover:bg-green hover:text-ink transition-colors"
                         >
                           <div>
                             <p className="text-sm">

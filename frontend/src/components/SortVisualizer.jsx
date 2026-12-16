@@ -44,7 +44,7 @@ export default function SortVisualizer({ awal = "bubble" }) {
 
   const warna = (i) => {
     if (frame.sorted.includes(i)) return "bg-green text-ink";
-    if (frame.cmp.includes(i)) return frame.swap ? "bg-pink" : "bg-white";
+    if (frame.cmp.includes(i)) return frame.swap ? "bg-pink" : "bg-violet";
     return "bg-cyan";
   };
 
@@ -73,7 +73,7 @@ export default function SortVisualizer({ awal = "bubble" }) {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-sm">
-          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-line bg-white inline-block" /> dibandingkan</span>
+          <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-line bg-violet inline-block" /> dibandingkan</span>
           <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-line bg-pink inline-block" /> ditukar</span>
           <span className="inline-flex items-center gap-2"><i className="w-3 h-3 border border-line bg-green text-ink inline-block" /> sudah urut</span>
         </div>

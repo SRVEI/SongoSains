@@ -38,7 +38,7 @@ export default function RoleSelector({ value, onChange, disabled = false, label 
               onClick={() => onChange(peran.nilai)}
               className={`relative flex items-center gap-3 rounded-2xl border p-3 text-left transition-all sm:p-4 ${
                 aktif
-                  ? "border-cyan bg-cyan/10 text-white shadow-[0_0_0_1px_#38e8ff]"
+                  ? "border-cyan bg-cyan/10 text-white shadow-[0_0_0_1px_#22e6ff]"
                   : "border-line bg-raised text-white/80 hover:border-white/40"
               } disabled:cursor-not-allowed disabled:opacity-60`}
             >

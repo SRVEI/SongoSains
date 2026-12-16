@@ -56,7 +56,7 @@ export default function Tentang() {
           {nilai.map((n, i) => (
             <div
               key={n.judul}
-              className={`${i % 3 === 1 ? "bg-green text-ink" : i % 3 === 2 ? "bg-raised text-white" : "bg-surface"} rounded-[45px] p-8 md:p-10 border border-line shadow-[0_5px_0_0_#7dd3fc]`}
+              className={`${i % 3 === 1 ? "bg-green text-ink" : i % 3 === 2 ? "bg-raised text-white" : "bg-surface"} rounded-[45px] p-8 md:p-10 border border-line shadow-[0_5px_0_0_#ff4bd8]`}
             >
               <h3 className="text-2xl font-medium">{n.judul}</h3>
               <p className="mt-4 text-lg leading-7">{n.isi}</p>

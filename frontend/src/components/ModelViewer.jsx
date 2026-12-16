@@ -460,7 +460,7 @@ export default function ModelViewer({ url, label, model, hotspots = [], bagian =
         />
         <div ref={mountRef} className="absolute inset-0" />
         {modeAr && (
-          <span className="absolute left-4 top-4 rounded-full border border-black bg-green px-3 py-1 text-sm font-medium">
+          <span className="absolute left-4 top-4 rounded-full border border-line bg-green px-3 py-1 text-sm font-medium text-ink">
             {arPermukaan ? "AR permukaan · WebXR" : "Overlay kamera · tanpa pelacakan"}
           </span>
         )}
@@ -508,7 +508,7 @@ export default function ModelViewer({ url, label, model, hotspots = [], bagian =
         </span>
       </div>
       {pesanAr && (
-        <p role="status" className="mt-3 rounded-2xl border border-black bg-white p-3 text-sm">
+        <p role="status" className="mt-3 rounded-2xl border border-line bg-raised p-3 text-sm">
           {pesanAr}
         </p>
       )}

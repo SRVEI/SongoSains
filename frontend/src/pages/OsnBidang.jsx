@@ -11,7 +11,7 @@ function Badge({ children, aktif = true }) {
   return (
     <span
       className={`rounded-full border px-2.5 py-0.5 text-xs ${
-        aktif ? "border-line/40 bg-raised" : "border-line/15 bg-raised/50 text-black/40"
+        aktif ? "border-line/40 bg-raised" : "border-line/15 bg-raised/50 text-white/40"
       }`}
     >
       {children}
@@ -65,7 +65,7 @@ export default function OsnBidang() {
         / {meta.nama}
       </p>
 
-      <div className="rounded-[45px] border border-line bg-surface p-8 shadow-[0_5px_0_0_#38e8ff] md:p-10">
+      <div className="rounded-[45px] border border-line bg-surface p-8 shadow-[0_5px_0_0_#22e6ff] md:p-10">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="max-w-3xl">
             <p className="text-sm font-medium uppercase tracking-wide">Katalog OSN {dataJenjang.nama}</p>
@@ -167,7 +167,7 @@ export default function OsnBidang() {
               <Link
                 key={item.slug}
                 to={`/osn/${jenjang}/${item.slug}`}
-                className="rounded-full border border-line bg-raised px-4 py-2 text-sm transition-colors hover:bg-green"
+                className="rounded-full border border-line bg-raised px-4 py-2 text-sm transition-colors hover:bg-green hover:text-ink"
               >
                 {item.nama}
               </Link>
