@@ -175,17 +175,28 @@ echo "VITE_API_BASE_URL=https://alamat-backend.example.com" > .env.local
 npm run dev
 ```
 
-Saat deploy lewat GitHub Actions, workflow `pages.yml` meneruskan repository variable `VITE_API_BASE_URL` (**Settings → Secrets and variables → Actions → Variables**) ke proses build. Bila variabel itu kosong, build memakai URL Render bawaan `https://songosains-api.onrender.com` dari `render.yaml`. Isi variabel hanya bila backend dipindah ke alamat lain. `config/cors.php` sudah mengizinkan semua origin (`allowed_origins => ['*']`).
+Saat deploy lewat GitHub Actions, tambahkan repository variable `VITE_API_BASE_URL` di **Settings → Secrets and variables → Actions → Variables** dan isi dengan URL publik backend (mis. `https://api.songosains.example.com`); workflow `pages.yml` meneruskannya ke proses build. Bila variabel kosong, build memakai path relatif `/api` (hanya cocok bila backend satu domain dengan frontend). `config/cors.php` sudah mengizinkan semua origin (`allowed_origins => ['*']`), jadi frontend GitHub Pages bisa memanggil backend langsung.
 
-### Deploy backend ke Render
+### Deploy backend di server PHP + MySQL
 
-GitHub Pages tidak bisa menjalankan PHP, jadi backend Laravel perlu satu layanan web terpisah. Repo ini sudah menyediakan Blueprint-nya di `render.yaml`:
+Backend tidak memakai Docker/Blueprint: deploy sebagai aplikasi PHP biasa di server yang menyediakan PHP 8.2+ (ekstensi `pdo_mysql`, `mbstring`, `xml`, `tokenizer`, `ctype`, `json`) dan MySQL/MariaDB — mis. VPS, shared hosting PHP, atau XAMPP lokal.
 
-1. Buka https://dashboard.render.com/blueprint lalu pilih **New Blueprint Instance** dan hubungkan repo `SRVEI/SongoSains`.
-2. Render membaca `render.yaml`: layanan `songosains-api` (Docker, free plan) dari `backend/Dockerfile`. Isi `ADMIN_ACCOUNT_PASSWORD` saat diminta — nilai inilah kata sandi dua akun administrator (`AdminAccountSeeder`); jangan tulis nilainya di repo.
-3. Klik **Apply**. Container menjalankan `backend/docker-entrypoint.sh`: migrasi SQLite lalu seeding katalog, OSN, dan akun administrator (semua idempoten), kemudian `php artisan serve`.
-4. Periksa https://songosains-api.onrender.com/up — harus menjawab 200. Deploy pertama bisa lambat karena free plan *spin down* saat idle; tunggu ±1 menit lalu coba login lagi.
-5. Setelah backend hidup ± merge perubahan frontend, login di https://srvei.github.io/SongoSains/masuk langsung menembak backend tersebut. Cukup jalankan ulang workflow Pages bila URL backend berubah.
+1. Buat database dan pengguna MySQL, mis.:
+
+    ```sql
+    CREATE DATABASE songosains CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE USER 'songosains'@'localhost' IDENTIFIED BY 'kata_sandi_kuat';
+    GRANT ALL PRIVILEGES ON songosains.* TO 'songosains'@'localhost';
+    FLUSH PRIVILEGES;
+    ```
+
+2. Salin isi `backend/` ke server (atau jalankan `./setup-backend.sh` / `.\setup-backend.ps1` di server), lalu `composer install --no-dev --optimize-autoloader`.
+3. Salin `.env.example` menjadi `.env`; isi `APP_URL` (URL publik backend), kredensial `DB_*` dari langkah 1, dan `ADMIN_ACCOUNT_PASSWORD` (kata sandi akun administrator; jangan di-commit).
+4. Jalankan `php artisan key:generate --force` lalu `php artisan migrate --force`.
+5. Isi data awal: `php artisan db:seed --class=KatalogSeeder --force`, `--class=OsnSeeder`, dan `--class=AdminAccountSeeder` (ketiganya idempoten, aman dijalankan ulang).
+6. Arahkan document root web server ke folder `backend/public`. Apache memakai `.htaccess` bawaan Laravel; untuk nginx, arahkan `root` ke `public` dan teruskan semua request ke `index.php`. Pastikan `storage/` dan `bootstrap/cache/` bisa ditulis pengguna web server (mis. `chmod -R 775 storage bootstrap/cache`).
+7. Uji `https://backend.example.com/up` harus menjawab 200, lalu login lewat API.
+8. Isi repository variable `VITE_API_BASE_URL` dengan URL backend tersebut dan jalankan ulang workflow Pages agar frontend hasil build menunjuk ke sana.
 
 Tanpa backend yang hidup, halaman akun menampilkan pesan bahwa layanan akun belum tersambung, bukan pesan error generik yang membingungkan.
 
