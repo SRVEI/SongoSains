@@ -91,7 +91,7 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  async function daftar(nama, email, password, konfirmasi, role = "student") {
+  async function daftar(nama, email, password, konfirmasi) {
     const data = await apiFetch("/api/register", {
       method: "POST",
       body: {
@@ -99,7 +99,6 @@ export function AuthProvider({ children }) {
         email,
         password,
         password_confirmation: konfirmasi,
-        role,
         device_name: "web",
       },
       token: null,
