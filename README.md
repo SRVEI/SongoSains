@@ -201,6 +201,8 @@ Backend tidak memakai Docker/Blueprint: deploy sebagai aplikasi PHP biasa di ser
 
 Tanpa backend yang hidup, halaman akun menampilkan pesan bahwa layanan akun belum tersambung, bukan pesan error generik yang membingungkan.
 
+Bila backend tidak terjangkau (mis. tunnel laptop mati), **Masuk**, **Daftar**, **Minta Peran**, dan panel admin di `/profil` otomatis memakai mode lokal (`frontend/src/lib/authLokal.js`): akun disimpan di `localStorage` perangkat ini — termasuk dua akun administrator bawaan — permintaan peran disimpan lokal dan persetujuannya langsung menerapkan peran/data sekolah ke akun lokal. Skor sesi lokal tidak disinkronkan (hanya tersimpan di perangkat). Mode ini membuat situs tetap bisa dipakai tanpa server, tetapi bukan pengganti backend permanen: data lokal tidak membagikan akun antarperangkat dan keamanannya sebatas perangkat pengguna; untuk itu tetap deploy backend MySQL seperti langkah di atas dan isi `VITE_API_BASE_URL`.
+
 ## Kredit dan lisensi
 
 - Kontributor: [kymoura09](https://github.com/kymoura09). Pull request dari akun ini otomatis di-merge lewat workflow `.github/workflows/auto-merge.yml`.

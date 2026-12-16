@@ -1,4 +1,5 @@
 import { apiFetch, getToken, setToken } from "./api.js";
+import { adalahTokenLokal } from "./authLokal.js";
 
 const STORAGE_KEY = "songosains:skor";
 const ACTIVE_USER_KEY = "songosains:skor-user";
@@ -93,7 +94,7 @@ export function simpanSkor(kunci, skor) {
 
   writeAll(semua);
   const token = getToken();
-  if (!token) return;
+  if (!token || adalahTokenLokal(token)) return;
 
   apiFetch("/api/progres", {
     method: "PUT",
@@ -135,7 +136,7 @@ async function sinkronkanDenganToken(token, userId) {
 
 export function sinkronkanSkor(userId) {
   const token = getToken();
-  if (!token || userId == null) return Promise.resolve();
+  if (!token || userId == null || adalahTokenLokal(token)) return Promise.resolve();
   if (requestInFlight && requestToken === token && requestUser === String(userId)) {
     return requestInFlight;
   }
