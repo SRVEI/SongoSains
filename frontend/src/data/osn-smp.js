@@ -1199,6 +1199,10 @@ export const silabusSmp = {
           istilah: "Mobilitas dan perubahan sosial",
           isi: "Mobilitas sosial adalah perpindahan status individu atau kelompok, baik vertikal maupun horizontal. Perubahan sosial dapat berlangsung lambat atau cepat dan dipengaruhi teknologi, konflik, serta kontak budaya.",
         },
+        {
+          istilah: "Lembaga sosial dan kontrol sosial",
+          isi: "Lembaga sosial seperti keluarga, pendidikan, agama, ekonomi, dan politik menjalankan fungsi sosialisasi, pengendalian, dan pemenuhan kebutuhan masyarakat. Kontrol sosial dapat bersifat preventif maupun represif untuk menjaga keteraturan.",
+        },
       ],
       rumus: [
         {
@@ -1210,6 +1214,16 @@ export const silabusSmp = {
           nama: "Rasio jenis kelamin",
           rumus: "RJK = (jumlah laki-laki / jumlah perempuan) × 100",
           ket: "Nilai di atas 100 berarti jumlah laki-laki lebih banyak daripada perempuan.",
+        },
+        {
+          nama: "Tingkat pengangguran terbuka",
+          rumus: "TPT = (jumlah penganggur / angkatan kerja) × 100%",
+          ket: "Mengukur proporsi angkatan kerja yang tidak bekerja dan sedang mencari pekerjaan.",
+        },
+        {
+          nama: "Tingkat kemiskinan",
+          rumus: "Tingkat kemiskinan = (jumlah penduduk miskin / total penduduk) × 100%",
+          ket: "Dipakai untuk membaca ketimpangan sosial dan keberhasilan program kesejahteraan.",
         },
       ],
       tryout: [
@@ -1270,6 +1284,10 @@ export const silabusSmp = {
           istilah: "Mitigasi dan adaptasi bencana",
           isi: "Mitigasi mengurangi risiko sebelum bencana, misalnya penanaman mangrove dan pembuatan jalur evakuasi. Adaptasi menyesuaikan kehidupan dengan kondisi baru, misalnya mengubah pola tanam di daerah rawan kekeringan.",
         },
+        {
+          istilah: "Ketahanan pangan, air, dan energi",
+          isi: "Ketahanan pangan dan air bergantung pada produktivitas lahan, ketersediaan sumber daya, serta distribusi. Perubahan iklim dan alih fungsi lahan menekan ketahanan tersebut sehingga diperlukan diversifikasi, konservasi, dan pengelolaan berkelanjutan.",
+        },
       ],
       rumus: [
         {
@@ -1281,6 +1299,16 @@ export const silabusSmp = {
           nama: "Estimasi emisi",
           rumus: "Emisi = faktor emisi × jumlah aktivitas",
           ket: "Contoh: faktor emisi bahan bakar dikalikan volume bahan bakar yang digunakan.",
+        },
+        {
+          nama: "Kebutuhan air domestik",
+          rumus: "Kebutuhan air = jumlah penduduk × konsumsi air per kapita",
+          ket: "Dipakai memperkirakan kebutuhan penyediaan air bersih suatu wilayah per hari atau per tahun.",
+        },
+        {
+          nama: "Laju alih fungsi lahan",
+          rumus: "Laju = (luas awal - luas akhir) / periode",
+          ket: "Contoh: penurunan luas hutan per tahun akibat pembukaan lahan atau permukiman.",
         },
       ],
       tryout: [
