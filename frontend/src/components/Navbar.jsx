@@ -156,10 +156,10 @@ export default function Navbar() {
                       <Link to="/#fitur" onClick={closeMenus} className={dropdownLinkClass}>Fitur SongoSains</Link>
                     </div>
                   )}
-                  <NavLink to="/tentang" onClick={closeMenus} className={navLinkClass}>
-                    Tentang Kami
-                  </NavLink>
                 </div>
+                <NavLink to="/tentang" onClick={closeMenus} className={`${navLinkClass} whitespace-nowrap`}>
+                  Tentang Kami
+                </NavLink>
               </div>
 
               <div className="relative flex flex-col gap-3 border-t border-line pt-4 lg:flex-row lg:items-center lg:gap-4 lg:border-0 lg:pt-0">
