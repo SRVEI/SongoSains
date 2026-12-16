@@ -7,6 +7,7 @@ import { silabusSmaBiologi } from "./osn-sma-biologi.js";
 import { narasiOsn } from "./osn-narasi.js";
 import { presetUntuk } from "./osn-preset.js";
 import { detailOsn } from "./osn-detail/index.js";
+import { soalTambahanUntuk } from "./osn-tryout-tambahan.js";
 
 // Narasi, subtitle, dialog "Kok Bisa", dan hotspot AR/3D per modul.
 // Modul tanpa isi tambahan tetap mendapat penjelasan hotspot default
@@ -35,7 +36,14 @@ function lengkapiModul(silabus, jenjang, bidang) {
     const ekstra = narasiOsn[jenjang]?.[bidang]?.[modul.slug] ?? {};
     const preset = presetUntuk(jenjang, bidang, modul.slug);
     const lengkap = lengkapiPoin(jenjang, bidang, modul);
-    return { ...lengkap, ...ekstra, ...(preset && !modul.model3d ? { ar: preset } : {}) };
+    // Soal tryout tambahan (PG cerita HOTS + isian singkat bergambar) per bab.
+    const soalTambahan = soalTambahanUntuk(jenjang, bidang, modul.slug);
+    return {
+      ...lengkap,
+      ...ekstra,
+      ...(preset && !modul.model3d ? { ar: preset } : {}),
+      ...(soalTambahan.length ? { soalTambahan } : {}),
+    };
   });
 }
 
@@ -53,6 +61,7 @@ function gabungkanModul(modul, lokal) {
     "poin",
     "rumus",
     "tryout",
+    "soalTambahan",
     "video",
     "ar",
     "model3d",

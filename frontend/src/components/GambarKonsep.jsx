@@ -407,31 +407,32 @@ const SCENES = {
   ),
 };
 
-export default function GambarKonsep({ bidang, istilah = "", judul = "", konteks = "penjelasan", className = "" }) {
-  const scene = pilihGambar({ bidang, istilah, judul });
+export default function GambarKonsep({ bidang, istilah = "", judul = "", konteks = "penjelasan", scene: scenePilihan, keterangan, className = "" }) {
+  const scene = scenePilihan ?? pilihGambar({ bidang, istilah, judul });
   const label = labelGambar(scene);
-  const chip = konteks === "soal" ? "Contoh soal" : "Penjelasan";
-  const keterangan =
-    konteks === "soal"
+  const chip = konteks === "soal" ? "Contoh soal" : konteks === "tryout" ? "Soal tryout" : "Penjelasan";
+  const teksKeterangan =
+    keterangan ??
+    (konteks === "soal"
       ? `${label} — ilustrasi untuk mengerjakan contoh soal konsep “${istilah}”.`
-      : `${label} — ilustrasi konsep “${istilah}”.`;
+      : `${label} — ilustrasi konsep “${istilah}”.`);
 
   return (
     <figure className={`overflow-hidden rounded-xl border border-line bg-surface ${className}`}>
       <div className="relative">
-        <svg viewBox="0 0 320 180" className="h-auto w-full" role="img" aria-label={keterangan}>
+        <svg viewBox="0 0 320 180" className="h-auto w-full" role="img" aria-label={teksKeterangan}>
           {SCENES[scene] ?? SCENES.grafik}
         </svg>
         <span
           className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-            konteks === "soal" ? "bg-pink/20 text-pink" : "bg-green/20 text-green"
+            konteks === "soal" || konteks === "tryout" ? "bg-pink/20 text-pink" : "bg-green/20 text-green"
           }`}
         >
           {chip}
         </span>
       </div>
       <figcaption className="border-t border-line/40 px-3 py-2 text-xs leading-5 text-white/60">
-        {keterangan}
+        {teksKeterangan}
       </figcaption>
     </figure>
   );

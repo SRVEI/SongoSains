@@ -179,7 +179,7 @@ export default function OsnModul() {
               {modul.rumus?.length ?? 0} rumus
             </span>
             <span className="rounded-full border border-line/30 bg-surface px-3 py-0.5">
-              {modul.tryout?.length ?? 0} soal tryout
+              {(modul.tryout?.length ?? 0) + (modul.soalTambahan?.length ?? 0)} soal tryout
             </span>
             <span className="rounded-full border border-line/30 bg-surface px-3 py-0.5">
               {modul.model3d ? "AR/3D anatomi" : `AR/3D ${modul.ar ?? "konsep"}`}
@@ -198,7 +198,9 @@ export default function OsnModul() {
             aria-pressed={tab === item.id}
           >
             {item.label}
-            {item.id === "tryout" && modul.tryout?.length ? ` (${modul.tryout.length})` : ""}
+            {item.id === "tryout" && (modul.tryout?.length || modul.soalTambahan?.length)
+              ? ` (${(modul.tryout?.length ?? 0) + (modul.soalTambahan?.length ?? 0)})`
+              : ""}
             {item.id === "materi" && modul.poin?.length ? ` (${modul.poin.length})` : ""}
           </button>
         ))}
@@ -339,7 +341,17 @@ export default function OsnModul() {
         )}
 
         {tab === "tryout" && (
-          <TryoutQuiz key={kunci} tryout={modul.tryout ?? []} modulKey={kunci} />
+          <TryoutQuiz
+            key={kunci}
+            tryout={[
+              ...(modul.tryout ?? []),
+              ...(modul.soalTambahan ?? []).filter((soal) => soal.tipe === "pg"),
+            ]}
+            isian={(modul.soalTambahan ?? []).filter((soal) => soal.tipe === "isian")}
+            modulKey={kunci}
+            bidang={bidang}
+            judulModul={modul.judul}
+          />
         )}
 
         {tab === "game" && <MiniGames key={kunci} modul={modul} modulKey={kunci} />}
