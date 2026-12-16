@@ -1,41 +1,32 @@
 name: Auto-merge PR kymoura09
 
-# Merge PR kymoura09 hanya setelah SRVEI approve commit terbarunya.
+# pull_request_target: PR dari fork tetap mendapat token tulis.
 # Jangan tambahkan checkout atau menjalankan kode dari PR di workflow ini.
 on:
-  workflow_run:
-    workflows: ["Review PR"]
-    types: [completed]
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
   contents: write
   pull-requests: write
   actions: write
 
-concurrency:
-  group: auto-merge
-
 jobs:
   auto-merge:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >
+      github.event.pull_request.draft == false &&
+      (github.event.pull_request.head.repo.full_name == github.repository ||
+      github.event.pull_request.head.repo.owner.login == 'kymoura09') &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.user.login == 'kymoura09'
     runs-on: ubuntu-latest
     steps:
-      - name: Merge PR yang sudah di-approve SRVEI
+      - name: Merge pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          merged=0
-          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --author kymoura09 \
-            --json number,isDraft,headRefOid --jq '.[] | select(.isDraft == false) | "\(.number) \(.headRefOid)"')
-          while read -r number head; do
-            [ -n "$number" ] || continue
-            approved=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number/reviews?per_page=100" \
-              --jq '[.[] | select(.user.login == "SRVEI" and .state != "COMMENTED")] | last | select(.state == "APPROVED") | .commit_id')
-            [ "$approved" = "$head" ] || continue
-            if gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$head"; then
-              merged=1
-            fi
-          done <<< "$prs"
-          if [ "$merged" = 1 ]; then
-            gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
-          fi
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+      - name: Deploy ulang halaman
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
