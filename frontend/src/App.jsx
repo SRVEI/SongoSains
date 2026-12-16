@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
@@ -15,6 +15,7 @@ import Masuk from "./pages/Masuk.jsx";
 import Daftar from "./pages/Daftar.jsx";
 import MintaPeran from "./pages/MintaPeran.jsx";
 import Profil from "./pages/Profil.jsx";
+import SoalTingkat from "./pages/SoalTingkat.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { useAuth } from "./lib/auth.jsx";
 
@@ -72,6 +73,9 @@ export default function App() {
           <Route path="/daftar" element={<Daftar />} />
           <Route path="/minta-peran" element={<MintaPeran />} />
           <Route path="/profil" element={<Profil />} />
+          <Route path="/soal" element={<Navigate to="/soal/osn-k" replace />} />
+          <Route path="/soal/:tingkat" element={<SoalTingkat />} />
+          <Route path="/soal/:tingkat/:jenjang/:bidang" element={<SoalTingkat />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
