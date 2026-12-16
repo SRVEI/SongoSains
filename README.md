@@ -162,6 +162,7 @@ Bentuk datanya sama dengan `src/data/catalog.js`. Vite mem-proxy `/api` ke http:
 
 ## Kredit dan lisensi
 
+- Kontributor: [kymoura09](https://github.com/kymoura09). Pull request dari akun ini otomatis di-merge lewat workflow `.github/workflows/auto-merge.yml`.
 - Gaya visual berangkat dari template [Positivus](https://github.com/manulthanura/Positivus) (Olga, Esteban, Manul Thanura), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), yang mewajibkan atribusi.
 - Pola viewer 3D dan model contoh (jantung, otak, mata, ginjal, usus) berasal dari proyek `anatomy`. Pastikan hak pakai model sebelum dipublikasikan atau dipakai komersial.
 - Lisensi repo ini ada di file `LICENSE`.

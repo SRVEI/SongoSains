@@ -48,7 +48,7 @@ export default function Cari() {
               to={`/materi/${m.jenjang}/${m.mapel}/${m.slug}`}
               className="block h-full bg-raised rounded-2xl p-5 border border-line hover:bg-green hover:text-ink transition-colors"
             >
-              <p className="text-sm">{m.jenjangNama} / {m.mapelNama} / {m.kelas}</p>
+              <p className="text-sm">{m.jenjangNama} / {m.mapelNama}</p>
               <h2 className="mt-1 text-xl font-medium">{m.judul}</h2>
               <p className="mt-2 text-sm">{m.ringkasan}</p>
             </Link>

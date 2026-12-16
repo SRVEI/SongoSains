@@ -25,13 +25,6 @@ const columns = [
     ],
   },
   {
-    title: "Jenjang",
-    links: [
-      { to: "/katalog/smp", label: "Kelas 7, 8, 9" },
-      { to: "/katalog/sma", label: "Kelas 10, 11, 12" },
-    ],
-  },
-  {
     title: "Proyek",
     links: [
       { to: "/", label: "Beranda" },
@@ -54,7 +47,7 @@ export default function Footer() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-12 gap-y-10">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-12 gap-y-10">
             {columns.map((col) => (
               <div key={col.title}>
                 <h3 className="uppercase tracking-wider text-sm text-white/60">{col.title}</h3>

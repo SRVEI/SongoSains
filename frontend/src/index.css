@@ -71,7 +71,7 @@
 
 /* Navigasi keyboard tetap terlihat jelas di atas semua latar. */
 :focus-visible {
-  outline: 3px solid var(--dark);
+  outline: 3px solid #7dd3fc;
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -80,11 +80,11 @@
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0b14;
+  background: #0a1226;
 }
 ::-webkit-scrollbar-thumb {
-  background: #333962;
+  background: #2f4470;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #38e8ff;
+  background: #7dd3fc;
 }
