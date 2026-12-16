@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import KataSandiInput from "../components/KataSandiInput.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { labelStatusPeran, perluAjukanPeran } from "../lib/peran.js";
 import usePageTitle from "../lib/usePageTitle.js";
@@ -157,15 +158,13 @@ export default function Daftar() {
               <label htmlFor="password" className="mb-2 block font-medium">
                 Kata sandi
               </label>
-              <input
+              <KataSandiInput
                 id="password"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={inputClass}
               />
               <p className="mt-1 text-sm text-white/50">Minimal 8 karakter.</p>
             </div>
@@ -173,15 +172,13 @@ export default function Daftar() {
               <label htmlFor="konfirmasi" className="mb-2 block font-medium">
                 Ulangi kata sandi
               </label>
-              <input
+              <KataSandiInput
                 id="konfirmasi"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={8}
                 value={konfirmasi}
                 onChange={(e) => setKonfirmasi(e.target.value)}
-                className={inputClass}
               />
             </div>
 

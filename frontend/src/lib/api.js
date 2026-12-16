@@ -3,6 +3,17 @@ import { catalog as localCatalog } from "../data/catalog.js";
 
 const TOKEN_KEY = "songosains:token";
 
+// Saat web di-deploy sebagai situs statis (GitHub Pages), "/api" tidak
+// menunjuk ke server Laravel. Isi VITE_API_BASE_URL dengan URL backend agar
+// permintaan dikirim langsung ke sana. Kosong berarti pakai path relatif
+// (proxy Vite saat pengembangan lokal).
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+export function apiUrl(path) {
+  if (!API_BASE) return path;
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -19,23 +30,58 @@ export async function apiFetch(path, { method = "GET", body, token = getToken() 
   if (body) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(path, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(apiUrl(path), {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    const error = new Error(
+      "Tidak dapat menghubungi server SongoSains. Periksa koneksi internet lalu coba lagi."
+    );
+    error.status = 0;
+    throw error;
+  }
 
-  const data = await res.json().catch(() => null);
+  const mentah = await res.text().catch(() => "");
+  let data = null;
+  if (mentah) {
+    try {
+      data = JSON.parse(mentah);
+    } catch {
+      data = null;
+    }
+  }
+
   if (!res.ok) {
     const firstError =
       data?.errors && Object.values(data.errors).flat().find(Boolean);
-    const error = new Error(firstError || data?.message || `Permintaan gagal (${res.status})`);
+    const error = new Error(
+      firstError || data?.message || pesanKegagalan(res.status)
+    );
     error.status = res.status;
     error.errors = data?.errors ?? null;
     throw error;
   }
 
+  if (data === null) {
+    throw new Error(
+      "Server tidak mengirim data yang dikenali. Pastikan backend SongoSains aktif dan dapat diakses."
+    );
+  }
+
   return data;
+}
+
+// 404/405 dari situs statis biasanya berarti frontend belum tersambung ke
+// backend, bukan kesalahan kata sandi pengguna.
+function pesanKegagalan(status) {
+  if (status === 404 || status === 405) {
+    return `Layanan akun tidak tersedia di alamat ini (${status}). Versi statis SongoSains belum tersambung ke backend.`;
+  }
+  return `Permintaan gagal (${status}). Coba lagi sebentar lagi.`;
 }
 
 // Satu permintaan dipakai bersama oleh semua komponen. Ini mencegah
@@ -44,7 +90,7 @@ let catalogRequest = null;
 
 async function loadCatalog() {
   try {
-    const res = await fetch("/api/katalog", { headers: { Accept: "application/json" } });
+    const res = await fetch(apiUrl("/api/katalog"), { headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const json = await res.json();
     const data = Array.isArray(json) ? json : json?.data;

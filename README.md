@@ -2,7 +2,7 @@
 
 Platform belajar sains untuk siswa SMP dan SMA. Materi disusun per jenjang, mata pelajaran, kelas, lalu materi. Setiap materi bisa dilengkapi simulasi interaktif, video animasi, dan model 3D yang dibuka langsung di browser, tanpa instalasi tambahan.
 
-Web: https://srvei.github.io/SongoSains/ (otomatis di-deploy GitHub Actions setiap ada perubahan di `frontend/` pada branch `main`).
+Web: https://srvei.github.io/SongoSains/ (otomatis di-deploy GitHub Actions setiap ada perubahan di `frontend/` pada branch `main`). Karena GitHub Pages bersifat statis, fitur akun memerlukan backend Laravel terpisah; lihat [Alamat API frontend](#alamat-api-frontend).
 
 Web belajar sains SMP/SMA dengan video animasi, model 3D interaktif, kuis, dan progres belajar. Struktur: jenjang (SMP/SMA) > mapel > kelas > materi.
 
@@ -162,6 +162,22 @@ Catatan:
 | GET | `/api/katalog/{kode}` | Satu jenjang (`smp` atau `sma`) |
 
 Bentuk datanya sama dengan `src/data/catalog.js`. Vite mem-proxy `/api` ke http://localhost:8000. Jika API tidak aktif atau mengembalikan data yang tidak valid, frontend memakai data lokal.
+
+## Alamat API frontend
+
+Frontend memanggil API lewat path relatif `/api` secara bawaan, sehingga cocok untuk pengembangan lokal (proxy Vite) atau saat frontend dan backend berada di domain yang sama. GitHub Pages hanya hosting statis dan tidak bisa menjalankan PHP, jadi permintaan `POST /api/login` ke domain Pages akan dijawab `405` dan halaman akun tidak bisa dipakai.
+
+Untuk situs yang di-deploy statis, isi URL backend lewat `VITE_API_BASE_URL`:
+
+```bash
+cd frontend
+echo "VITE_API_BASE_URL=https://alamat-backend.example.com" > .env.local
+npm run dev
+```
+
+Saat deploy lewat GitHub Actions, tambahkan repository variable `VITE_API_BASE_URL` di **Settings → Secrets and variables → Actions → Variables**; workflow `pages.yml` meneruskannya ke proses build. Backend Laravel perlu di-deploy terpisah (mis. Render memakai `render.yaml`) dan `config/cors.php` sudah mengizinkan semua origin (`allowed_origins => ['*']`).
+
+Tanpa `VITE_API_BASE_URL`, halaman akun menampilkan pesan bahwa layanan akun belum tersambung, bukan pesan `Permintaan Gagal (405)` yang membingungkan.
 
 ## Kredit dan lisensi
 
