@@ -41,6 +41,16 @@
     box-shadow: 0 0 24px rgba(34, 230, 255, 0.45);
   }
 
+  .btn-mini {
+    @apply rounded-xl border border-line bg-raised px-3 py-1.5 text-sm transition-colors duration-200 inline-block;
+  }
+  .btn-mini:hover {
+    @apply border-cyan text-cyan;
+  }
+  .btn-mini:disabled {
+    @apply opacity-40 cursor-not-allowed;
+  }
+
   .btn-secondary {
     @apply bg-transparent text-white px-8 py-4 text-lg rounded-2xl border border-solid border-line transition-all duration-200 inline-block text-center;
   }
