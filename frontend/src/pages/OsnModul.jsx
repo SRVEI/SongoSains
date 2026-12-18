@@ -119,7 +119,7 @@ export default function OsnModul() {
   const { jenjang, bidang, modul: slug } = useParams();
   const dataJenjang = getOsn(jenjang);
   const meta = dataJenjang?.bidang.find((item) => item.slug === bidang) ?? null;
-  useOsnSilabus(); // ikut pembaruan konten dari /api/osn
+  useOsnSilabus(jenjang, bidang); // muat silabus dan detail bidang ini saja
   const silabus = getSilabus(jenjang, bidang);
   const modul = getModulSilabus(jenjang, bidang, slug);
   const [tab, setTab] = useState("materi");

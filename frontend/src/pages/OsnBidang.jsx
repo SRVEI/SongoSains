@@ -23,7 +23,7 @@ export default function OsnBidang() {
   const { jenjang, bidang } = useParams();
   const dataJenjang = getOsn(jenjang);
   const meta = dataJenjang?.bidang.find((item) => item.slug === bidang) ?? null;
-  useOsnSilabus(); // ikut pembaruan konten dari /api/osn
+  useOsnSilabus(jenjang, bidang); // muat silabus dan detail bidang ini saja
   const silabus = getSilabus(jenjang, bidang);
   const [query, setQuery] = useState("");
 

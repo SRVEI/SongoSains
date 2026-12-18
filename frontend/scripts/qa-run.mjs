@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import qa from "../../qa-ar.mjs";
+import qa from "../../qa/qa-ar.mjs";
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

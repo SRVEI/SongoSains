@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { fetchOsnSilabus, osnSilabus } from "./osn-silabus.js";
+import { before, test } from "node:test";
+import { fetchOsnSilabus, muatSemuaDetailLokal, osnSilabus } from "./osn-silabus.js";
+
+before(async () => {
+  await muatSemuaDetailLokal();
+});
 
 const modulWajib = {
   biologi: [

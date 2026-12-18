@@ -6,9 +6,30 @@ import { silabusSmaAstronomi } from "./osn-sma-astronomi.js";
 import { silabusSmaBiologi } from "./osn-sma-biologi.js";
 import { narasiOsn } from "./osn-narasi.js";
 import { presetUntuk } from "./osn-preset.js";
-import { detailOsn } from "./osn-detail/index.js";
 import { soalTambahanUntuk } from "./osn-tryout-tambahan.js";
 import { soalModelLombaUntuk } from "./osn-tryout-model-lomba.js";
+
+// Detail konsep dimuat per bidang agar pengguna tidak mengunduh seluruh konten OSN sekaligus.
+const pemuatDetail = {
+  smp: {
+    matematika: () => import("./osn-detail/smp-matematika.js").then((m) => m.detailSmpMatematika),
+    ipa: () => import("./osn-detail/smp-ipa.js").then((m) => m.detailSmpIpa),
+    ips: () => import("./osn-detail/smp-ips.js").then((m) => m.detailSmpIps),
+  },
+  sma: {
+    matematika: () => import("./osn-detail/sma-matematika.js").then((m) => m.detailSmaMatematika),
+    fisika: () => import("./osn-detail/sma-fisika.js").then((m) => m.detailSmaFisika),
+    kimia: () => import("./osn-detail/sma-kimia.js").then((m) => m.detailSmaKimia),
+    informatika: () => import("./osn-detail/sma-informatika.js").then((m) => m.detailSmaInformatika),
+    biologi: () => import("./osn-detail/sma-biologi.js").then((m) => m.detailSmaBiologi),
+    astronomi: () => import("./osn-detail/sma-astronomi.js").then((m) => m.detailSmaAstronomi),
+    ekonomi: () => import("./osn-detail/sma-ekonomi.js").then((m) => m.detailSmaEkonomi),
+    kebumian: () => import("./osn-detail/sma-kebumian.js").then((m) => m.detailSmaKebumian),
+    geografi: () => import("./osn-detail/sma-geografi.js").then((m) => m.detailSmaGeografi),
+  },
+};
+
+const detailRequests = new Map();
 
 // Narasi, subtitle, dialog "Kok Bisa", dan hotspot AR/3D per modul.
 // Modul tanpa isi tambahan tetap mendapat penjelasan hotspot default
@@ -19,8 +40,8 @@ import { soalModelLombaUntuk } from "./osn-tryout-model-lomba.js";
 // memakai modelnya, preset hanya mengganti visual prosedural.
 // Sisipkan penjelasan lengkap + contoh soal ke setiap konsep inti berdasarkan
 // istilahnya, agar kartu konsep bisa dibuka menjadi uraian yang detail.
-function lengkapiPoin(jenjang, bidang, modul) {
-  const detailModul = detailOsn[jenjang]?.[bidang]?.[modul.slug];
+function lengkapiPoin(modul, detailBidang) {
+  const detailModul = detailBidang?.[modul.slug];
   if (!detailModul || !Array.isArray(modul.poin)) return modul;
 
   return {
@@ -32,11 +53,11 @@ function lengkapiPoin(jenjang, bidang, modul) {
   };
 }
 
-function lengkapiModul(silabus, jenjang, bidang) {
+function lengkapiModul(silabus, jenjang, bidang, detailBidang = null) {
   return silabus.map((modul) => {
     const ekstra = narasiOsn[jenjang]?.[bidang]?.[modul.slug] ?? {};
     const preset = presetUntuk(jenjang, bidang, modul.slug);
-    const lengkap = lengkapiPoin(jenjang, bidang, modul);
+    const lengkap = detailBidang ? lengkapiPoin(modul, detailBidang) : modul;
     // Soal tryout ditulis apa adanya mengikuti model soal lomba: stimulus
     // hanya bila soal memang membutuhkannya dan terintegrasi dengan data
     // soal — tidak lagi disisipi cerita pembuka generik yang tidak terkait
@@ -45,8 +66,8 @@ function lengkapiModul(silabus, jenjang, bidang) {
     // Soal tambahan: konteks cerita digabung ke awal teks soal.
     const soalTambahan = soalTambahanUntuk(jenjang, bidang, modul.slug).map((soal) => ({
       ...soal,
-      tanya: `${soal.konteks} ${soal.tanya}`,
       konteks: undefined,
+      tanya: `${soal.konteks} ${soal.tanya}`,
     }));
     // Soal latihan model lomba (stimulus bersama, Benar/Salah, pilihan
     // jamak, uraian, pemrograman) dari osn-tryout-model-lomba.js.
@@ -124,8 +145,40 @@ export const osnSilabus = {
   ),
 };
 
-// Versi aktif: diganti dengan data dari /api/osn bila backend aktif.
+// Versi aktif: diperbarui dari API dan detail bidang yang diminta pengguna.
 let silabusAktif = osnSilabus;
+
+export function muatDetailBidang(jenjang, bidang) {
+  const pemuat = pemuatDetail[jenjang]?.[bidang];
+  if (!pemuat || !silabusAktif[jenjang]?.[bidang]) {
+    return Promise.resolve(silabusAktif);
+  }
+
+  const kunci = `${jenjang}/${bidang}`;
+  if (!detailRequests.has(kunci)) {
+    const request = pemuat().then((detailBidang) => {
+      const daftar = silabusAktif[jenjang]?.[bidang] ?? [];
+      silabusAktif[jenjang][bidang] = daftar.map((modul) =>
+        lengkapiPoin(modul, detailBidang)
+      );
+      return silabusAktif;
+    });
+    detailRequests.set(kunci, request);
+    request.catch(() => detailRequests.delete(kunci));
+  }
+
+  return detailRequests.get(kunci);
+}
+
+// Dipakai oleh tes konten untuk memvalidasi semua detail tanpa mengubah strategi
+// pemuatan aplikasi produksi yang hanya mengambil bidang yang sedang dibuka.
+export async function muatSemuaDetailLokal() {
+  const pekerjaan = Object.entries(pemuatDetail).flatMap(([jenjang, bidangList]) =>
+    Object.keys(bidangList).map((bidang) => muatDetailBidang(jenjang, bidang))
+  );
+  await Promise.all(pekerjaan);
+  return silabusAktif;
+}
 
 // Coba ambil konten OSN dari backend sekali saat aplikasi menyala.
 // Bila backend belum berjalan, data lokal tetap dipakai.
@@ -157,7 +210,9 @@ function muatOsn() {
             konten[jenjang][bidang] = [...lokalLengkap, ...modulTambahan];
           });
         });
-        silabusAktif = konten;
+        Object.entries(konten).forEach(([jenjang, daftarBidang]) => {
+          silabusAktif[jenjang] = daftarBidang;
+        });
       }
       return silabusAktif;
     })
@@ -170,18 +225,28 @@ export function fetchOsnSilabus() {
 }
 
 // Hook agar komponen otomatis memakai konten terbaru dari server.
-export function useOsnSilabus() {
-  const [silabus, setSilabus] = useState(silabusAktif);
+export function useOsnSilabus(jenjang, bidang) {
+  const [, setVersi] = useState(0);
 
   useEffect(() => {
     let aktif = true;
-    fetchOsnSilabus().then((data) => aktif && setSilabus(data));
+
+    async function muat() {
+      await fetchOsnSilabus();
+      if (jenjang && bidang) await muatDetailBidang(jenjang, bidang);
+      if (aktif) setVersi((nilai) => nilai + 1);
+    }
+
+    muat().catch(() => {
+      if (aktif) setVersi((nilai) => nilai + 1);
+    });
+
     return () => {
       aktif = false;
     };
-  }, []);
+  }, [jenjang, bidang]);
 
-  return silabus;
+  return silabusAktif;
 }
 
 export function getSilabus(jenjang, bidang) {

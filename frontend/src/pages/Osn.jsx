@@ -8,8 +8,6 @@ import NotFound from "./NotFound.jsx";
 const warnaKartu = ["bg-surface text-white", "bg-green text-ink"];
 
 function KartuBidang({ bidang, index, jenjang }) {
-  // Konten bisa datang dari backend setelah komponen terpasang, jadi ikuti pembaruan.
-  useOsnSilabus();
   const silabus = getSilabus(jenjang, bidang.slug) ?? [];
   const stat = statistikSilabus(silabus);
   // Ciri "AR/3D" hanya muncul jika modul bidang ini benar-benar punya preset visual.
@@ -51,6 +49,8 @@ function KartuBidang({ bidang, index, jenjang }) {
 }
 
 function DaftarBidang({ data }) {
+  // Sinkronkan konten dari backend sekali untuk seluruh daftar bidang.
+  useOsnSilabus();
   const lain = daftarOsn.find((item) => item.jenjang !== data.jenjang);
 
   return (
