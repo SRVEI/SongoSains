@@ -106,9 +106,8 @@ export default function PapanRumus() {
           <div className="mt-8 flex flex-wrap gap-2">
             <button
               type="button"
-              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                babAktif === null ? "border-green bg-green text-ink" : "border-line bg-raised"
-              }`}
+              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${babAktif === null ? "border-green bg-green text-ink" : "border-line bg-raised"
+                }`}
               onClick={() => setBabAktif(null)}
             >
               Semua bab ({totalRumus} rumus)
@@ -117,9 +116,8 @@ export default function PapanRumus() {
               <button
                 key={m.slug}
                 type="button"
-                className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                  babAktif === m.slug ? "border-green bg-green text-ink" : "border-line bg-raised"
-                }`}
+                className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${babAktif === m.slug ? "border-green bg-green text-ink" : "border-line bg-raised"
+                  }`}
                 onClick={() => setBabAktif(m.slug)}
               >
                 {m.judul} ({m.rumus.length})
