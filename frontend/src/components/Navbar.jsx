@@ -21,10 +21,19 @@ export default function Navbar() {
   const [fiturOpen, setFiturOpen] = useState(false);
   const [profilOpen, setProfilOpen] = useState(false);
   const navRef = useRef(null);
+  const closeTimer = useRef(null);
   const { pathname, hash } = useLocation();
   const { user, memuat, keluar } = useAuth();
 
+  const batalkanTutup = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+
   const closeMenus = () => {
+    batalkanTutup();
     setMobileOpen(false);
     setExploreOpen(false);
     setFiturOpen(false);
@@ -32,10 +41,44 @@ export default function Navbar() {
   };
 
   // Hanya satu panel menu yang boleh terbuka pada satu waktu.
+  const bukaMenu = (target) => {
+    batalkanTutup();
+    setExploreOpen(target === "explore");
+    setFiturOpen(target === "fitur");
+    setProfilOpen(target === "profil");
+  };
+
   const toggleMenu = (target) => {
+    batalkanTutup();
     setExploreOpen((open) => (target === "explore" ? !open : false));
     setFiturOpen((open) => (target === "fitur" ? !open : false));
     setProfilOpen((open) => (target === "profil" ? !open : false));
+  };
+
+  const klikMenu = (target) => {
+    const bisaHover = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+    if (bisaHover) bukaMenu(target);
+    else toggleMenu(target);
+  };
+
+  const jadwalkanTutup = () => {
+    batalkanTutup();
+    closeTimer.current = setTimeout(() => {
+      setExploreOpen(false);
+      setFiturOpen(false);
+      setProfilOpen(false);
+      closeTimer.current = null;
+    }, 180);
+  };
+
+  const masukiMenu = (target) => (event) => {
+    if (event.pointerType !== "mouse") return;
+    bukaMenu(target);
+  };
+
+  const tinggalkanMenu = (event) => {
+    if (event.pointerType !== "mouse") return;
+    jadwalkanTutup();
   };
 
   async function handleKeluar() {
@@ -46,6 +89,8 @@ export default function Navbar() {
   useEffect(() => {
     closeMenus();
   }, [pathname, hash]);
+
+  useEffect(() => () => batalkanTutup(), []);
 
   useEffect(() => {
     if (!mobileOpen && !exploreOpen && !fiturOpen && !profilOpen) return undefined;
@@ -108,7 +153,11 @@ export default function Navbar() {
               Beranda
             </NavLink>
 
-            <div className="relative">
+            <div
+              className="relative"
+              onPointerEnter={masukiMenu("explore")}
+              onPointerLeave={tinggalkanMenu}
+            >
               <button
                 type="button"
                 className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors lg:w-auto ${
@@ -116,7 +165,7 @@ export default function Navbar() {
                 }`}
                 aria-expanded={exploreOpen}
                 aria-controls="menu-jelajahi"
-                onClick={() => toggleMenu("explore")}
+                onClick={() => klikMenu("explore")}
               >
                 Jelajahi
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 transition-transform ${exploreOpen ? "rotate-180" : ""}`} aria-hidden="true">
@@ -153,7 +202,11 @@ export default function Navbar() {
               )}
             </div>
 
-            <div className="relative">
+            <div
+              className="relative"
+              onPointerEnter={masukiMenu("fitur")}
+              onPointerLeave={tinggalkanMenu}
+            >
               <button
                 type="button"
                 className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors lg:w-auto ${
@@ -161,7 +214,7 @@ export default function Navbar() {
                 }`}
                 aria-expanded={fiturOpen}
                 aria-controls="menu-fitur"
-                onClick={() => toggleMenu("fitur")}
+                onClick={() => klikMenu("fitur")}
               >
                 Fitur
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 transition-transform ${fiturOpen ? "rotate-180" : ""}`} aria-hidden="true">
@@ -213,14 +266,18 @@ export default function Navbar() {
           </div>
 
           {user ? (
-            <div className="relative flex flex-col gap-3 border-t border-line pt-4 lg:flex-row lg:items-center lg:gap-4 lg:border-0 lg:pt-0">
+            <div
+              className="relative flex flex-col gap-3 border-t border-line pt-4 lg:flex-row lg:items-center lg:gap-4 lg:border-0 lg:pt-0"
+              onPointerEnter={masukiMenu("profil")}
+              onPointerLeave={tinggalkanMenu}
+            >
               <button
                 type="button"
                 className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-raised"
                 aria-expanded={profilOpen}
                 aria-controls="menu-profil"
                 aria-haspopup="menu"
-                onClick={() => toggleMenu("profil")}
+                onClick={() => klikMenu("profil")}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green font-semibold text-ink" aria-hidden="true">
                   {(user.name ?? "?").trim().charAt(0).toUpperCase() || "?"}
