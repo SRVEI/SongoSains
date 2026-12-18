@@ -19,6 +19,7 @@ const Daftar = lazy(() => import("./pages/Daftar.jsx"));
 const MintaPeran = lazy(() => import("./pages/MintaPeran.jsx"));
 const Profil = lazy(() => import("./pages/Profil.jsx"));
 const SoalTingkat = lazy(() => import("./pages/SoalTingkat.jsx"));
+const PapanRumus = lazy(() => import("./pages/PapanRumus.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
 function PageFallback() {
@@ -93,6 +94,9 @@ export default function App() {
             <Route path="/soal" element={<Navigate to="/soal/osn-k" replace />} />
             <Route path="/soal/:tingkat" element={<SoalTingkat />} />
             <Route path="/soal/:tingkat/:jenjang/:bidang" element={<SoalTingkat />} />
+            <Route path="/papan-rumus" element={<PapanRumus />} />
+            <Route path="/papan-rumus/:jenjang" element={<PapanRumus />} />
+            <Route path="/papan-rumus/:jenjang/:bidang" element={<PapanRumus />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
