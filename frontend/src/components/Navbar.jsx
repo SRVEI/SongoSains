@@ -31,6 +31,13 @@ export default function Navbar() {
     setProfilOpen(false);
   };
 
+  // Hanya satu panel menu yang boleh terbuka pada satu waktu.
+  const toggleMenu = (target) => {
+    setExploreOpen((open) => (target === "explore" ? !open : false));
+    setFiturOpen((open) => (target === "fitur" ? !open : false));
+    setProfilOpen((open) => (target === "profil" ? !open : false));
+  };
+
   async function handleKeluar() {
     await keluar();
     closeMenus();
@@ -75,7 +82,12 @@ export default function Navbar() {
           aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={mobileOpen}
           aria-controls="menu-aplikasi"
-          onClick={() => setMobileOpen((value) => !value)}
+          onClick={() => {
+            setMobileOpen((value) => !value);
+            setExploreOpen(false);
+            setFiturOpen(false);
+            setProfilOpen(false);
+          }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
             <path
@@ -104,7 +116,7 @@ export default function Navbar() {
                 }`}
                 aria-expanded={exploreOpen}
                 aria-controls="menu-jelajahi"
-                onClick={() => setExploreOpen((value) => !value)}
+                onClick={() => toggleMenu("explore")}
               >
                 Jelajahi
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 transition-transform ${exploreOpen ? "rotate-180" : ""}`} aria-hidden="true">
@@ -149,7 +161,7 @@ export default function Navbar() {
                 }`}
                 aria-expanded={fiturOpen}
                 aria-controls="menu-fitur"
-                onClick={() => setFiturOpen((value) => !value)}
+                onClick={() => toggleMenu("fitur")}
               >
                 Fitur
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 transition-transform ${fiturOpen ? "rotate-180" : ""}`} aria-hidden="true">
@@ -208,7 +220,7 @@ export default function Navbar() {
                 aria-expanded={profilOpen}
                 aria-controls="menu-profil"
                 aria-haspopup="menu"
-                onClick={() => setProfilOpen((value) => !value)}
+                onClick={() => toggleMenu("profil")}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green font-semibold text-ink" aria-hidden="true">
                   {(user.name ?? "?").trim().charAt(0).toUpperCase() || "?"}

@@ -33,6 +33,7 @@ export default function ArtboardRumus({ mapel, namaMapel, jenjang }) {
 
   return (
     <section
+      id="artboard-rumus"
       aria-labelledby="judul-artboard-rumus"
       className="mb-10 rounded-[40px] border border-line bg-surface p-4 shadow-[0_5px_0_0_#22e6ff] sm:p-6"
     >

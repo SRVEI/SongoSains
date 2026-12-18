@@ -13,6 +13,7 @@ export default function MapelDetail() {
   const catalog = useCatalog();
   const { selesai } = useProgress();
   const [query, setQuery] = useState("");
+  const [tampilArtboard, setTampilArtboard] = useState(true);
 
   const j = catalog?.find((x) => x.jenjang === jenjang);
   const m = j?.mapel.find((x) => x.slug === mapel);
@@ -38,10 +39,21 @@ export default function MapelDetail() {
       </p>
       <div className="flex flex-wrap items-center justify-between gap-6 mb-6">
         <h1 className="greenhead inline-block text-4xl font-medium">{m.nama}</h1>
-        <p className="font-medium">{jumlahMateri} materi dalam {m.kelas.length} kelas</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <p className="font-medium">{jumlahMateri} materi dalam {m.kelas.length} kelas</p>
+          <button
+            type="button"
+            className={tampilArtboard ? "btn-secondary px-5 py-2 text-sm" : "btn-primary px-5 py-2 text-sm"}
+            aria-expanded={tampilArtboard}
+            aria-controls="artboard-rumus"
+            onClick={() => setTampilArtboard((v) => !v)}
+          >
+            {tampilArtboard ? "Sembunyikan Artboard" : "Buka Artboard Rumus"}
+          </button>
+        </div>
       </div>
 
-      <ArtboardRumus mapel={m.slug} namaMapel={m.nama} jenjang={j.jenjang} />
+      {tampilArtboard && <ArtboardRumus mapel={m.slug} namaMapel={m.nama} jenjang={j.jenjang} />}
 
       <SearchInput
         value={query}
