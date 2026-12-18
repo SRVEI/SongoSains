@@ -188,6 +188,13 @@ export default function Navbar() {
                   </Link>
 
                   <div className="my-1 border-t border-line" />
+                  <Link to="/papan-rumus" onClick={closeMenus} className={fiturLinkClass}>
+                    <span>
+                      <span className="font-semibold">Papan Tulis Interaktif</span>
+                      <span className="block text-xs opacity-70">Rumus tiap bidang lomba, siap ditempel ke papan</span>
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
                   <Link to="/#fitur" onClick={closeMenus} className={dropdownLinkClass}>
                     Semua fitur SongoSains
                   </Link>

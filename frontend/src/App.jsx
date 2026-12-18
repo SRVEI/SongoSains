@@ -16,6 +16,7 @@ import Daftar from "./pages/Daftar.jsx";
 import MintaPeran from "./pages/MintaPeran.jsx";
 import Profil from "./pages/Profil.jsx";
 import SoalTingkat from "./pages/SoalTingkat.jsx";
+import PapanRumus from "./pages/PapanRumus.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { useAuth } from "./lib/auth.jsx";
 
@@ -76,6 +77,9 @@ export default function App() {
           <Route path="/soal" element={<Navigate to="/soal/osn-k" replace />} />
           <Route path="/soal/:tingkat" element={<SoalTingkat />} />
           <Route path="/soal/:tingkat/:jenjang/:bidang" element={<SoalTingkat />} />
+          <Route path="/papan-rumus" element={<PapanRumus />} />
+          <Route path="/papan-rumus/:jenjang" element={<PapanRumus />} />
+          <Route path="/papan-rumus/:jenjang/:bidang" element={<PapanRumus />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
