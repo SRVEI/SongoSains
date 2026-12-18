@@ -191,5 +191,4 @@ Kontribusi terbuka untuk siapa saja:
 ## Kredit dan lisensi
 
 - Lisensi proyek: lihat [LICENSE](LICENSE).
-- Gaya visual berangkat dari template [Positivus](https://github.com/manulthanura/Positivus) (Olga, Esteban, Manul Thanura), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Pola viewer 3D dan model contoh berasal dari proyek `anatomy`.
