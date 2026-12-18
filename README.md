@@ -172,7 +172,7 @@ Langkah deploy backend:
 
 1. Siapkan database MySQL/MariaDB dan pengguna dengan hak akses ke database tersebut.
 2. Salin backend ke server atau jalankan skrip setup, lalu `composer install --no-dev --optimize-autoloader`.
-3. Salin `.env.example` menjadi `.env`, isi `APP_URL`, kredensial `DB_*`, dan `ADMIN_ACCOUNT_PASSWORD`.
+3. Salin `.env.example` menjadi `.env`, isi `APP_URL`, kredensial `DB_*`, `ADMIN_ACCOUNT_EMAILS`, `ADMIN_ACCOUNT_PASSWORD`, serta pastikan `APP_ENV=production` dan `APP_DEBUG=false`.
 4. Jalankan `php artisan key:generate --force`, `php artisan migrate --force`, lalu seeder data awal.
 5. Arahkan document root web server ke `backend/public` dan pastikan `storage/` serta `bootstrap/cache/` dapat ditulis.
 6. Uji `https://backend.example.com/up`, lalu isi `VITE_API_BASE_URL` dan jalankan ulang workflow deploy frontend.

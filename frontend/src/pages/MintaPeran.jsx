@@ -32,19 +32,24 @@ export default function MintaPeran() {
     setError("");
     setSukses("");
 
+    if (!user) {
+      setError("Masuk atau daftar akun terlebih dahulu sebelum mengajukan peran.");
+      return;
+    }
+
     if (peran === "teacher" && !npsn.trim()) {
       setError("NPSN sekolah wajib diisi untuk peran Guru.");
       return;
     }
 
+    const namaAktif = user.name || nama.trim();
+    const emailAktif = user.email || email.trim();
+
     setLoading(true);
     try {
       const data = await apiFetch("/api/role-requests", {
         method: "POST",
-        token: null,
         body: {
-          name: nama.trim(),
-          email: email.trim(),
           role: peran,
           school_name: sekolah.trim(),
           school_npsn: peran === "teacher" ? npsn.trim() : null,
@@ -64,8 +69,8 @@ export default function MintaPeran() {
       // tetap bisa diproses admin dari mode lokal.
       try {
         simpanPermintaanLokal({
-          name: nama.trim(),
-          email: email.trim(),
+          name: namaAktif,
+          email: emailAktif,
           role: peran,
           school_name: sekolah.trim(),
           school_npsn: peran === "teacher" ? npsn.trim() : null,

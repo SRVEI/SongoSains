@@ -6,17 +6,6 @@
 const KUNCI_PENGGUNA = "songosains:users-lokal";
 const KUNCI_PERMINTAAN = "songosains:permintaan-peran-lokal";
 
-// SHA-256 dari kata sandi awal dua akun administrator bawaan. Kata sandi
-// asli tidak disimpan; yang berubah di backend bila password admin diganti
-// lewat seeder, di mode lokal kata sandi ini tetap yang berlaku.
-const HASH_ADMIN_BAWAAN =
-  "c3580a19cfd6036be0fb36c74c93afebab72a914e70dbdd9601f7533550b7c10";
-
-const ADMIN_BAWAAN = [
-  { id: 9001, name: "Bagas Saujana", email: "bagas.saujana@gmail.com" },
-  { id: 9002, name: "Kymoura09", email: "kymoura09@gmail.com" },
-];
-
 export const PREFIX_TOKEN_LOKAL = "lokal:";
 
 export function tokenLokal(userId) {
@@ -59,36 +48,14 @@ function tulisJSON(kunci, nilai) {
   }
 }
 
-function akunAdmin(id, name, email) {
-  return {
-    id,
-    name,
-    email,
-    passHash: HASH_ADMIN_BAWAAN,
-    role: "admin",
-    role_status: "active",
-    school_name: null,
-    school_npsn: null,
-    aktif: true,
-  };
-}
-
-// Pastikan dua akun administrator selalu ada di penyimpanan lokal.
+// Mode lokal tidak punya akun administrator bawaan: hak admin hanya ada di
+// backend agar kredensial tidak pernah ikut terkirim ke browser.
 export function semuaPenggunaLokal() {
   const pengguna = bacaJSON(KUNCI_PENGGUNA, null);
   if (!Array.isArray(pengguna)) {
-    const awal = ADMIN_BAWAAN.map((admin) => akunAdmin(admin.id, admin.name, admin.email));
-    tulisJSON(KUNCI_PENGGUNA, awal);
-    return awal;
+    tulisJSON(KUNCI_PENGGUNA, []);
+    return [];
   }
-  let berubah = false;
-  for (const admin of ADMIN_BAWAAN) {
-    if (!pengguna.some((item) => item.email === admin.email)) {
-      pengguna.push(akunAdmin(admin.id, admin.name, admin.email));
-      berubah = true;
-    }
-  }
-  if (berubah) tulisJSON(KUNCI_PENGGUNA, pengguna);
   return pengguna;
 }
 

@@ -8,49 +8,57 @@ use Illuminate\Http\Request;
 
 class ProgresController extends Controller
 {
-    // GET /api/progres — semua progres milik pengguna yang sedang masuk.
     public function index(Request $request): JsonResponse
     {
         $progres = Progres::where('user_id', $request->user()->id)->get();
 
         return response()->json([
-            'progres' => $progres->map(fn (Progres $p) => $this->bentuk($p)),
+            'progres' => $progres->map(fn (Progres $item) => $this->bentuk($item)),
         ]);
     }
 
-    // PUT /api/progres — simpan progres untuk satu materi (upsert).
-    // Body: { materi_key, selesai?, skor?, data? }
     public function simpan(Request $request): JsonResponse
     {
         $data = $request->validate([
             'materi_key' => ['required', 'string', 'max:255'],
             'selesai' => ['sometimes', 'boolean'],
-            'skor' => ['nullable', 'integer', 'min:0', 'max:100'],
-            'data' => ['nullable', 'array'],
+            'skor' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100'],
+            'data' => ['sometimes', 'nullable', 'array', 'max:100'],
         ]);
 
-        $progres = Progres::updateOrCreate(
-            [
-                'user_id' => $request->user()->id,
-                'materi_key' => $data['materi_key'],
-            ],
-            [
-                'selesai' => $data['selesai'] ?? false,
-                'skor' => $data['skor'] ?? null,
-                'data' => $data['data'] ?? null,
-            ]
-        );
+        $progres = Progres::firstOrNew([
+            'user_id' => $request->user()->id,
+            'materi_key' => $data['materi_key'],
+        ]);
+
+        if (! $progres->exists) {
+            $progres->selesai = false;
+        }
+
+        if (array_key_exists('selesai', $data)) {
+            $progres->selesai = $data['selesai'];
+        }
+        if (array_key_exists('skor', $data)) {
+            $progres->skor = $data['skor'] === null
+                ? null
+                : max($progres->skor ?? 0, $data['skor']);
+        }
+        if (array_key_exists('data', $data)) {
+            $progres->data = $data['data'];
+        }
+
+        $progres->save();
 
         return response()->json(['progres' => $this->bentuk($progres)]);
     }
 
-    private function bentuk(Progres $p): array
+    private function bentuk(Progres $progres): array
     {
         return [
-            'materi_key' => $p->materi_key,
-            'selesai' => $p->selesai,
-            'skor' => $p->skor,
-            'data' => $p->data,
+            'materi_key' => $progres->materi_key,
+            'selesai' => $progres->selesai,
+            'skor' => $progres->skor,
+            'data' => $progres->data,
         ];
     }
 }

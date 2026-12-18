@@ -212,7 +212,7 @@ export default function Profil() {
   }
 
   const inisial = (user.name ?? "?").trim().charAt(0).toUpperCase() || "?";
-  const adalahAdmin = user.role === "admin";
+  const adalahAdmin = user.role === "admin" && !adalahTokenLokal(getToken());
 
   return (
     <section className="container-page py-10">

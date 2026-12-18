@@ -23,24 +23,14 @@ const {
   ubahPermintaanLokal,
 } = await import("./authLokal.js");
 
-test("dua akun administrator bawaan selalu tersedia di penyimpanan lokal", async () => {
+test("mode lokal tidak menyimpan akun administrator bawaan", () => {
   const semua = semuaPenggunaLokal();
-  assert.equal(semua.filter((u) => u.role === "admin").length, 2);
-
-  const admin = await masukLokal("bagas.saujana@gmail.com", "Walisongo99*");
-  assert.equal(admin.role, "admin");
-  assert.equal(admin.role_status, "active");
-  assert.ok(!("passHash" in admin), "hash kata sandi tidak boleh bocor ke data publik");
-
-  await assert.rejects(() => masukLokal("bagas.saujana@gmail.com", "salah"), /Email atau kata sandi salah/);
-  await assert.rejects(() => masukLokal("tidakada@example.com", "x"), /Email atau kata sandi salah/);
+  assert.equal(semua.filter((u) => u.role === "admin").length, 0);
 });
 
-test("hash kata sandi cocok dengan hash admin bawaan", async () => {
-  assert.equal(
-    await hashKataSandi("Walisongo99*"),
-    "c3580a19cfd6036be0fb36c74c93afebab72a914e70dbdd9601f7533550b7c10"
-  );
+test("hash kata sandi lokal memakai SHA-256", async () => {
+  const hash = await hashKataSandi("rahasia123");
+  assert.match(hash, /^[0-9a-f]{64}$/);
 });
 
 test("daftar lokal membuat akun pending dan menolak email duplikat", async () => {
@@ -49,10 +39,6 @@ test("daftar lokal membuat akun pending dan menolak email duplikat", async () =>
 
   await assert.rejects(
     () => daftarLokal("Duplikat", "siswa-lokal@example.com", "rahasia123"),
-    /sudah terdaftar/
-  );
-  await assert.rejects(
-    () => daftarLokal("Duplikat Admin", "kymoura09@gmail.com", "rahasia123"),
     /sudah terdaftar/
   );
 

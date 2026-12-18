@@ -15,8 +15,6 @@ class RoleRequestApiTest extends TestCase
     private function dataPermintaan(array $ubah = []): array
     {
         return array_merge([
-            'name' => 'Bu Guru',
-            'email' => 'guru@example.com',
             'role' => 'teacher',
             'school_name' => 'SMA Negeri 1 Bandung',
             'school_npsn' => '20219345',
@@ -35,13 +33,26 @@ class RoleRequestApiTest extends TestCase
         ], $ubah));
     }
 
+    public function test_permintaan_peran_butuh_akun_yang_sudah_masuk(): void
+    {
+        $this->buatAkun();
+
+        $this->postJson('/api/role-requests', $this->dataPermintaan())
+            ->assertUnauthorized();
+
+        $this->assertSame(0, RoleRequest::count());
+    }
+
     public function test_pengguna_bisa_mengajukan_permintaan_peran_dengan_data_sekolah(): void
     {
         $user = $this->buatAkun();
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/role-requests', $this->dataPermintaan());
 
         $response->assertCreated()
+            ->assertJsonPath('role_request.name', 'Bu Guru')
+            ->assertJsonPath('role_request.email', 'guru@example.com')
             ->assertJsonPath('role_request.role', 'teacher')
             ->assertJsonPath('role_request.school_name', 'SMA Negeri 1 Bandung')
             ->assertJsonPath('role_request.school_npsn', '20219345')
@@ -54,9 +65,27 @@ class RoleRequestApiTest extends TestCase
         $this->assertSame('pending', $user->fresh()->role_status);
     }
 
+    public function test_email_dari_body_tidak_bisa_mengubah_akun_lain(): void
+    {
+        $korban = $this->buatAkun(['email' => 'korban@example.com', 'role_status' => 'active']);
+        $penyerang = $this->buatAkun(['email' => 'penyerang@example.com', 'name' => 'Penyerang']);
+        Sanctum::actingAs($penyerang);
+
+        $this->postJson('/api/role-requests', $this->dataPermintaan([
+            'email' => 'korban@example.com',
+            'name' => 'Korban Palsu',
+        ]))->assertCreated()
+            ->assertJsonPath('role_request.email', 'penyerang@example.com')
+            ->assertJsonPath('role_request.name', 'Penyerang');
+
+        $this->assertSame('active', $korban->fresh()->role_status);
+        $this->assertNull($korban->fresh()->school_name);
+    }
+
     public function test_permintaan_duplikat_yang_masih_pending_tidak_digandakan(): void
     {
-        $this->buatAkun();
+        $user = $this->buatAkun();
+        Sanctum::actingAs($user);
         $this->postJson('/api/role-requests', $this->dataPermintaan())->assertCreated();
 
         $kedua = $this->postJson('/api/role-requests', $this->dataPermintaan([
@@ -72,21 +101,19 @@ class RoleRequestApiTest extends TestCase
 
     public function test_permintaan_peran_memvalidasi_field_wajib(): void
     {
-        $this->buatAkun();
+        Sanctum::actingAs($this->buatAkun());
 
         $this->postJson('/api/role-requests', [
-            'name' => '',
-            'email' => 'bukan-email',
             'role' => 'admin',
             'school_name' => '',
             'chat_contact' => '',
         ])->assertStatus(422)
-            ->assertJsonValidationErrors(['name', 'email', 'role', 'school_name', 'chat_contact']);
+            ->assertJsonValidationErrors(['role', 'school_name', 'chat_contact']);
     }
 
     public function test_npsn_wajib_untuk_peran_guru(): void
     {
-        $this->buatAkun();
+        Sanctum::actingAs($this->buatAkun());
 
         $this->postJson('/api/role-requests', $this->dataPermintaan([
             'school_npsn' => '',
@@ -96,11 +123,9 @@ class RoleRequestApiTest extends TestCase
 
     public function test_siswa_cukup_mengisi_nama_sekolah_tanpa_npsn(): void
     {
-        $this->buatAkun(['email' => 'siswa@example.com']);
+        Sanctum::actingAs($this->buatAkun(['email' => 'siswa@example.com', 'name' => 'Siswa Uji']));
 
         $response = $this->postJson('/api/role-requests', $this->dataPermintaan([
-            'name' => 'Siswa Uji',
-            'email' => 'siswa@example.com',
             'role' => 'student',
             'school_name' => 'SMP Negeri 3 Bandung',
             'school_npsn' => null,
@@ -114,11 +139,9 @@ class RoleRequestApiTest extends TestCase
 
     public function test_nama_sekolah_wajib_untuk_siswa(): void
     {
-        $this->buatAkun(['email' => 'siswa@example.com']);
+        Sanctum::actingAs($this->buatAkun(['email' => 'siswa@example.com', 'name' => 'Siswa Uji']));
 
         $this->postJson('/api/role-requests', $this->dataPermintaan([
-            'name' => 'Siswa Uji',
-            'email' => 'siswa@example.com',
             'role' => 'student',
             'school_name' => '',
             'school_npsn' => null,
@@ -126,19 +149,19 @@ class RoleRequestApiTest extends TestCase
             ->assertJsonValidationErrors('school_name');
     }
 
-    public function test_email_harus_sudah_terdaftar(): void
-    {
-        $this->postJson('/api/role-requests', $this->dataPermintaan([
-            'email' => 'belum-terdaftar@example.com',
-        ]))->assertStatus(422)
-            ->assertJsonValidationErrors('email')
-            ->assertJsonPath('errors.email.0', 'Email belum terdaftar. Daftar akun terlebih dahulu.');
-    }
-
     public function test_daftar_dan_ubah_status_permintaan_hanya_untuk_admin(): void
     {
         $guru = $this->buatAkun();
-        $permintaan = RoleRequest::create($this->dataPermintaan() + ['status' => 'pending']);
+        $permintaan = RoleRequest::create([
+            'name' => 'Bu Guru',
+            'email' => 'guru@example.com',
+            'role' => 'teacher',
+            'school_name' => 'SMA Negeri 1 Bandung',
+            'school_npsn' => '20219345',
+            'chat_contact' => '081234567890',
+            'message' => 'Mohon aktifkan akun guru untuk kelas 10.',
+            'status' => 'pending',
+        ]);
 
         $this->getJson('/api/role-requests')->assertUnauthorized();
 
@@ -171,7 +194,16 @@ class RoleRequestApiTest extends TestCase
     public function test_penolakan_permintaan_menandai_peran_ditolak(): void
     {
         $guru = $this->buatAkun();
-        $permintaan = RoleRequest::create($this->dataPermintaan() + ['status' => 'pending']);
+        $permintaan = RoleRequest::create([
+            'name' => 'Bu Guru',
+            'email' => 'guru@example.com',
+            'role' => 'teacher',
+            'school_name' => 'SMA Negeri 1 Bandung',
+            'school_npsn' => '20219345',
+            'chat_contact' => '081234567890',
+            'message' => 'Mohon aktifkan akun guru untuk kelas 10.',
+            'status' => 'pending',
+        ]);
         $admin = User::factory()->create(['role' => 'admin']);
         Sanctum::actingAs($admin);
 

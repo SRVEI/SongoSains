@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class RoleRequestController extends Controller
 {
@@ -15,43 +14,40 @@ class RoleRequestController extends Controller
     // dan mencantumkan kontak chat yang bisa dihubungi.
     public function store(Request $request): JsonResponse
     {
+        // Hanya pemilik akun yang sedang masuk yang boleh mengajukan peran;
+        // email/nama diambil dari token agar tidak bisa memalsukan akun lain.
+        $user = $request->user();
+        if (! $user) {
+            abort(401, 'Masuk terlebih dahulu untuk mengajukan peran.');
+        }
+
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::exists('users', 'email'),
-            ],
             'role' => ['required', 'string', 'in:student,teacher'],
             'school_name' => ['required', 'string', 'max:255'],
             'school_npsn' => ['nullable', 'string', 'max:20', 'required_if:role,teacher'],
             'chat_contact' => ['required', 'string', 'max:255'],
             'message' => ['nullable', 'string', 'max:1000'],
         ], [
-            'email.exists' => 'Email belum terdaftar. Daftar akun terlebih dahulu.',
             'school_npsn.required_if' => 'NPSN sekolah wajib diisi untuk peran Guru.',
         ]);
 
-        $user = User::where('email', $data['email'])->first();
         $schoolNpsn = $data['role'] === 'teacher' ? $data['school_npsn'] : null;
 
-        $existing = RoleRequest::where('email', $data['email'])
+        $existing = RoleRequest::where('email', $user->email)
             ->where('role', $data['role'])
             ->where('status', 'pending')
             ->first();
 
         if ($existing) {
             $existing->update([
-                'name' => $data['name'],
+                'name' => $user->name,
                 'school_name' => $data['school_name'],
                 'school_npsn' => $schoolNpsn,
                 'chat_contact' => $data['chat_contact'],
                 'message' => $data['message'] ?? null,
             ]);
 
-            $user?->update([
+            $user->update([
                 'school_name' => $data['school_name'],
                 'school_npsn' => $schoolNpsn,
                 'role_status' => 'pending',
@@ -65,12 +61,17 @@ class RoleRequestController extends Controller
 
         $roleRequest = DB::transaction(function () use ($data, $user, $schoolNpsn) {
             $requestBaru = RoleRequest::create([
-                ...$data,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $data['role'],
+                'school_name' => $data['school_name'],
                 'school_npsn' => $schoolNpsn,
+                'chat_contact' => $data['chat_contact'],
+                'message' => $data['message'] ?? null,
                 'status' => 'pending',
             ]);
 
-            $user?->update([
+            $user->update([
                 'school_name' => $data['school_name'],
                 'school_npsn' => $schoolNpsn,
                 'role_status' => 'pending',
@@ -90,9 +91,13 @@ class RoleRequestController extends Controller
     {
         $this->pastikanAdmin($request);
 
+        $data = $request->validate([
+            'status' => ['sometimes', 'nullable', 'string', 'in:pending,approved,rejected'],
+        ]);
+
         $query = RoleRequest::query()->latest();
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status'));
+        if (! empty($data['status'])) {
+            $query->where('status', $data['status']);
         }
 
         return response()->json(['role_requests' => $query->get()]);

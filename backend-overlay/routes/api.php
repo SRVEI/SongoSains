@@ -5,6 +5,7 @@ use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\OsnController;
 use App\Http\Controllers\ProgresController;
 use App\Http\Controllers\RoleRequestController;
+use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 
 // Katalog (dipakai frontend saat backend aktif)
@@ -15,19 +16,18 @@ Route::get('/katalog/{kode}', [KatalogController::class, 'show'])->whereIn('kode
 Route::get('/osn', [OsnController::class, 'index']);
 Route::get('/osn/{jenjang}', [OsnController::class, 'show'])->whereIn('jenjang', ['smp', 'sma']);
 
-// Autentikasi token (Laravel Sanctum)
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+// Autentikasi token (Laravel Sanctum), dibatasi agar tidak bisa brute force.
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
-// Permintaan akun dengan peran tertentu (mis. guru) ke admin lewat kontak chat.
-Route::post('/role-requests', [RoleRequestController::class, 'store']);
-
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', EnsureAccountIsActive::class, 'throttle:120,1'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/progres', [ProgresController::class, 'index']);
     Route::put('/progres', [ProgresController::class, 'simpan']);
 
+    // Permintaan peran hanya untuk akun yang sedang masuk; email diambil dari token.
+    Route::post('/role-requests', [RoleRequestController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/role-requests', [RoleRequestController::class, 'index']);
     Route::patch('/role-requests/{roleRequest}', [RoleRequestController::class, 'update']);
 });

@@ -36,10 +36,9 @@ jobs:
         env:
           BASE_PATH: /SongoSains/
           # URL publik backend Laravel (server PHP + MySQL). Atur di
-          # Settings > Secrets and variables > Actions > Variables —
-          # variable selalu didahulukan. Bila kosong, build memakai URL
-          # tunnel laptop di bawah; ganti bila tunnel dibuat ulang.
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://recovered-courtesy-rings-muscles.trycloudflare.com' }}
+          # Settings > Secrets and variables > Actions > Variables.
+          # Bila kosong, build memakai path relatif /api.
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
       # Agar URL seperti /SongoSains/katalog/smp tetap terbuka saat di-refresh.
       - run: cp frontend/dist/index.html frontend/dist/404.html
       - uses: actions/upload-pages-artifact@v3

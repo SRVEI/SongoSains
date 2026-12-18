@@ -23,7 +23,7 @@ class ProgresController extends Controller
             'materi_key' => ['required', 'string', 'max:255'],
             'selesai' => ['sometimes', 'boolean'],
             'skor' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100'],
-            'data' => ['sometimes', 'nullable', 'array'],
+            'data' => ['sometimes', 'nullable', 'array', 'max:100'],
         ]);
 
         $progres = Progres::firstOrNew([
