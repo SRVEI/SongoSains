@@ -67,10 +67,6 @@ export default function Footer() {
 
         <p className="mt-14 pt-6 border-t border-white/20 text-sm text-white/60">
           {new Date().getFullYear()} SongoSains Project. Seluruh hak dilindungi.
-          {" "}Desain berangkat dari template{" "}
-          <a className="underline" href="https://github.com/manulthanura/Positivus">Positivus</a>{" "}
-          (Olga, Esteban, Manul Thanura),{" "}
-          <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
         </p>
       </div>
     </footer>
