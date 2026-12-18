@@ -5,6 +5,7 @@ import { useProgress } from "../lib/progress.js";
 import { cocok } from "../lib/search.js";
 import usePageTitle from "../lib/usePageTitle.js";
 import SearchInput from "../components/SearchInput.jsx";
+import ArtboardRumus from "../components/ArtboardRumus.jsx";
 import NotFound from "./NotFound.jsx";
 
 export default function MapelDetail() {
@@ -39,6 +40,8 @@ export default function MapelDetail() {
         <h1 className="greenhead inline-block text-4xl font-medium">{m.nama}</h1>
         <p className="font-medium">{jumlahMateri} materi dalam {m.kelas.length} kelas</p>
       </div>
+
+      <ArtboardRumus mapel={m.slug} namaMapel={m.nama} jenjang={j.jenjang} />
 
       <SearchInput
         value={query}
