@@ -42,6 +42,7 @@ Atau lewat npm dari folder root:
 | `npm start` | Memasang dependensi frontend lalu menjalankan server dev |
 | `npm run build` | Build produksi ke `frontend/dist` |
 | `npm run preview` | Preview hasil build di port 4173 |
+| `npm test` | Menjalankan tes frontend (`node --test`) |
 
 Cara manual:
 
@@ -185,7 +186,7 @@ Kontribusi terbuka untuk siapa saja:
 
 1. Buka *issue* untuk melaporkan bug, usulan materi, atau ide fitur.
 2. Buat *fork* dan *branch* baru untuk perubahan Anda.
-3. Pastikan `npm run build` di folder `frontend/` berhasil.
+3. Pastikan `npm test` dan `npm run build` di folder `frontend/` berhasil. Untuk perubahan backend, jalankan juga `php artisan test` di folder `backend/`. CI menjalankan semuanya pada setiap pull request.
 4. Kirim *pull request* dengan penjelasan singkat perubahan.
 
 ## Kredit dan lisensi
