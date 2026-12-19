@@ -44,3 +44,27 @@ jobs:
         working-directory: backend
       - run: php artisan test
         working-directory: backend
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: backend
+      # Gagal bila ada advisori keamanan pada dependensi backend.
+      - run: composer audit
+        working-directory: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: frontend
+      # Frontend dilaporkan tetapi belum menggagalkan CI: react-router 6.x
+      # belum punya perbaikan tanpa lompat ke 7.x (perubahan besar).
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: frontend
+        continue-on-error: true
