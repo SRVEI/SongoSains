@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { rumusUntukMapel } from "../data/rumus-mapel.js";
+import { cariRumus } from "../lib/rumusCari.js";
 
 const warnaAksen = [
   "border-green/60 hover:shadow-[0_0_28px_rgba(57,255,136,0.2)]",
@@ -22,14 +23,40 @@ export default function ArtboardRumus({ mapel, namaMapel, jenjang }) {
     [semua]
   );
   const [filter, setFilter] = useState("Semua");
+  const [kata, setKata] = useState("");
+  const [tersalin, setTersalin] = useState(null);
+  const timerSalin = useRef(null);
 
   useEffect(() => {
     setFilter("Semua");
+    setKata("");
+    setTersalin(null);
   }, [mapel, jenjang]);
+
+  useEffect(() => () => clearTimeout(timerSalin.current), []);
 
   if (semua.length === 0) return null;
 
-  const tampil = filter === "Semua" ? semua : semua.filter((item) => item.kategori === filter);
+  const tampil = cariRumus(semua, { kategori: filter, kata });
+
+  const salin = async (item) => {
+    try {
+      await navigator.clipboard.writeText(`${item.judul}: ${item.rumus}`);
+      setTersalin(item.id);
+    } catch {
+      setTersalin(`gagal:${item.id}`);
+    }
+    clearTimeout(timerSalin.current);
+    timerSalin.current = setTimeout(() => setTersalin(null), 2000);
+  };
+
+  const infoStatus = tersalin
+    ? tersalin.startsWith("gagal:")
+      ? "Rumus tidak dapat disalin. Salin manual dari kotak rumus."
+      : "Rumus disalin."
+    : kata.trim()
+      ? `${tampil.length} rumus ditemukan.`
+      : "";
 
   return (
     <section
@@ -75,6 +102,26 @@ export default function ArtboardRumus({ mapel, namaMapel, jenjang }) {
         />
 
         <div className="relative">
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <label className="flex min-w-[220px] flex-1 items-center">
+              <span className="sr-only">Cari rumus</span>
+              <input
+                type="search"
+                value={kata}
+                onChange={(e) => setKata(e.target.value)}
+                maxLength={80}
+                placeholder="Cari rumus, mis. newton atau luas"
+                className="w-full rounded-full border border-line bg-surface px-4 py-2 text-sm text-white placeholder:text-white/40"
+              />
+            </label>
+            <span className="text-sm text-white/60" aria-hidden="true">
+              {tampil.length} dari {semua.length}
+            </span>
+            <p className="sr-only" role="status" aria-live="polite">
+              {infoStatus}
+            </p>
+          </div>
+
           <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filter topik rumus">
             {kategori.map((item) => (
               <button
@@ -92,6 +139,12 @@ export default function ArtboardRumus({ mapel, namaMapel, jenjang }) {
               </button>
             ))}
           </div>
+
+          {tampil.length === 0 && (
+            <p className="rounded-2xl border border-line bg-surface/90 p-6 text-center text-sm text-white/70">
+              Tidak ada rumus yang cocok. Ubah kata pencarian atau pilih topik “Semua”.
+            </p>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {tampil.map((item, index) => {
@@ -116,6 +169,9 @@ export default function ArtboardRumus({ mapel, namaMapel, jenjang }) {
                     {item.rumus}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-white/70">{item.keterangan}</p>
+                  <button type="button" className="btn-mini mt-3" onClick={() => salin(item)}>
+                    {tersalin === item.id ? "Tersalin ✓" : "Salin rumus"}
+                  </button>
                 </article>
               );
             })}

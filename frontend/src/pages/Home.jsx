@@ -12,6 +12,7 @@ const fitur = [
   { judul: "Terstruktur", isi: "Mapel lalu materi, tersusun rapi per jenjang SMP dan SMA." },
   { judul: "Cari Cepat", isi: "Temukan materi dari kata kunci, tanpa perlu menelusuri katalog satu per satu." },
   { judul: "Kuis Singkat", isi: "Uji pemahaman dengan soal pilihan ganda di akhir setiap materi." },
+  { judul: "Papan Rumus Interaktif", isi: "Pilih bidang lomba, semua rumus sudah tersedia — tempel ke papan tulis dan jelaskan langsung di kelas." },
 ];
 
 export default function Home() {
@@ -126,6 +127,11 @@ export default function Home() {
             <div key={f.judul} className="bg-raised text-white rounded-[45px] p-8">
               <h3 className="text-2xl font-medium text-green">{f.judul}</h3>
               <p className="mt-4">{f.isi}</p>
+              {f.judul === "Papan Rumus Interaktif" && (
+                <Link to="/papan-rumus" className="btn-secondary mt-6 inline-block">
+                  Buka papan rumus
+                </Link>
+              )}
             </div>
           ))}
         </div>

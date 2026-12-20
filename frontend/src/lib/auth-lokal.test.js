@@ -16,11 +16,13 @@ const {
   daftarLokal,
   daftarPermintaanLokal,
   hashKataSandi,
+  hashKataSandiBaru,
   masukLokal,
   semuaPenggunaLokal,
   simpanPermintaanLokal,
   tokenLokal,
   ubahPermintaanLokal,
+  verifikasiKataSandi,
 } = await import("./authLokal.js");
 
 test("mode lokal tidak menyimpan akun administrator bawaan", () => {
@@ -78,6 +80,48 @@ test("permintaan peran lokal disetujui admin menerapkan peran dan sekolah", asyn
       }),
     /belum terdaftar/
   );
+});
+
+test("hash baru memakai PBKDF2 dengan salt acak dan terverifikasi", async () => {
+  const a = await hashKataSandiBaru("rahasia123");
+  const b = await hashKataSandiBaru("rahasia123");
+  assert.match(a, /^pbkdf2\$\d+\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
+  assert.notEqual(a, b);
+
+  assert.deepEqual(await verifikasiKataSandi("rahasia123", a), { cocok: true, perluUpgrade: false });
+  assert.equal((await verifikasiKataSandi("salah", a)).cocok, false);
+  assert.equal((await verifikasiKataSandi("rahasia123", "pbkdf2$abc$zz$zz")).cocok, false);
+  assert.equal((await verifikasiKataSandi("rahasia123", undefined)).cocok, false);
+});
+
+test("hash SHA-256 lama tetap bisa masuk lalu ditingkatkan ke PBKDF2", async () => {
+  const lama = await hashKataSandi("sandi-lama-1");
+  const semua = semuaPenggunaLokal();
+  semua.push({
+    id: 424242,
+    name: "Pengguna Lama",
+    email: "lama@example.com",
+    passHash: lama,
+    role: "student",
+    role_status: "pending",
+    aktif: true,
+  });
+  localStorage.setItem("songosains:users-lokal", JSON.stringify(semua));
+
+  await assert.rejects(() => masukLokal("lama@example.com", "salah"), /salah/);
+  assert.equal(
+    JSON.parse(localStorage.getItem("songosains:users-lokal")).find((u) => u.id === 424242).passHash,
+    lama
+  );
+
+  const publik = await masukLokal("lama@example.com", "sandi-lama-1");
+  assert.equal(publik.passHash, undefined);
+
+  const tersimpan = JSON.parse(localStorage.getItem("songosains:users-lokal")).find(
+    (u) => u.id === 424242
+  ).passHash;
+  assert.match(tersimpan, /^pbkdf2\$/);
+  assert.equal((await masukLokal("lama@example.com", "sandi-lama-1")).email, "lama@example.com");
 });
 
 test("deteksi backend tidak tersedia dan token lokal", () => {

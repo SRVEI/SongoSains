@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Header keamanan untuk semua respons; pemeriksaan Origin untuk API
+        // yang mengubah data (fail-closed bila Origin tidak ada di daftar CORS).
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->api(append: [\App\Http\Middleware\EnsureAllowedOrigin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

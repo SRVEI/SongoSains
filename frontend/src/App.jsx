@@ -19,12 +19,13 @@ const Daftar = lazy(() => import("./pages/Daftar.jsx"));
 const MintaPeran = lazy(() => import("./pages/MintaPeran.jsx"));
 const Profil = lazy(() => import("./pages/Profil.jsx"));
 const SoalTingkat = lazy(() => import("./pages/SoalTingkat.jsx"));
+const PapanRumus = lazy(() => import("./pages/PapanRumus.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
 function PageFallback() {
   return (
     <div className="container-page py-12" role="status" aria-live="polite">
-      <div className="h-2 w-24 animate-pulse rounded-full bg-green" />
+      <div className="h-2 w-24 rounded-full bg-green" />
       <p className="mt-4 text-sm text-white/60">Memuat halaman...</p>
     </div>
   );
@@ -43,7 +44,9 @@ function ScrollToHash() {
       }
     }
 
-    window.scrollTo(0, 0);
+    // CSS html { scroll-behavior: smooth } akan menganimasikan scrollTo biasa
+    // sehingga halaman terlihat meluncur/berkedip tiap pindah rute.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, hash]);
 
   return null;
@@ -93,6 +96,9 @@ export default function App() {
             <Route path="/soal" element={<Navigate to="/soal/osn-k" replace />} />
             <Route path="/soal/:tingkat" element={<SoalTingkat />} />
             <Route path="/soal/:tingkat/:jenjang/:bidang" element={<SoalTingkat />} />
+            <Route path="/papan-rumus" element={<PapanRumus />} />
+            <Route path="/papan-rumus/:jenjang" element={<PapanRumus />} />
+            <Route path="/papan-rumus/:jenjang/:bidang" element={<PapanRumus />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
