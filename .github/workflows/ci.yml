@@ -36,11 +36,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.3"
+          php-version: "8.4"
+          extensions: mbstring, pdo_sqlite, sqlite3
           coverage: none
+      - uses: actions/cache@v4
+        with:
+          path: backend/vendor
+          key: ${{ runner.os }}-php-${{ hashFiles('backend/composer.lock') }}
       - run: composer install --no-interaction --prefer-dist --no-progress
         working-directory: backend
-      - run: cp .env.example .env && php artisan key:generate --force
+      - run: cp .env.example .env
+        working-directory: backend
+      - run: php artisan key:generate --force --no-interaction
         working-directory: backend
       - run: php artisan test
         working-directory: backend
@@ -51,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.3"
+          php-version: "8.4"
           coverage: none
       - run: composer install --no-interaction --prefer-dist --no-progress
         working-directory: backend
@@ -63,8 +70,7 @@ jobs:
           node-version: 22
       - run: npm ci
         working-directory: frontend
-      # Frontend dilaporkan tetapi belum menggagalkan CI: react-router 6.x
-      # belum punya perbaikan tanpa lompat ke 7.x (perubahan besar).
+      # Frontend dilaporkan tetapi belum menggagalkan CI.
       - run: npm audit --omit=dev --audit-level=high
         working-directory: frontend
         continue-on-error: true
