@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Menjalankan SongoSains dengan satu perintah.
-#   ./jalankan.sh             frontend saja (data contoh lokal)
-#   ./jalankan.sh --backend   frontend + backend Laravel (butuh MariaDB/MySQL aktif)
-#   ./jalankan.sh --build     build produksi lalu preview
+#   ./scripts/jalankan.sh             frontend saja (data contoh lokal)
+#   ./scripts/jalankan.sh --backend   frontend + backend Laravel (butuh MariaDB/MySQL aktif)
+#   ./scripts/jalankan.sh --build     build produksi lalu preview
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 
 MODE="dev"
@@ -54,7 +54,7 @@ fi
 if [ "$USE_BACKEND" -eq 1 ]; then
   need php
   if [ ! -d backend ]; then
-    echo "Folder backend/ belum ada. Jalankan dulu: DB_USER=root DB_PASS=... ./setup-backend.sh"
+    echo "Folder backend/ belum ada. Jalankan dulu: DB_USER=root DB_PASS=... ./scripts/setup-backend.sh"
     exit 1
   fi
   echo "[2/3] Memeriksa koneksi database..."
@@ -64,7 +64,7 @@ if [ "$USE_BACKEND" -eq 1 ]; then
     PIDS+=("$!")
   else
     echo "      Database tidak bisa diakses. Nyalakan dulu (mis. sudo systemctl start mariadb)"
-    echo "      dan pastikan setup-backend.sh sudah dijalankan. Backend dilewati."
+    echo "      dan pastikan scripts/setup-backend.sh sudah dijalankan. Backend dilewati."
   fi
 else
   echo "[2/3] Backend dilewati (pakai --backend untuk menyalakannya)."

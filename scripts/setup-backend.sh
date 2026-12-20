@@ -3,7 +3,7 @@
 # Prasyarat: php >= 8.2, composer, node, dan MariaDB/MySQL berjalan.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 DB_NAME="${DB_NAME:-songosains}"
 DB_USER="${DB_USER:-root}"
@@ -35,5 +35,6 @@ php artisan migrate --force
 php artisan db:seed --class=KatalogSeeder --force
 node ../frontend/scripts/export-osn.mjs
 php artisan db:seed --class=OsnSeeder --force
+php artisan db:seed --class=AdminAccountSeeder --force
 
 echo "Selesai. Jalankan: php artisan serve  (API di http://localhost:8000/api/katalog)"

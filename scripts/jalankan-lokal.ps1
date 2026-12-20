@@ -1,5 +1,5 @@
 # Launcher lokal SongoSains: backend Laravel (8000) + frontend Vite (5173).
-$root = "c:\Users\Dicky Prasetyo\Projects\SongoSains"
+$root = Split-Path -Parent $PSScriptRoot
 
 Start-Process powershell -ArgumentList "-NoProfile", "-Command", "cd '$root\backend'; php artisan serve --host=127.0.0.1 --port=8000"
 Start-Process powershell -ArgumentList "-NoProfile", "-Command", "cd '$root\frontend'; npm run dev"
