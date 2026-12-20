@@ -35,5 +35,6 @@ php artisan migrate --force
 php artisan db:seed --class=KatalogSeeder --force
 node ../frontend/scripts/export-osn.mjs
 php artisan db:seed --class=OsnSeeder --force
+php artisan db:seed --class=AdminAccountSeeder --force
 
 echo "Selesai. Jalankan: php artisan serve  (API di http://localhost:8000/api/katalog)"

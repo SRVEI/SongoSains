@@ -196,6 +196,10 @@ Write-Step "Mengisi data OSN"
 php artisan db:seed --class=OsnSeeder --force
 if ($LASTEXITCODE -ne 0) { throw "Seeder OSN gagal." }
 
+Write-Step "Menyiapkan akun administrator (bila ADMIN_ACCOUNT_* diisi)"
+php artisan db:seed --class=AdminAccountSeeder --force
+if ($LASTEXITCODE -ne 0) { throw "Seeder akun administrator gagal." }
+
 Write-Host ""
 Write-Host "Selesai. Jalankan:" -ForegroundColor Green
 Write-Host "  cd backend; php artisan serve"

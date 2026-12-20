@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             KatalogSeeder::class,
             OsnSeeder::class,
+            AdminAccountSeeder::class,
         ]);
     }
 }
