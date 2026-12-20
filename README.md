@@ -23,17 +23,17 @@ Proyek ini terbuka untuk kontribusi: perbaikan materi, soal, ilustrasi, aksesibi
 Butuh Node.js 18 atau lebih baru.
 
 ```bash
-./jalankan.sh
+./scripts/jalankan.sh
 ```
 
 Skrip memasang dependensi bila belum ada, lalu menjalankan situs di http://127.0.0.1:5173. Tekan Ctrl+C untuk berhenti.
 
 | Perintah | Fungsi |
 | :-- | :-- |
-| `./jalankan.sh` | Frontend saja, memakai data lokal |
-| `./jalankan.sh --backend` | Frontend dan backend Laravel (butuh database aktif) |
-| `./jalankan.sh --build` | Build produksi lalu preview di port 4173 |
-| `./jalankan.sh --help` | Menampilkan bantuan |
+| `./scripts/jalankan.sh` | Frontend saja, memakai data lokal |
+| `./scripts/jalankan.sh --backend` | Frontend dan backend Laravel (butuh database aktif) |
+| `./scripts/jalankan.sh --build` | Build produksi lalu preview di port 4173 |
+| `./scripts/jalankan.sh --help` | Menampilkan bantuan |
 
 Atau lewat npm dari folder root:
 
@@ -80,8 +80,9 @@ npm run dev
 
 ```text
 songosains/
-  jalankan.sh              Menjalankan semuanya dengan satu perintah
-  setup-backend.sh         Membuat proyek Laravel di backend/ lalu memasang overlay
+  scripts/
+    jalankan.sh            Menjalankan semuanya dengan satu perintah
+    setup-backend.sh       Membuat proyek Laravel di backend/ lalu memasang overlay
   backend-overlay/         File Laravel: migrasi, model, controller, route, seeder
   frontend/                Aplikasi React (Vite)
     public/models/         File model 3D (.glb)
@@ -124,13 +125,13 @@ Butuh PHP 8.2+, Composer, Node.js, dan MySQL/MariaDB atau SQLite.
 
 ```bash
 # Linux/macOS (MySQL/MariaDB)
-DB_USER=root DB_PASS=isi_password ./setup-backend.sh
+DB_USER=root DB_PASS=isi_password ./scripts/setup-backend.sh
 
 # Windows PowerShell, SQLite
-.\setup-backend.ps1 -DbConnection sqlite
+.\scripts\setup-backend.ps1 -DbConnection sqlite
 
 # Windows PowerShell, MySQL/MariaDB
-.\setup-backend.ps1 -DbUser root -DbPass isi_password
+.\scripts\setup-backend.ps1 -DbUser root -DbPass isi_password
 ```
 
 Lalu jalankan:

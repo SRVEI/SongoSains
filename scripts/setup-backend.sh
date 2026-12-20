@@ -3,7 +3,7 @@
 # Prasyarat: php >= 8.2, composer, node, dan MariaDB/MySQL berjalan.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 DB_NAME="${DB_NAME:-songosains}"
 DB_USER="${DB_USER:-root}"

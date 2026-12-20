@@ -3,10 +3,10 @@
 # pdo_mysql atau pdo_sqlite), Composer, dan MySQL/MariaDB bila memakai -DbConnection mysql.
 #
 # Contoh:
-#   .\setup-backend.ps1                                  # MySQL, database songosains
-#   .\setup-backend.ps1 -DbConnection sqlite             # SQLite, cepat untuk pengembangan
-#   .\setup-backend.ps1 -DbUser root -DbPass rahasia     # MySQL dengan kata sandi
-#   .\setup-backend.ps1 -ComposerPath C:\tools\composer.phar
+#   .\scripts\setup-backend.ps1                                  # MySQL, database songosains
+#   .\scripts\setup-backend.ps1 -DbConnection sqlite             # SQLite, cepat untuk pengembangan
+#   .\scripts\setup-backend.ps1 -DbUser root -DbPass rahasia     # MySQL dengan kata sandi
+#   .\scripts\setup-backend.ps1 -ComposerPath C:\tools\composer.phar
 [CmdletBinding()]
 param(
     [ValidateSet("mysql", "sqlite")]
@@ -20,7 +20,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
 Set-Location -Path $root
 
 function Write-Step([string]$text) {
