@@ -127,9 +127,72 @@
   50% { transform: translateY(-18px) rotate(3deg); }
 }
 
+/* Aksi tokoh pada adegan video animasi OSN (osn-adegan-preset.js). */
+.aksi-kaget {
+  animation: aksi-kaget 0.5s ease-in-out infinite;
+}
+.aksi-menunjuk {
+  animation: aksi-menunjuk 1.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.aksi-mikir {
+  animation: aksi-mikir 2.4s ease-in-out infinite;
+}
+.aksi-tertawa {
+  animation: aksi-tertawa 1.1s ease-in-out infinite;
+}
+.aksi-berjalan {
+  animation: aksi-berjalan 2.8s ease-in-out infinite;
+}
+
+@keyframes aksi-kaget {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-14px) rotate(-6deg); }
+  75% { transform: translateY(-8px) rotate(6deg); }
+}
+@keyframes aksi-menunjuk {
+  0%, 100% { transform: rotate(0deg); }
+  40%, 60% { transform: rotate(-7deg) translateY(-6px); }
+}
+@keyframes aksi-mikir {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+@keyframes aksi-tertawa {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  30% { transform: translateY(-16px) scaleY(1.06); }
+  60% { transform: translateY(0) scaleY(0.94); }
+}
+@keyframes aksi-berjalan {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  25% { transform: translateX(14px) translateY(-8px); }
+  50% { transform: translateX(0) translateY(0); }
+  75% { transform: translateX(-14px) translateY(-8px); }
+}
+
+/* Masuknya prop dan teks narasi di tiap adegan. */
+.adegan-prop {
+  animation: adegan-masuk 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.adegan-teks {
+  animation: adegan-masuk 0.4s ease-out both;
+}
+
+@keyframes adegan-masuk {
+  from { opacity: 0; transform: translate(-50%, 14px) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cartoon-character-left,
-  .cartoon-character-right {
+  .cartoon-character-right,
+  .aksi-kaget,
+  .aksi-menunjuk,
+  .aksi-mikir,
+  .aksi-tertawa,
+  .aksi-berjalan,
+  .adegan-prop,
+  .adegan-teks {
     animation: none;
   }
 }

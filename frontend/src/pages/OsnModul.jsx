@@ -5,6 +5,7 @@ import { getModulSilabus, getSilabus, useOsnSilabus } from "../data/osn-silabus.
 import usePageTitle from "../lib/usePageTitle.js";
 import ConceptAnimation from "../components/ConceptAnimation.jsx";
 import VideoNarasi from "../components/VideoNarasi.jsx";
+import CartoonVideoScene from "../components/CartoonVideoScene.jsx";
 import KokBisaDialog from "../components/KokBisaDialog.jsx";
 import MiniGames from "../components/MiniGames.jsx";
 import GambarKonsep from "../components/GambarKonsep.jsx";
@@ -286,6 +287,15 @@ export default function OsnModul() {
               rekomendasi video animasi.
             </p>
             <ConceptAnimation preset={modul.ar ?? "bangun"} label={modul.judul} />
+            {modul.narasi && (
+              <div className="mt-5">
+                <CartoonVideoScene
+                  judul={modul.judul}
+                  naskah={modul.narasi}
+                  adegan={modul.adegan}
+                />
+              </div>
+            )}
             {modul.narasi && (
               <div className="mt-5">
                 <VideoNarasi

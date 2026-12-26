@@ -105,6 +105,7 @@ export default function MateriDetail() {
             <CartoonVideoScene
               judul={materi.judul}
               naskah={materi.narasi}
+              adegan={materi.adegan}
             />
           ))}
           {tab === "video" && materi.narasi && (
