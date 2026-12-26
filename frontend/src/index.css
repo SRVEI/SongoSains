@@ -99,3 +99,37 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #ff4bd8;
 }
+
+.cartoon-grid {
+  background-image:
+    linear-gradient(rgba(233, 230, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233, 230, 255, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
+  transform: perspective(420px) rotateX(62deg) scale(1.6);
+  transform-origin: bottom center;
+}
+
+.cartoon-character {
+  box-shadow: 0 18px 0 rgba(0, 0, 0, 0.18), inset -12px -12px 0 rgba(7, 6, 15, 0.12);
+  transform-origin: bottom center;
+}
+
+.cartoon-character-left {
+  animation: cartoon-bounce 2.6s ease-in-out infinite;
+}
+
+.cartoon-character-right {
+  animation: cartoon-bounce 2.6s 0.35s ease-in-out infinite reverse;
+}
+
+@keyframes cartoon-bounce {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-18px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartoon-character-left,
+  .cartoon-character-right {
+    animation: none;
+  }
+}

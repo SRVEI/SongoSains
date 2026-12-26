@@ -194,3 +194,4 @@ Kontribusi terbuka untuk siapa saja:
 
 - Lisensi proyek: lihat [LICENSE](LICENSE).
 - Pola viewer 3D dan model contoh berasal dari proyek `anatomy`.
+- Inspirasi visual video kartun 3D: `cartoon-3d-shorts`; panduan pengalaman AR: `augmented-reality-skills-training`.

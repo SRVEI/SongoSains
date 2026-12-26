@@ -27,7 +27,7 @@ function disposeObject(root) {
   });
 }
 
-export default function ModelViewer({ url, label, model, hotspots = [], bagian = [], aktif = null, onPilih }) {
+export default function ModelViewer({ url, label, model, hotspots = [], bagian = [], aktif = null, onPilih, arAwal = false }) {
   const [tampilTitik, setTampilTitik] = useState(true);
   const titikRef = useRef({});
   titikRef.current = { aktif, onPilih, bagian, tampil: tampilTitik };
@@ -39,6 +39,7 @@ export default function ModelViewer({ url, label, model, hotspots = [], bagian =
   const penempatanRef = useRef(null);
   const arConfigRef = useRef(null);
   const fallbackVisRef = useRef(null);
+  const arDimulaiRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(false);
@@ -334,6 +335,17 @@ export default function ModelViewer({ url, label, model, hotspots = [], bagian =
   useEffect(() => {
     setHotspotAktif(null);
   }, [url]);
+
+  useEffect(() => {
+    arDimulaiRef.current = false;
+  }, [url]);
+
+  useEffect(() => {
+    if (arAwal && !loading && !error && !arDimulaiRef.current) {
+      arDimulaiRef.current = true;
+      mulaiAr();
+    }
+  }, [arAwal, loading, error, url]);
 
   useEffect(() => {
     apiRef.current.autoRotate = autoRotate;

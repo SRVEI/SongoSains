@@ -18,7 +18,7 @@ const ModelViewer = lazy(() => import("../components/ModelViewer.jsx"));
 const TABS = [
   { id: "materi", label: "Materi" },
   { id: "video", label: "Video Animasi" },
-  { id: "ar", label: "AR / 3D" },
+  { id: "ar", label: "Model 3D & AR" },
   { id: "tryout", label: "Tryout" },
   { id: "game", label: "Mini Games" },
 ];
