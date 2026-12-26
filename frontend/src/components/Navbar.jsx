@@ -327,7 +327,7 @@ export default function Navbar() {
           ) : (
             <div className="flex items-center gap-2 border-t border-line pt-4 sm:gap-3 lg:border-0 lg:pt-0">
               {memuat ? (
-                <span className="text-sm text-white/55" role="status">Memuat akun...</span>
+                <span className="inline-block h-9 w-[136px]" role="status"><span className="sr-only">Memuat akun...</span></span>
               ) : (
                 <>
                   <Link

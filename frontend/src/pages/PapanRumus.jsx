@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getOsn } from "../data/osn.js";
 import { getSilabus, useOsnSilabus } from "../data/osn-silabus.js";
@@ -15,8 +15,8 @@ export default function PapanRumus() {
   useOsnSilabus(); // ikut pembaruan konten dari /api/osn
   const silabus = bidang ? getSilabus(jenjang, bidang) : null;
   const [babAktif, setBabAktif] = useState(null); // null = semua bab
-  const [teksTempel, setTeksTempel] = useState(null);
-  const [papanKey, setPapanKey] = useState(0);
+  const [tempelan, setTempelan] = useState(null); // { id, teks }
+  const nomorTempel = useRef(0);
 
   usePageTitle(bidang && silabus ? `Papan Rumus — ${bidang}` : "Papan Rumus Interaktif");
 
@@ -41,8 +41,13 @@ export default function PapanRumus() {
   const totalRumus = daftarRumus.reduce((n, m) => n + m.rumus.length, 0);
 
   const tempel = (nama, rumus, ket) => {
-    setTeksTempel(`${nama}\n${rumus}${ket ? `\n(${ket})` : ""}`);
-    setPapanKey((k) => k + 1);
+    // Objek baru tiap klik: rumus yang sama bisa ditempel lagi tanpa me-remount
+    // papan (me-remount menghapus semua gambar yang sudah dibuat).
+    nomorTempel.current += 1;
+    setTempelan({
+      id: nomorTempel.current,
+      teks: `${nama}\n${rumus}${ket ? `\n(${ket})` : ""}`,
+    });
   };
 
   return (
@@ -155,11 +160,7 @@ export default function PapanRumus() {
                 ))}
               </div>
               <div>
-                <PapanTulis
-                  key={papanKey}
-                  tempelTeks={teksTempel}
-                  onTempelSelesai={() => setTeksTempel(null)}
-                />
+                <PapanTulis tempel={tempelan} onTempelSelesai={() => setTempelan(null)} />
               </div>
             </div>
           )}

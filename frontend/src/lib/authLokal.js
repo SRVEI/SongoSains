@@ -30,6 +30,72 @@ export async function hashKataSandi(password) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Format baru: pbkdf2$<iterasi>$<salt hex>$<hash hex>. Hash lama (SHA-256 polos,
+// 64 karakter hex tanpa salt) tetap bisa diverifikasi lalu ditingkatkan saat masuk.
+const ITERASI_PBKDF2 = 600000;
+
+function keHeks(bytes) {
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function dariHeks(heks) {
+  return Uint8Array.from(heks.match(/../g).map((b) => parseInt(b, 16)));
+}
+
+async function turunkanKunci(password, salt, iterasi) {
+  const bahan = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(String(password)),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bit = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: iterasi },
+    bahan,
+    256
+  );
+  return new Uint8Array(bit);
+}
+
+function samaWaktuTetap(a, b) {
+  if (a.length !== b.length) return false;
+  let selisih = 0;
+  for (let i = 0; i < a.length; i += 1) selisih |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return selisih === 0;
+}
+
+export async function hashKataSandiBaru(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await turunkanKunci(password, salt, ITERASI_PBKDF2);
+  return `pbkdf2$${ITERASI_PBKDF2}$${keHeks(salt)}$${keHeks(hash)}`;
+}
+
+// Mengembalikan { cocok, perluUpgrade }. perluUpgrade true bila hash tersimpan
+// masih format lama atau memakai iterasi lebih rendah dari standar saat ini.
+export async function verifikasiKataSandi(password, tersimpan) {
+  if (typeof tersimpan !== "string") return { cocok: false, perluUpgrade: false };
+
+  if (tersimpan.startsWith("pbkdf2$")) {
+    const [, iterasiTeks, saltHeks, hashHeks] = tersimpan.split("$");
+    const iterasi = Number(iterasiTeks);
+    const valid =
+      Number.isInteger(iterasi) &&
+      iterasi > 0 &&
+      iterasi <= 10000000 &&
+      /^([0-9a-f]{2})+$/.test(saltHeks ?? "") &&
+      /^([0-9a-f]{2})+$/.test(hashHeks ?? "");
+    if (!valid) return { cocok: false, perluUpgrade: false };
+
+    const hitung = keHeks(await turunkanKunci(password, dariHeks(saltHeks), iterasi));
+    const cocok = samaWaktuTetap(hitung, hashHeks);
+    return { cocok, perluUpgrade: cocok && iterasi < ITERASI_PBKDF2 };
+  }
+
+  const cocok = samaWaktuTetap(await hashKataSandi(password), tersimpan);
+  return { cocok, perluUpgrade: cocok };
+}
+
 function bacaJSON(kunci, awal) {
   try {
     const data = JSON.parse(localStorage.getItem(kunci) ?? "null");
@@ -81,11 +147,19 @@ function galat(status, message) {
 }
 
 export async function masukLokal(email, password) {
-  const pengguna = semuaPenggunaLokal().find(
+  const semua = semuaPenggunaLokal();
+  const pengguna = semua.find(
     (item) => item.email === String(email).trim().toLowerCase()
   );
-  if (!pengguna || (await hashKataSandi(password)) !== pengguna.passHash) {
+  const hasil = pengguna
+    ? await verifikasiKataSandi(password, pengguna.passHash)
+    : { cocok: false, perluUpgrade: false };
+  if (!pengguna || !hasil.cocok) {
     throw galat(401, "Email atau kata sandi salah.");
+  }
+  if (hasil.perluUpgrade) {
+    pengguna.passHash = await hashKataSandiBaru(password);
+    simpanPenggunaLokal(semua);
   }
   if (pengguna.aktif === false) {
     throw galat(403, "Akun ini dinonaktifkan. Hubungi admin.");
@@ -103,7 +177,7 @@ export async function daftarLokal(nama, email, password) {
     id: Date.now(),
     name: String(nama).trim(),
     email: emailBersih,
-    passHash: await hashKataSandi(password),
+    passHash: await hashKataSandiBaru(password),
     role: "student",
     role_status: "pending",
     school_name: null,

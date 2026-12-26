@@ -1,32 +1,83 @@
 name: Auto-merge PR kymoura09
 
-# pull_request_target: PR dari fork tetap mendapat token tulis.
+# workflow_run: berjalan setelah CI selesai, memakai workflow dari branch
+# default dengan token tulis. Ini menggantikan pull_request_target yang
+# diblokir secara default untuk repo publik sejak 2 Desember 2026.
 # Jangan tambahkan checkout atau menjalankan kode dari PR di workflow ini.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
   contents: write
   pull-requests: write
   actions: write
 
+concurrency:
+  group: auto-merge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
 jobs:
   auto-merge:
     if: >
-      github.event.pull_request.draft == false &&
-      (github.event.pull_request.head.repo.full_name == github.repository ||
-      github.event.pull_request.head.repo.owner.login == 'kymoura09') &&
-      github.event.pull_request.base.ref == 'main' &&
-      github.event.pull_request.user.login == 'kymoura09'
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Merge pull request
+      - name: Cek kelayakan PR
+        id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          run_sha=$(jq -r '.head_sha' <<<"$run")
+          pr=$(jq -r '.pull_requests[0].number // empty' <<<"$run")
+          if [ -z "$pr" ]; then
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$run_sha/pulls" --jq '[.[] | select(.base.ref == "main")][0].number // empty')
+          fi
+          if [ -z "$pr" ]; then
+            echo "Tidak ada PR terkait run CI ini."
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          info=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr")
+          draft=$(jq -r '.draft' <<<"$info")
+          state=$(jq -r '.state' <<<"$info")
+          base=$(jq -r '.base.ref' <<<"$info")
+          author=$(jq -r '.user.login' <<<"$info")
+          head_repo=$(jq -r '.head.repo.full_name // empty' <<<"$info")
+          head_owner=$(jq -r '.head.repo.owner.login // empty' <<<"$info")
+          head_sha=$(jq -r '.head.sha' <<<"$info")
+          echo "PR #$pr draft=$draft state=$state base=$base author=$author head=$head_repo sha=$head_sha"
+
+          if [ "$head_sha" != "$run_sha" ]; then
+            echo "PR sudah berubah sejak run CI ini (head=$head_sha run=$run_sha), lewati."
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$draft" = "false" ] && [ "$state" = "open" ] && [ "$base" = "main" ] && [ "$author" = "kymoura09" ] &&
+             { [ "$head_repo" = "$GITHUB_REPOSITORY" ] || [ "$head_owner" = "kymoura09" ]; }; then
+            echo "merge=true" >> "$GITHUB_OUTPUT"
+            echo "number=$pr" >> "$GITHUB_OUTPUT"
+          else
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge pull request
+        if: steps.pr.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash
+
       - name: Deploy ulang halaman
+        if: steps.pr.outputs.merge == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
