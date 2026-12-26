@@ -15,3 +15,6 @@ backend/database/*.sqlite
 backend/.phpunit.result.cache
 backend-overlay/node_modules
 backend-overlay/vendor
+# Pengaturan editor dan skrip bantuan sementara milik lokal.
+.vscode/
+.tmp-*
