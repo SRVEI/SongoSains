@@ -6,7 +6,7 @@ const ProceduralModel = lazy(() => import("./ProceduralModel.jsx"));
 
 // Viewer 3D + panel penjelasan per bagian. Untuk model buatan kode, bagian
 // yang dipilih ikut disorot di model; model .glb hanya satu mesh utuh.
-export default function Model3DView({ url, label, hotspots = [] }) {
+export default function Model3DView({ url, label, hotspots = [], arAwal = false }) {
   const bagian = bagianModel[url] || [];
   const [aktif, setAktif] = useState(null);
   const sorot = bisaDisorot(url);
@@ -30,6 +30,7 @@ export default function Model3DView({ url, label, hotspots = [] }) {
           bagian={bagian}
           aktif={aktif}
           onPilih={pilih}
+          arAwal={arAwal}
         />
       )}
     </Suspense>

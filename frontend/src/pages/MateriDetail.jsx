@@ -5,6 +5,7 @@ import { useProgress } from "../lib/progress.js";
 import usePageTitle from "../lib/usePageTitle.js";
 import Quiz from "../components/Quiz.jsx";
 import VideoNarasi from "../components/VideoNarasi.jsx";
+import CartoonVideoScene from "../components/CartoonVideoScene.jsx";
 import KokBisaDialog from "../components/KokBisaDialog.jsx";
 import NotFound from "./NotFound.jsx";
 
@@ -70,6 +71,11 @@ export default function MateriDetail() {
         <button className={tab === "3d" ? "btn-primary" : "btn-secondary"} onClick={() => setTab("3d")}>
           Model 3D
         </button>
+        {materi.model3d && !materi.model3d.startsWith("procedural:") && (
+          <button className={tab === "ar" ? "btn-primary" : "btn-secondary"} onClick={() => setTab("ar")}>
+            AR
+          </button>
+        )}
         <button className={tab === "kuis" ? "btn-primary" : "btn-secondary"} onClick={() => setTab("kuis")}>
           Kuis{jumlahKuis > 0 ? ` (${jumlahKuis})` : ""}
         </button>
@@ -96,7 +102,10 @@ export default function MateriDetail() {
               />
             </div>
           ) : (
-            <p className="p-10 text-center">Video animasi untuk materi ini belum diunggah. Gunakan narasi di bawah sebagai penggantinya.</p>
+            <CartoonVideoScene
+              judul={materi.judul}
+              naskah={materi.narasi}
+            />
           ))}
           {tab === "video" && materi.narasi && (
             <div className="mt-5">
@@ -123,6 +132,15 @@ export default function MateriDetail() {
             </Suspense>
           ) : (
             <p className="p-10 text-center">Model 3D untuk materi ini belum tersedia.</p>
+          ))}
+
+        {tab === "ar" &&
+          (materi.model3d ? (
+            <Suspense fallback={<p className="p-10 text-center">Memuat pengalaman AR...</p>}>
+              <Model3DView url={materi.model3d} label={materi.judul} hotspots={materi.hotspots} arAwal />
+            </Suspense>
+          ) : (
+            <p className="p-10 text-center">AR untuk materi ini belum tersedia.</p>
           ))}
 
         {tab === "kuis" && <Quiz kuis={materi.kuis} materiKey={kunci} />}
