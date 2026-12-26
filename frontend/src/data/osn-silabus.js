@@ -103,6 +103,7 @@ function gabungkanModul(modul, lokal) {
     "assetLabel",
     "hotspots",
     "narasi",
+    "adegan",
     "dialog",
     "dialogJudul",
   ];

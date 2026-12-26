@@ -1,0 +1,6 @@
+[submodule "augmented-reality-skills-training"]
+	path = augmented-reality-skills-training
+	url = https://github.com/fsi-hack4autism/augmented-reality-skills-training.git
+[submodule "cartoon-3d-shorts"]
+	path = cartoon-3d-shorts
+	url = https://github.com/ryanmhildan/cartoon-3d-shorts.git
