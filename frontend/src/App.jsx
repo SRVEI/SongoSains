@@ -25,7 +25,7 @@ const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 function PageFallback() {
   return (
     <div className="container-page py-12" role="status" aria-live="polite">
-      <div className="h-2 w-24 animate-pulse rounded-full bg-green" />
+      <div className="h-2 w-24 rounded-full bg-green" />
       <p className="mt-4 text-sm text-white/60">Memuat halaman...</p>
     </div>
   );
@@ -44,7 +44,9 @@ function ScrollToHash() {
       }
     }
 
-    window.scrollTo(0, 0);
+    // CSS html { scroll-behavior: smooth } akan menganimasikan scrollTo biasa
+    // sehingga halaman terlihat meluncur/berkedip tiap pindah rute.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, hash]);
 
   return null;

@@ -1,125 +1,199 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { buatRiwayat, bungkusTeks } from "../lib/papan.js";
 
-// Papan tulis interaktif: kanvas gambar bebas dengan warna, ketebalan,
-// penghapus, teks rumus yang ditempel, undo, bersihkan, dan unduh PNG.
+// Papan tulis interaktif: gambar bebas (mouse, sentuhan, atau pena) dengan
+// warna, ketebalan, penghapus, teks rumus yang ditempel, undo/redo (juga lewat
+// Ctrl+Z / Ctrl+Y), bersihkan, dan unduh PNG.
 const WARNA = ["#ffffff", "#22e6ff", "#7CFC9B", "#ff4bd8", "#ffd166"];
+const NAMA_WARNA = {
+  "#ffffff": "putih",
+  "#22e6ff": "cyan",
+  "#7CFC9B": "hijau",
+  "#ff4bd8": "merah muda",
+  "#ffd166": "kuning",
+};
 const LATAR = "#101528";
+const LEBAR = 1200;
+const TINGGI = 640;
+const MARGIN = 60;
 
-export default function PapanTulis({ tempelTeks = null, onTempelSelesai }) {
+// tempel: { id, teks } — objek baru tiap kali menempel, sehingga rumus yang
+// sama bisa ditempel berulang tanpa me-remount (dan menghapus) papan.
+export default function PapanTulis({ tempel = null, onTempelSelesai }) {
   const kanvasRef = useRef(null);
+  const riwayat = useRef(buatRiwayat(30));
+  const menggambar = useRef(false);
+  const terakhir = useRef(null);
+  const offsetTempel = useRef(0);
+  const urutanPulih = useRef(0);
   const [warna, setWarna] = useState(WARNA[0]);
   const [tebal, setTebal] = useState(3);
   const [alat, setAlat] = useState("pena"); // pena | penghapus
-  const menggambar = useRef(false);
-  const terakhir = useRef(null);
-  const riwayat = useRef([]);
-  const [bisaUndo, setBisaUndo] = useState(false);
+  const [status, setStatus] = useState({ undo: false, redo: false });
+  const [pesan, setPesan] = useState("");
 
   const konteks = () => kanvasRef.current?.getContext("2d") ?? null;
+  const segarkanStatus = () =>
+    setStatus({ undo: riwayat.current.bisaUndo(), redo: riwayat.current.bisaRedo() });
 
-  const posisi = (e) => {
-    const kanvas = kanvasRef.current;
-    const rect = kanvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX ?? e.touches?.[0]?.clientX) - rect.left) * (kanvas.width / rect.width),
-      y: ((e.clientY ?? e.touches?.[0]?.clientY) - rect.top) * (kanvas.height / rect.height),
-    };
-  };
-
-  // Simpan kondisi kanvas saat ini ke riwayat untuk undo.
-  const simpanUndo = () => {
-    const kanvas = kanvasRef.current;
-    if (!kanvas) return;
+  const ambil = () => {
     try {
-      riwayat.current.push(kanvas.toDataURL());
-      if (riwayat.current.length > 30) riwayat.current.shift();
-      setBisaUndo(true);
+      return kanvasRef.current?.toDataURL() ?? null;
     } catch {
-      // kanvas belum siap, abaikan
+      return null;
     }
   };
 
-  const mulai = useCallback(
-    (e) => {
-      e.preventDefault();
-      simpanUndo();
-      menggambar.current = true;
-      terakhir.current = posisi(e);
-    },
-    []
-  );
+  const simpanUndo = () => {
+    const snapshot = ambil();
+    if (snapshot) riwayat.current.simpan(snapshot);
+    segarkanStatus();
+  };
 
-  const geser = useCallback(
-    (e) => {
-      if (!menggambar.current) return;
-      e.preventDefault();
-      const ctx = konteks();
-      if (!ctx) return;
-      const titik = posisi(e);
-      ctx.strokeStyle = alat === "penghapus" ? LATAR : warna;
-      ctx.lineWidth = alat === "penghapus" ? tebal * 8 : tebal;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(terakhir.current.x, terakhir.current.y);
-      ctx.lineTo(titik.x, titik.y);
-      ctx.stroke();
-      terakhir.current = titik;
-    },
-    [alat, warna, tebal]
-  );
-
-  const berhenti = useCallback(() => {
-    menggambar.current = false;
-  }, []);
-
-  // Tempel teks rumus yang dipilih guru ke papan, sedikit acak agar tidak tumpuk.
-  useEffect(() => {
-    if (!tempelTeks) return;
-    const kanvas = kanvasRef.current;
+  const pulihkan = (dataUrl) => {
     const ctx = konteks();
-    if (!kanvas || !ctx) return;
+    if (!ctx || !dataUrl) return;
+    const urutan = (urutanPulih.current += 1);
+    const img = new Image();
+    img.onload = () => {
+      // Abaikan hasil yang sudah basi bila ada undo/redo lebih baru.
+      if (urutan !== urutanPulih.current) return;
+      ctx.clearRect(0, 0, LEBAR, TINGGI);
+      ctx.drawImage(img, 0, 0);
+    };
+    img.src = dataUrl;
+  };
+
+  const undo = () => {
+    const sekarang = ambil();
+    const tujuan = sekarang ? riwayat.current.mundur(sekarang) : null;
+    if (tujuan) pulihkan(tujuan);
+    segarkanStatus();
+  };
+
+  const redo = () => {
+    const sekarang = ambil();
+    const tujuan = sekarang ? riwayat.current.maju(sekarang) : null;
+    if (tujuan) pulihkan(tujuan);
+    segarkanStatus();
+  };
+
+  const posisi = (e) => {
+    const rect = kanvasRef.current.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return { x: 0, y: 0 };
+    return {
+      x: (e.clientX - rect.left) * (LEBAR / rect.width),
+      y: (e.clientY - rect.top) * (TINGGI / rect.height),
+    };
+  };
+
+  const gambarSegmen = (dari, ke, e) => {
+    const ctx = konteks();
+    if (!ctx) return;
+    const hapus = alat === "penghapus";
+    // Pena yang peka tekanan menebalkan garis; mouse/sentuhan memakai tebal tetap.
+    const tekanan = e.pointerType === "pen" && e.pressure > 0 ? 0.4 + e.pressure * 1.2 : 1;
+    ctx.save();
+    ctx.globalCompositeOperation = hapus ? "destination-out" : "source-over";
+    ctx.strokeStyle = hapus ? "#000" : warna;
+    ctx.lineWidth = (hapus ? tebal * 8 : tebal) * tekanan;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(dari.x, dari.y);
+    ctx.lineTo(ke.x, ke.y);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const mulai = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    simpanUndo();
+    menggambar.current = true;
+    const titik = posisi(e);
+    terakhir.current = titik;
+    gambarSegmen(titik, titik, e); // satu klik tetap menghasilkan titik
+  };
+
+  const geser = (e) => {
+    if (!menggambar.current) return;
+    const titik = posisi(e);
+    gambarSegmen(terakhir.current, titik, e);
+    terakhir.current = titik;
+  };
+
+  const berhenti = () => {
+    menggambar.current = false;
+    terakhir.current = null;
+  };
+
+  // Tempel teks rumus: dibungkus agar tidak terpotong, lalu disusun ke bawah
+  // dari tempelan sebelumnya (kembali ke atas bila papan penuh).
+  useEffect(() => {
+    if (!tempel?.teks) return;
+    const ctx = konteks();
+    if (!ctx) return;
     simpanUndo();
     const ukuran = 30;
+    const jarak = ukuran + 8;
     ctx.save();
     ctx.font = `${ukuran}px Georgia, serif`;
     ctx.fillStyle = "#22e6ff";
     ctx.textAlign = "center";
-    const baris = tempelTeks.split("\n");
-    const tengahY = kanvas.height / 2 - ((baris.length - 1) * ukuran) / 2 + (Math.random() * 160 - 80);
-    baris.forEach((t, i) => ctx.fillText(t, kanvas.width / 2, tengahY + i * (ukuran + 6)));
+    const baris = bungkusTeks(tempel.teks, LEBAR - MARGIN * 2, (s) => ctx.measureText(s).width);
+    const tinggiBlok = baris.length * jarak;
+    let y = MARGIN + ukuran + offsetTempel.current;
+    if (y + (baris.length - 1) * jarak > TINGGI - MARGIN) {
+      offsetTempel.current = 0;
+      y = MARGIN + ukuran;
+    }
+    baris.forEach((teks, i) => ctx.fillText(teks, LEBAR / 2, y + i * jarak));
     ctx.restore();
+    offsetTempel.current += tinggiBlok + 16;
+    setPesan("Rumus ditempel ke papan.");
     onTempelSelesai?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tempelTeks]);
-
-  const undo = () => {
-    const ctx = konteks();
-    const data = riwayat.current.pop();
-    if (!ctx || !data) return;
-    const img = new Image();
-    img.onload = () => {
-      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-      ctx.drawImage(img, 0, 0);
-    };
-    img.src = data;
-    setBisaUndo(riwayat.current.length > 0);
-  };
+  }, [tempel]);
 
   const bersihkan = () => {
     const ctx = konteks();
     if (!ctx) return;
     simpanUndo();
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.clearRect(0, 0, LEBAR, TINGGI);
+    offsetTempel.current = 0;
+    setPesan("Papan dibersihkan. Tekan Undo atau Ctrl+Z untuk membatalkan.");
   };
 
+  // Latar gelap digambar ke salinan agar PNG hasil unduhan tidak transparan.
   const unduh = () => {
     const kanvas = kanvasRef.current;
     if (!kanvas) return;
+    const salinan = document.createElement("canvas");
+    salinan.width = LEBAR;
+    salinan.height = TINGGI;
+    const ctx = salinan.getContext("2d");
+    ctx.fillStyle = LATAR;
+    ctx.fillRect(0, 0, LEBAR, TINGGI);
+    ctx.drawImage(kanvas, 0, 0);
     const link = document.createElement("a");
     link.download = "papan-rumus-songosains.png";
-    link.href = kanvas.toDataURL("image/png");
+    link.href = salinan.toDataURL("image/png");
     link.click();
+    setPesan("Gambar papan diunduh.");
+  };
+
+  const tekanTombol = (e) => {
+    const kombinasi = e.ctrlKey || e.metaKey;
+    if (!kombinasi) return;
+    const tombol = e.key.toLowerCase();
+    if (tombol === "z" && !e.shiftKey) {
+      e.preventDefault();
+      undo();
+    } else if (tombol === "y" || (tombol === "z" && e.shiftKey)) {
+      e.preventDefault();
+      redo();
+    }
   };
 
   return (
@@ -130,7 +204,8 @@ export default function PapanTulis({ tempelTeks = null, onTempelSelesai }) {
             <button
               key={w}
               type="button"
-              aria-label={`Warna ${w}`}
+              aria-label={`Warna ${NAMA_WARNA[w]}`}
+              aria-pressed={warna === w && alat === "pena"}
               onClick={() => {
                 setWarna(w);
                 setAlat("pena");
@@ -155,13 +230,17 @@ export default function PapanTulis({ tempelTeks = null, onTempelSelesai }) {
         </label>
         <button
           type="button"
+          aria-pressed={alat === "penghapus"}
           className={`btn-mini ${alat === "penghapus" ? "bg-green text-ink" : ""}`}
           onClick={() => setAlat(alat === "penghapus" ? "pena" : "penghapus")}
         >
           {alat === "penghapus" ? "Mode penghapus aktif" : "Penghapus"}
         </button>
-        <button type="button" className="btn-mini" onClick={undo} disabled={!bisaUndo}>
+        <button type="button" className="btn-mini" onClick={undo} disabled={!status.undo}>
           Undo
+        </button>
+        <button type="button" className="btn-mini" onClick={redo} disabled={!status.redo}>
+          Redo
         </button>
         <button type="button" className="btn-mini" onClick={bersihkan}>
           Bersihkan
@@ -172,22 +251,24 @@ export default function PapanTulis({ tempelTeks = null, onTempelSelesai }) {
       </div>
       <canvas
         ref={kanvasRef}
-        width={1200}
-        height={640}
+        width={LEBAR}
+        height={TINGGI}
+        tabIndex={0}
         className="mt-4 w-full cursor-crosshair touch-none rounded-2xl border border-line"
         style={{ backgroundColor: LATAR }}
-        onMouseDown={mulai}
-        onMouseMove={geser}
-        onMouseUp={berhenti}
-        onMouseLeave={berhenti}
-        onTouchStart={mulai}
-        onTouchMove={geser}
-        onTouchEnd={berhenti}
-        aria-label="Papan tulis interaktif"
+        onPointerDown={mulai}
+        onPointerMove={geser}
+        onPointerUp={berhenti}
+        onPointerCancel={berhenti}
+        onKeyDown={tekanTombol}
+        aria-label="Papan tulis interaktif. Gambar dengan mouse, sentuhan, atau pena. Ctrl+Z untuk undo, Ctrl+Y untuk redo."
       />
       <p className="mt-3 text-sm text-white/60">
-        Gambar langsung di papan dengan mouse atau sentuhan. Klik “Tempel” pada rumus di sebelah
-        kiri untuk menuliskannya otomatis ke papan.
+        Gambar langsung di papan dengan mouse, sentuhan, atau pena. Klik “Tempel” pada rumus di
+        sebelah kiri untuk menuliskannya otomatis ke papan. Pintasan: Ctrl+Z undo, Ctrl+Y redo.
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {pesan}
       </p>
     </div>
   );

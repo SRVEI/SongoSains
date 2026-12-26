@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { tujuanInternal } from "../lib/tujuanAman.js";
 import KataSandiInput from "../components/KataSandiInput.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { labelStatusPeran, perluAjukanPeran } from "../lib/peran.js";
@@ -16,7 +17,7 @@ export default function Masuk() {
   const { user, memuat, masuk } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const dari = location.state?.dari ?? "/";
+  const dari = tujuanInternal(location.state?.dari);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
