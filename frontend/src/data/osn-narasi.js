@@ -1,7 +1,7 @@
 // Naskah cerita video animasi untuk seluruh modul OSN (12 bidang, 71 modul).
 // Struktur: narasiOsn[jenjang][bidang][slug-modul] = { narasi, adegan, dialog?, dialogJudul? }
 //
-// - `adegan`  : daftar adegan cerita bergaya cartoon-3d-shorts (hook → cerita →
+// - `adegan`  : daftar adegan cerita pendek (hook → cerita →
 //               twist sains → kaitan sehari-hari), lengkap dengan preset visual
 //               latar/tokoh/prop/aksi (osn-adegan-preset.js) untuk CartoonVideoScene.
 // - `narasi`  : teks lengkap hasil gabungan semua adegan, dipakai TTS dan subtitle

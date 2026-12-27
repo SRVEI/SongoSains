@@ -15,3 +15,8 @@ backend-overlay/vendor
 # Pengaturan editor dan skrip bantuan sementara milik lokal.
 .vscode/
 .tmp-*
+# Repositori referensi untuk dipelajari (clone dangkal di folder ini).
+referensi/
+# Sumber belajar 3D/AR dan video animasi (disimpan lokal, tidak ikut publikasi).
+tools-panduan-ar/
+tools-studio-kartun/

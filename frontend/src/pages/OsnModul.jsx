@@ -293,6 +293,7 @@ export default function OsnModul() {
                   judul={modul.judul}
                   naskah={modul.narasi}
                   adegan={modul.adegan}
+                  penjelasan={modul.poin}
                 />
               </div>
             )}

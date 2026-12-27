@@ -106,6 +106,7 @@ export default function MateriDetail() {
               judul={materi.judul}
               naskah={materi.narasi}
               adegan={materi.adegan}
+              penjelasan={(materi.hotspots || []).map((h) => ({ istilah: h.judul, isi: h.penjelasan }))}
             />
           ))}
           {tab === "video" && materi.narasi && (
