@@ -8,6 +8,7 @@ function pilihSuara() {
   const suara = window.speechSynthesis?.getVoices?.() ?? [];
   return (
     suara.find((v) => v.lang?.toLowerCase().startsWith("id")) ??
+    suara.find((v) => v.lang?.toLowerCase().startsWith("ms")) ??
     suara[0] ??
     null
   );

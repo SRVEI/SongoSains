@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 
 function pilihSuara() {
   const suara = window.speechSynthesis?.getVoices?.() ?? [];
-  // Utamakan suara bahasa Indonesia, lalu netral.
+  // Utamakan suara bahasa Indonesia, lalu Melayu, lalu suara pertama yang ada.
   return (
     suara.find((v) => v.lang?.toLowerCase().startsWith("id")) ??
     suara.find((v) => v.lang?.toLowerCase().startsWith("ms")) ??

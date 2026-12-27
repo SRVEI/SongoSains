@@ -1,5 +1,5 @@
 // Naskah cerita video animasi OSN — Fisika & Kimia SMA.
-// Gaya: cerita sehari-hari dengan twist sains di tengah, meniru gaya cartoon-3d-shorts.
+// Gaya: cerita sehari-hari dengan twist sains di tengah, dikemas seperti cerita pendek.
 export const narasiPart = {
   sma: {
     fisika: {
